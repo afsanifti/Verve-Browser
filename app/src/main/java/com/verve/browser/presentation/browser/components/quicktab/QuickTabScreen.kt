@@ -16,9 +16,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -31,11 +38,13 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.composables.icons.materialsymbols.MaterialSymbols
+import com.composables.icons.materialsymbols.rounded.Layers
 import com.verve.browser.presentation.browser.BrowserTab
 import com.verve.browser.presentation.browser.TabStack
-import com.verve.browser.presentation.browser.components.TabStackManagementDialog
 import com.verve.browser.presentation.theme.VerveBrowserTheme
 
 private const val ReferenceDeviceWidthDp = 412f
@@ -67,7 +76,7 @@ fun QuickTabsScreen(
 
     // Always use the system wallpaper/theme engine rather than the active webpage's seed color
     VerveBrowserTheme(siteSeedColor = null) {
-        var isStackSheetOpen by remember { mutableStateOf(false) }
+        var showComingSoonDialog by remember { mutableStateOf(false) }
         var isGridView by remember { mutableStateOf(QuickTabPreferences.isGridView(context)) }
         var focusedTabId by remember { mutableStateOf(activeTabId) }
 
@@ -209,33 +218,54 @@ fun QuickTabsScreen(
 
                 QuickTabsBottomBar(
                     hasStacks = tabStacks.isNotEmpty(),
-                    onLayersClick = { isStackSheetOpen = true },
+                    onLayersClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        showComingSoonDialog = true
+                    },
                     onNewTabClick = onNewTabClick,
                     onSettingsClick = onSettingsClick,
                     modifier = Modifier.windowInsetsPadding(bottomNavInsets)
                 )
             }
 
-            if (isStackSheetOpen && focusedTab != null) {
-                TabStackManagementDialog(
-                    activeTab = focusedTab,
-                    allTabs = stackTabs,
-                    tabStacks = tabStacks,
-                    onDismiss = { isStackSheetOpen = false },
-                    onCreateTabStack = { tabIds, title ->
-                        onCreateTabStack(tabIds, title)
-                        isStackSheetOpen = false
+            if (showComingSoonDialog) {
+                AlertDialog(
+                    onDismissRequest = { showComingSoonDialog = false },
+                    shape = RoundedCornerShape(28.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    icon = {
+                        Icon(
+                            imageVector = MaterialSymbols.Rounded.Layers,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(28.dp)
+                        )
                     },
-                    onAddTabToStack = { tabId, stackId ->
-                        onAddTabToStack(tabId, stackId)
-                        isStackSheetOpen = false
+                    title = {
+                        Text(
+                            text = "Coming soon",
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
                     },
-                    onRemoveTabFromStack = { tabId ->
-                        onRemoveTabFromStack(tabId)
-                        isStackSheetOpen = false
+                    text = {
+                        Text(
+                            text = "Stacks are currently in development and will be available in an upcoming update.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     },
-                    onToggleStackCollapsed = { stackId ->
-                        onToggleStackCollapsed(stackId)
+                    confirmButton = {
+                        Button(
+                            onClick = { showComingSoonDialog = false },
+                            shape = CircleShape
+                        ) {
+                            Text(
+                                text = "Got it",
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                     }
                 )
             }

@@ -53,6 +53,7 @@ import com.verve.browser.presentation.browser.screen.rememberBrowserCurtainMetri
 import com.verve.browser.presentation.browser.screen.rememberBrowserInsetsState
 import com.verve.browser.presentation.browser.util.TabThumbnailCache
 import com.verve.browser.presentation.browser.util.TabWebViewPool
+import com.verve.browser.presentation.history.HistoryRoute
 import com.verve.browser.presentation.settings.SettingsFlow
 import com.verve.browser.presentation.theme.VerveBrowserTheme
 import com.verve.browser.presentation.update.AppUpdateController
@@ -82,6 +83,7 @@ fun BrowserScreen(
     val uiState: BrowserUiState by viewModel.uiState.collectAsState()
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     var isSettingsOpen by remember { mutableStateOf(false) }
+    var isHistoryOpen by remember { mutableStateOf(false) }
     var openAboutVerveDirectly by remember { mutableStateOf(false) }
     var autoStartUpdateOnAboutVerve by remember { mutableStateOf(false) }
     var fullscreenCustomView by remember { mutableStateOf<View?>(null) }
@@ -126,8 +128,8 @@ fun BrowserScreen(
         }
     }
 
-    LaunchedEffect(uiState.activeTabId, uiState.isTabSwitcherOpen, isSettingsOpen) {
-        if (fullscreenCustomView != null && (uiState.isTabSwitcherOpen || isSettingsOpen)) {
+    LaunchedEffect(uiState.activeTabId, uiState.isTabSwitcherOpen, isSettingsOpen, isHistoryOpen) {
+        if (fullscreenCustomView != null && (uiState.isTabSwitcherOpen || isSettingsOpen || isHistoryOpen)) {
             exitFullscreenVideo()
         }
     }
@@ -172,6 +174,7 @@ fun BrowserScreen(
     val latestIsIncognito by rememberUpdatedState(uiState.isIncognito)
     val latestIsTabSwitcherOpen by rememberUpdatedState(uiState.isTabSwitcherOpen)
     val latestIsSettingsOpen by rememberUpdatedState(isSettingsOpen)
+    val latestIsHistoryOpen by rememberUpdatedState(isHistoryOpen)
 
     DisposableEffect(lifecycleOwner, updateController) {
         val observer = LifecycleEventObserver { _, event ->
@@ -183,6 +186,7 @@ fun BrowserScreen(
                     val activeView = latestWebViewRef
                     if (!latestIsTabSwitcherOpen &&
                         !latestIsSettingsOpen &&
+                        !latestIsHistoryOpen &&
                         activeView != null &&
                         activeView.tag == latestActiveTabId &&
                         latestCurrentUrl.isNotEmpty()
@@ -206,6 +210,7 @@ fun BrowserScreen(
     LaunchedEffect(openUpdateSheetRequested) {
         if (openUpdateSheetRequested) {
             isSettingsOpen = false
+            isHistoryOpen = false
             openAboutVerveDirectly = false
             autoStartUpdateOnAboutVerve = false
             updateController.openModalSheet()
@@ -213,7 +218,7 @@ fun BrowserScreen(
         }
     }
 
-    if (!isSettingsOpen) {
+    if (!isSettingsOpen && !isHistoryOpen) {
         AppUpdateSheet(
             state = updateState,
             onUpdateClick = {
@@ -245,8 +250,8 @@ fun BrowserScreen(
         }
     }
 
-    LaunchedEffect(uiState.isTabSwitcherOpen, isSettingsOpen) {
-        if (uiState.isTabSwitcherOpen || isSettingsOpen) {
+    LaunchedEffect(uiState.isTabSwitcherOpen, isSettingsOpen, isHistoryOpen) {
+        if (uiState.isTabSwitcherOpen || isSettingsOpen || isHistoryOpen) {
             carouselOffsetFraction.snapTo(0f)
         }
     }
@@ -263,19 +268,20 @@ fun BrowserScreen(
         uiState.currentUrl,
         uiState.isLoading,
         uiState.isTabSwitcherOpen,
-        isSettingsOpen
+        isSettingsOpen,
+        isHistoryOpen
     ) {
         val activeView = webViewRef
         if (!uiState.isTabSwitcherOpen &&
             !isSettingsOpen &&
+            !isHistoryOpen &&
             !uiState.isLoading &&
             uiState.currentUrl.isNotEmpty() &&
             activeView != null &&
             activeView.tag == uiState.activeTabId
         ) {
             delay(300.milliseconds)
-            if (!isSettingsOpen && webViewRef?.tag == uiState.activeTabId
-            ) {
+            if (!isSettingsOpen && !isHistoryOpen && webViewRef?.tag == uiState.activeTabId) {
                 thumbnailCache.captureFromWebView(
                     tabId = uiState.activeTabId,
                     webView = activeView,
@@ -286,7 +292,7 @@ fun BrowserScreen(
     }
 
     BrowserSystemBarSync(
-        isTabSwitcherOpen = uiState.isTabSwitcherOpen || isSettingsOpen,
+        isTabSwitcherOpen = uiState.isTabSwitcherOpen || isSettingsOpen || isHistoryOpen,
         targetTopColor = curtainMetrics.targetTopColor,
         targetBottomColor = curtainMetrics.targetBottomColor
     )
@@ -401,6 +407,9 @@ fun BrowserScreen(
                 onAddTabToStack = viewModel::addTabToStack,
                 onRemoveTabFromStack = viewModel::removeTabFromStack,
                 onToggleStackCollapsed = viewModel::toggleStackCollapsed,
+                onHistoryClick = {
+                    isHistoryOpen = true
+                },
                 onSettingsClick = {
                     openAboutVerveDirectly = false
                     autoStartUpdateOnAboutVerve = false
@@ -410,7 +419,6 @@ fun BrowserScreen(
             )
         }
 
-        // LAYER 5: Settings & About Verve
         // LAYER 5: Settings & About Verve
         if (isSettingsOpen) {
             VerveBrowserTheme(siteSeedColor = null) {
@@ -428,6 +436,26 @@ fun BrowserScreen(
                     },
                     onOpenUrl = { url ->
                         viewModel.onUrlSubmitted(url)
+                    }
+                )
+            }
+        }
+
+        // LAYER 5B: Standalone Browsing History
+        if (isHistoryOpen) {
+            VerveBrowserTheme(siteSeedColor = null) {
+                HistoryRoute(
+                    onNavigateBack = { isHistoryOpen = false },
+                    onOpenUrl = { url ->
+                        isHistoryOpen = false
+                        viewModel.closeTabSwitcher()
+                        viewModel.onUrlSubmitted(url)
+                    },
+                    onOpenUrlInNewTab = { url ->
+                        isHistoryOpen = false
+                        viewModel.closeTabSwitcher()
+                        webViewRef = null
+                        viewModel.createNewTab(initialUrl = url, isIncognito = false)
                     }
                 )
             }

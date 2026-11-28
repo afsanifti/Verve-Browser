@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.verve.browser.data.local.BrowsingHistoryStorage
 import com.verve.browser.data.local.PersistedSessionSnapshot
 import com.verve.browser.data.local.TabSessionStorage
 import com.verve.browser.domain.model.UrlCheckResult
@@ -275,11 +276,21 @@ class BrowserViewModel(
     fun updateHasFixedBottomBar(hasBar: Boolean) =
         toolbarAndCurtainController.updateHasFixedBottomBar(hasBar)
 
-    fun onPageUrlUpdated(tabId: String, url: String) =
+    fun onPageUrlUpdated(tabId: String, url: String) {
         pageAppearanceController.onPageUrlUpdated(tabId = tabId, url = url)
+        val tab = _uiState.value.tabs.firstOrNull { it.id == tabId }
+        if (tab != null && !tab.isIncognito) {
+            BrowsingHistoryStorage.recordVisit(url = url, title = tab.title)
+        }
+    }
 
-    fun onPageTitleUpdated(tabId: String, title: String) =
+    fun onPageTitleUpdated(tabId: String, title: String) {
         pageAppearanceController.onPageTitleUpdated(tabId = tabId, title = title)
+        val tab = _uiState.value.tabs.firstOrNull { it.id == tabId }
+        if (tab != null && !tab.isIncognito && tab.url.isNotBlank()) {
+            BrowsingHistoryStorage.updateTitleForUrl(url = tab.url, title = title)
+        }
+    }
 
     fun onPageLoadStarted(tabId: String) =
         pageAppearanceController.onPageLoadStarted(tabId = tabId)

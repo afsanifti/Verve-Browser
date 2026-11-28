@@ -198,25 +198,6 @@ fun SettingsScreen(
                                 DefaultBrowserHelper.createRequestDefaultBrowserIntent(context)
                             )
                         }
-                    ),
-                    ExpressiveMenuItem(
-                        title = "QUIC / HTTP/3",
-                        subtitle = if (isQuicEnabled) {
-                            "Faster encrypted UDP connections enabled"
-                        } else {
-                            "Use standard HTTP/2 over TCP"
-                        },
-                        trailingContent = {
-                            Switch(
-                                checked = isQuicEnabled,
-                                onCheckedChange = { enabled ->
-                                    QuicNetworkManager.setQuicEnabled(context, enabled)
-                                }
-                            )
-                        },
-                        onClick = {
-                            QuicNetworkManager.setQuicEnabled(context, !isQuicEnabled)
-                        }
                     )
                 )
             )
