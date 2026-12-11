@@ -1,10 +1,5 @@
 ✨ **What's New**
 
-* **Browsing History & Delete Browsing Data**: View and search your visited pages grouped by date, filter by time period (*All history*, *Today*, *Yesterday*, *Last 7 days*)
-* **Configurable Default Search Engine**: Choose popular search engines—including Google, Microsoft Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant, Yahoo!, Yandex, and Kagi
-* **Search-Engine-Independent Incognito Mode**: Isolated cookie, storage, and profile sessions prevent regular-account logins from leaking to any search engine, while disabling local history
-* **Persistent Download History**: Downloaded files stay saved in the **Downloads** list across app restarts, with interrupted downloads automatically preserved so they can be resumed
-* **Reader Mode**: Clean, distraction-free article view styled with your Material 3 theme colors and a quick-exit badge in the search pill
-* **Built-In Page Translation & Language Preferences**: In-place webpage translation, automatic language detection prompts, and customizable preferred/auto-translate rules in **Settings → Languages**
-* **3-State Verve Shields**: Quick-cycle between **Off**, **Standard**, and **Aggressive** protection modes
-* **Settings & UI Polish**: Moved **QUIC / HTTP/3** into **Privacy & Security**, smoother jitter-free toolbar animations, centered New Tab search pill, smarter background download filtering, and adblocker stability fixes
+- **Stability and Improvements**
+- Last update before before replacing *Android Webview* with direct *Chromium patches*. 
+- Chromium patches will make adblock work better and include other Chrome features.

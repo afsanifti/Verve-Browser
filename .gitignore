@@ -1,17 +1,31 @@
-*.iml
+# Built application files
+*.apk
+*.aar
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Generated & Gradle files
 .gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
+
+# Local configuration & signing secrets
 local.properties
+*.jks
+*.keystore
+
+# IntelliJ / Android Studio
+*.iml
+.idea/
+
+# Rust / Cargo build artifacts (keep Cargo.toml, Cargo.lock & jniLibs/*.so tracked)
 native_adblock/target/
-native_adblock/target/
+**/target/
+**/*.rs.bk
+
+# OS files
+.DS_Store
