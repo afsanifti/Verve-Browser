@@ -16,7 +16,10 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsTopHeight
@@ -114,7 +117,7 @@ fun VerveBrowserOverlay(
             }
         }
 
-        val curtainHeightDp = navBottomDp + if (state.hasFixedBottomBar) 72.dp else 92.dp
+        val curtainHeightDp = navBottomDp + if (state.hasFixedBottomBar) 80.dp else 100.dp
 
         Box(modifier = Modifier.fillMaxSize()) {
             // Top safe-area curtain anchored flush to y = 0
@@ -144,12 +147,13 @@ fun VerveBrowserOverlay(
                 )
             }
 
-            // Floating bottom toolbar (moves with IME while curtains remain anchored to edges)
+            // Floating bottom toolbar (16dp above navigation bar / IME per M3 Expressive spec)
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .imePadding(),
+                    .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
+                    .padding(bottom = 16.dp),
                 contentAlignment = Alignment.BottomCenter
             ) {
                 ExpressiveBottomToolbar(

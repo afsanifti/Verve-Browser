@@ -210,7 +210,7 @@ fun ExpressiveSearchPill(
         label = "pillExpandProgress"
     )
     val clampedExpand = (expandProgress ?: internalExpandProgress).coerceIn(0f, 1f)
-    val pillHeight = lerp(32.dp, 72.dp, clampedExpand)
+    val pillHeight = lerp(32.dp, 64.dp, clampedExpand)
     val iconSlidePx = with(density) { 14.dp.toPx() }
 
     val submitAction = {
@@ -386,7 +386,7 @@ fun ExpressiveSearchPill(
                                             painter = painterResource(id = R.drawable.ic_siteinfo),
                                             contentDescription = "Site Settings",
                                             tint = contentColor,
-                                            modifier = Modifier.size(22.dp)
+                                            modifier = Modifier.size(20.dp)
                                         )
                                     }
                                 }
@@ -410,7 +410,7 @@ fun ExpressiveSearchPill(
                                 imageVector = if (isPageLoading) SearchPillSymbols.Close else SearchPillSymbols.Refresh,
                                 contentDescription = if (isPageLoading) "Stop Loading" else "Reload Page",
                                 tint = contentColor,
-                                modifier = Modifier.size(22.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }

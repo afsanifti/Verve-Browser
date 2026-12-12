@@ -24,7 +24,7 @@ import org.chromium.chrome.browser.verve.ui.DropShadow
 fun ExpressiveLeftActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    buttonWidth: Dp = 56.dp
+    buttonWidth: Dp = 50.dp
 ) {
     val containerColor by animateColorAsState(
         targetValue = MaterialTheme.colorScheme.tertiaryContainer,
@@ -41,12 +41,12 @@ fun ExpressiveLeftActionButton(
         onClick = onClick,
         modifier = modifier
             .width(buttonWidth)
-            .height(56.dp)
+            .height(50.dp)
             .DropShadow(
                 fillColor = containerColor,
-                cornerRadius = 18.dp
+                cornerRadius = 16.dp
             ),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         color = containerColor,
         shadowElevation = 0.dp
     ) {
@@ -58,7 +58,7 @@ fun ExpressiveLeftActionButton(
                 imageVector = SearchPillSymbols.KeyboardArrowUp,
                 contentDescription = "Page Menu",
                 tint = contentColor,
-                modifier = Modifier.size(28.dp)
+                modifier = Modifier.size(24.dp)
             )
         }
     }

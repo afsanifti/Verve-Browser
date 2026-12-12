@@ -59,8 +59,8 @@ private val ExpressiveSwipeSpatialSpring = spring<Float>(
     stiffness = 340f
 )
 
-private val SideButtonSize = 56.dp
-private val SideButtonMinCompressedWidth = 36.dp
+private val SideButtonSize = 50.dp
+private val SideButtonMinCompressedWidth = 32.dp
 private val SideButtonMaxCompressDp = SideButtonSize - SideButtonMinCompressedWidth // 20.dp
 private val SideButtonGap = 8.dp
 private val SideSlotFullWidth = SideButtonSize + SideButtonGap
@@ -116,7 +116,7 @@ fun ExpressiveBottomToolbar(
     val verticalSwipeThresholdPx = with(density) { 18.dp.toPx() }
     val horizontalCommitThresholdPx = with(density) { 54.dp.toPx() }
     val sideTuckSlidePx = with(density) { 26.dp.toPx() }
-    val horizontalOuterPaddingPx = with(density) { 32.dp.toPx() }
+    val horizontalOuterPaddingPx = with(density) { 52.dp.toPx() }
 
     val currentIsWebMode by rememberUpdatedState(isWebMode)
     val currentEffectiveCollapsed by rememberUpdatedState(effectiveCollapsed)
@@ -155,8 +155,8 @@ fun ExpressiveBottomToolbar(
     )
 
     val clampedExpand = expandProgress.coerceIn(0f, 1f)
-    val topPadding = lerp(4.dp, 10.dp, clampedExpand)
-    val bottomPadding = lerp(2.dp, 10.dp, clampedExpand)
+    val topPadding = lerp(4.dp, 8.dp, clampedExpand)
+    val bottomPadding = lerp(2.dp, 8.dp, clampedExpand)
 
     val targetCollapsedPillWidth = if (!isWebMode) {
         140.dp
@@ -215,8 +215,8 @@ fun ExpressiveBottomToolbar(
         .fillMaxWidth()
         .windowInsetsPadding(bottomWindowInsets)
         .padding(
-            start = 16.dp,
-            end = 16.dp,
+            start = 26.dp,
+            end = 26.dp,
             top = topPadding,
             bottom = bottomPadding
         )
