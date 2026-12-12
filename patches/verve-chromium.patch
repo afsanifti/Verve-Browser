@@ -1,0 +1,824 @@
+diff --git a/build/config/android/internal_rules.gni b/build/config/android/internal_rules.gni
+index 0cd06342d6..8746103059 100644
+--- a/build/config/android/internal_rules.gni
++++ b/build/config/android/internal_rules.gni
+@@ -4578,6 +4578,7 @@ if (enable_java_templates) {
+           "*/AsyncTabParamsManagerImpl.kt",
+           "//third_party/androidx/*",
+           "//chrome/browser/ui/android/bricks/internal/*",
++          "//chrome/android/java/src/org/chromium/chrome/browser/verve/*",
+           "//android_webview/javatests/*",
+           "//third_party/jni_zero/test/*",
+         ]
+diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
+index 48831152df..13b8555920 100644
+--- a/chrome/android/BUILD.gn
++++ b/chrome/android/BUILD.gn
+@@ -273,6 +273,7 @@ if (_is_default_toolchain) {
+       "//chrome/browser/tab:java",
+       "//content/public/android:content_java",
+       "//third_party/androidx:androidx_annotation_annotation_java",
++      "//third_party/androidx:androidx_core_core_java",
+       "//url:url_java",
+     ]
+   }
+@@ -289,8 +290,58 @@ if (_is_default_toolchain) {
+     ]
+   }
+ 
++  android_resources("verve_ui_resources") {
++    sources = [
++      "java/res_verve/drawable/ic_eyes.xml",
++      "java/res_verve/drawable/ic_eyes_closed.xml",
++      "java/res_verve/drawable/ic_siteinfo.xml",
++      "java/res_verve/drawable/ic_tabstack.xml",
++    ]
++    custom_package = "org.chromium.chrome.browser.verve.ui"
++  }
++
++  android_library("verve_ui_java") {
++    chromium_code = false
++    resources_package = "org.chromium.chrome.browser.verve.ui"
++    sources = [
++      "java/src/org/chromium/chrome/browser/verve/ui/DropShadow.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/PillLoadingAnimation.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/VerveBrowserOverlay.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/VerveOverlayHost.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveBottomToolbar.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveLeftActionButton.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveSearchPill.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveTabButton.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/FindInPageBottomBar.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/SearchPillSymbols.kt",
++    ]
++    deps = [
++      "//third_party/androidx:androidx_core_core_java",
++      ":verve_ui_resources",
++      "//third_party/android_deps:kotlin_stdlib_java",
++      "//third_party/android_deps:org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm_java",
++      "//third_party/androidx:androidx_compose_animation_animation_android_java",
++      "//third_party/androidx:androidx_compose_animation_animation_core_android_java",
++      "//third_party/androidx:androidx_compose_ui_ui_util_android_java",
++      "//third_party/androidx:androidx_activity_activity_compose_java",
++      "//third_party/androidx:androidx_annotation_annotation_java",
++      "//third_party/androidx:androidx_compose_foundation_foundation_java",
++      "//third_party/androidx:androidx_compose_foundation_foundation_layout_java",
++      "//third_party/androidx:androidx_compose_material3_material3_java",
++      "//third_party/androidx:androidx_compose_runtime_runtime_java",
++      "//third_party/androidx:androidx_compose_ui_ui_graphics_java",
++      "//third_party/androidx:androidx_compose_ui_ui_java",
++      "//third_party/androidx:androidx_compose_ui_ui_text_java",
++      "//third_party/androidx:androidx_compose_ui_ui_unit_java",
++      "//third_party/androidx:androidx_lifecycle_lifecycle_common_java",
++      "//third_party/androidx:androidx_lifecycle_lifecycle_runtime_compose_java",
++    ]
++    enable_compose = true
++  }
++
+   android_library("chrome_java") {
+     deps = [
++      ":verve_ui_java",
+       ":base_module_java",
+       ":chrome_app_java_resources",
+       ":chrome_public_apk_template_resources",
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+index 911a9ad0f8..0a94bfdb63 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
+@@ -4,6 +4,9 @@
+ 
+ package org.chromium.chrome.browser;
+ 
++import org.chromium.chrome.browser.verve.ui.VerveBrowserActions;
++import org.chromium.chrome.browser.verve.ui.VerveOverlayHost;
++
+ import static org.chromium.build.NullUtil.assertNonNull;
+ import static org.chromium.build.NullUtil.assumeNonNull;
+ import static org.chromium.chrome.browser.incognito.reauth.IncognitoReauthControllerImpl.KEY_IS_INCOGNITO_REAUTH_PENDING;
+@@ -1731,6 +1734,149 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+         }
+     }
+ 
++    private void syncVerveState() {
++        try (org.chromium.base.TraceEvent ignored =
++                org.chromium.base.TraceEvent.scoped("Verve.syncVerveState")) {
++            Tab tab = getActivityTab();
++            org.chromium.chrome.browser.tabmodel.TabModel model = getCurrentTabModel();
++            int count = model != null ? model.getCount() : 1;
++            int index = (model != null && tab != null) ? model.indexOf(tab) : 0;
++            String spec = (tab != null) ? tab.getUrl().getSpec() : "";
++            boolean isNtp = spec.startsWith("chrome://newtab") || spec.startsWith("chrome-native://newtab");
++            boolean isWeb = tab != null && !spec.isEmpty() && !isNtp;
++            VerveOverlayHost.updateTabState(
++                    isWeb ? spec : "",
++                    isWeb,
++                    tab != null && tab.isLoading(),
++                    model != null && model.isIncognito(),
++                    count,
++                    index > 0,
++                    index >= 0 && index < count - 1
++            );
++            final android.os.Handler verveLiveProbeHandler = new android.os.Handler(android.os.Looper.getMainLooper());
++            final long[] verveScrollUntilMs = new long[] {0L};
++            final long[] verveLastProbeMs = new long[] {0L};
++            final android.view.View[] verveHookedView = new android.view.View[] {null};
++
++            Runnable probeVerveEdgeColors = () -> {
++                verveLastProbeMs[0] = android.os.SystemClock.uptimeMillis();
++                Tab activeTab = getActivityTab();
++                if (activeTab == null || activeTab.isDestroyed() || activeTab.isNativePage()) {
++                    org.chromium.chrome.browser.ui.system.StatusBarColorController.setVerveSampledTopColor(null);
++                    VerveOverlayHost.updateEdgeColors(null, null, false);
++                    return;
++                }
++                String currentScheme = activeTab.getUrl().getScheme();
++                if (!"http".equals(currentScheme) && !"https".equals(currentScheme)) {
++                    org.chromium.chrome.browser.ui.system.StatusBarColorController.setVerveSampledTopColor(null);
++                    VerveOverlayHost.updateEdgeColors(null, null, false);
++                    return;
++                }
++                org.chromium.content_public.browser.WebContents webContents = activeTab.getWebContents();
++                if (webContents == null || webContents.isDestroyed()) {
++                    org.chromium.chrome.browser.ui.system.StatusBarColorController.setVerveSampledTopColor(null);
++                    VerveOverlayHost.updateEdgeColors(null, null, false);
++                    return;
++                }
++                org.chromium.content_public.browser.RenderFrameHost mainFrame = webContents.getMainFrame();
++                if (mainFrame == null || !mainFrame.isRenderFrameLive()) {
++                    return;
++                }
++                org.chromium.url.GURL committedUrl = webContents.getLastCommittedUrl();
++                String committedScheme = committedUrl != null ? committedUrl.getScheme() : "";
++                if (!"http".equals(committedScheme) && !"https".equals(committedScheme)) {
++                    return;
++                }
++                String edgeProbeJs = "(function(){"
++                        + "function parseRgba(c){if(!c||c==='transparent'||c.indexOf('rgb')!==0)return null;var i1=c.indexOf('('),i2=c.indexOf(')');if(i1<0||i2<0)return null;var p=c.slice(i1+1,i2).split(',').map(Number);return{r:p[0]||0,g:p[1]||0,b:p[2]||0,a:p.length>3?p[3]:1};}"
++                        + "function blend(fg,bg){if(!fg)return bg;if(!bg)return fg;var a=fg.a+bg.a*(1-fg.a);if(a<=0)return{r:0,g:0,b:0,a:0};return{r:Math.round((fg.r*fg.a+bg.r*bg.a*(1-fg.a))/a),g:Math.round((fg.g*fg.a+bg.g*bg.a*(1-fg.a))/a),b:Math.round((fg.b*fg.a+bg.b*bg.a*(1-fg.a))/a),a:a};}"
++                        + "function toHex(c){if(!c||c.a<0.15)return null;return '#'+[c.r,c.g,c.b].map(function(v){return Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0');}).join('');}"
++                        + "function sampleY(y){var xs=[0.1,0.3,0.5,0.7,0.9],w=window.innerWidth||360,counts={},best=null,bestN=0;"
++                        + "for(var i=0;i<xs.length;i++){var els=document.elementsFromPoint(Math.floor(w*xs[i]),y),acc=null;"
++                        + "for(var j=0;j<els.length;j++){var bg=parseRgba(getComputedStyle(els[j]).backgroundColor);if(bg&&bg.a>0.02){acc=blend(acc,bg);if(acc.a>=0.96)break;}}"
++                        + "var h=toHex(acc);if(h){counts[h]=(counts[h]||0)+1;if(counts[h]>bestN){bestN=counts[h];best=h;}}}"
++                        + "return best;}"
++                        + "var meta=document.querySelector('meta[name=theme-color]');"
++                        + "var metaHex=null;if(meta&&meta.content){var d=document.createElement('div');d.style.color=meta.content;document.body.appendChild(d);metaHex=toHex(parseRgba(getComputedStyle(d).color));d.remove();}"
++                        + "var bodyBg=toHex(parseRgba(getComputedStyle(document.body).backgroundColor))||toHex(parseRgba(getComputedStyle(document.documentElement).backgroundColor));"
++                        + "var topHex=sampleY(4)||metaHex||bodyBg;"
++                        + "var h=window.innerHeight||800;"
++                        + "var bottomHex=sampleY(Math.max(0,h-4))||bodyBg||topHex;"
++                        + "var fixedBottom=false;var midEls=document.elementsFromPoint(Math.floor((window.innerWidth||360)*0.5),Math.max(0,h-12));"
++                        + "for(var k=0;k<midEls.length;k++){var st=getComputedStyle(midEls[k]);if((st.position==='fixed'||st.position==='sticky')&&midEls[k].offsetHeight>24&&midEls[k].offsetHeight<160){fixedBottom=true;break;}}"
++                        + "return JSON.stringify({top:topHex,bottom:bottomHex,fixedBottom:fixedBottom});"
++                        + "})()";
++                webContents.evaluateJavaScript(edgeProbeJs, json -> {
++                    if (json == null || json.length() < 4 || activeTab.isDestroyed() || activeTab != getActivityTab()) return;
++                    try {
++                        String unquoted = json.charAt(0) == 34 ? new org.json.JSONTokener(json).nextValue().toString() : json;
++                        org.json.JSONObject obj = new org.json.JSONObject(unquoted);
++                        String topStr = obj.optString("top", "");
++                        String botStr = obj.optString("bottom", "");
++                        boolean fixedBot = obj.optBoolean("fixedBottom", false);
++                        Integer topInt = (!topStr.isEmpty() && !topStr.equals("null")) ? android.graphics.Color.parseColor(topStr) : null;
++                        Integer botInt = (!botStr.isEmpty() && !botStr.equals("null")) ? android.graphics.Color.parseColor(botStr) : null;
++                        verveLiveProbeHandler.post(() -> {
++                            org.chromium.chrome.browser.ui.system.StatusBarColorController.setVerveSampledTopColor(topInt);
++                            VerveOverlayHost.updateEdgeColors(topInt, botInt, fixedBot);
++                        });
++                    } catch (Exception verveProbeEx) {}
++                });
++            };
++
++            final Runnable[] verveLiveTicker = new Runnable[1];
++            verveLiveTicker[0] = () -> {
++                long now = android.os.SystemClock.uptimeMillis();
++                if (now > verveScrollUntilMs[0]) return;
++                if (now - verveLastProbeMs[0] >= 55L) {
++                    probeVerveEdgeColors.run();
++                }
++                verveLiveProbeHandler.postDelayed(verveLiveTicker[0], 60L);
++            };
++
++            Runnable kickVerveLiveSampler = () -> {
++                long now = android.os.SystemClock.uptimeMillis();
++                boolean wasIdle = now > verveScrollUntilMs[0];
++                verveScrollUntilMs[0] = now + 1500L;
++                if (now - verveLastProbeMs[0] >= 55L) {
++                    probeVerveEdgeColors.run();
++                }
++                if (wasIdle) {
++                    verveLiveProbeHandler.removeCallbacks(verveLiveTicker[0]);
++                    verveLiveProbeHandler.postDelayed(verveLiveTicker[0], 60L);
++                }
++            };
++
++            if (tab != null && tab.getView() != null) {
++                android.view.View tabView = tab.getView();
++                if (verveHookedView[0] != tabView) {
++                    verveHookedView[0] = tabView;
++                    tabView.setOnTouchListener((v, event) -> {
++                        int action = event.getActionMasked();
++                        if (action == android.view.MotionEvent.ACTION_DOWN
++                                || action == android.view.MotionEvent.ACTION_MOVE
++                                || action == android.view.MotionEvent.ACTION_UP
++                                || action == android.view.MotionEvent.ACTION_CANCEL) {
++                            kickVerveLiveSampler.run();
++                        }
++                        return false;
++                    });
++                }
++            }
++
++            if (isWeb && tab != null) {
++                probeVerveEdgeColors.run();
++                verveLiveProbeHandler.postDelayed(probeVerveEdgeColors, 90L);
++                verveLiveProbeHandler.postDelayed(probeVerveEdgeColors, 280L);
++                verveLiveProbeHandler.postDelayed(probeVerveEdgeColors, 700L);
++                verveLiveProbeHandler.postDelayed(probeVerveEdgeColors, 1500L);
++                verveLiveProbeHandler.postDelayed(probeVerveEdgeColors, 2600L);
++            } else {
++                probeVerveEdgeColors.run();
++            }
++        }
++    }
++
+     @Override
+     public void finishNativeInitialization() {
+         try (TraceEvent te = TraceEvent.scoped("ChromeTabbedActivity.finishNativeInitialization")) {
+@@ -1749,6 +1895,27 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+ 
+             super.finishNativeInitialization();
+ 
++            if (getTabModelSelector() != null) {
++                new org.chromium.chrome.browser.tabmodel.TabModelSelectorTabObserver(getTabModelSelector()) {
++                    @Override
++                    public void onPageLoadStarted(Tab tab, org.chromium.url.GURL url) {
++                        if (tab == getActivityTab()) syncVerveState();
++                    }
++
++                    @Override
++                    public void onPageLoadFinished(Tab tab, org.chromium.url.GURL url) {
++                        if (tab == getActivityTab()) syncVerveState();
++                    }
++
++                    @Override
++                    public void onUrlUpdated(Tab tab) {
++                        if (tab == getActivityTab()) syncVerveState();
++                    }
++                };
++            }
++
++            getActivityTabProvider().asObservable().addSyncObserverAndPostIfNonNull(tab -> syncVerveState());
++
+             TabbedStartupCoordinator.onNativeInitialized(originalProfile);
+ 
+             // Observe BOTTOM_BAR_ENABLED when the Settings toggle or the education flow (where
+@@ -3722,6 +3889,73 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+ 
+         mContentContainer = findViewById(android.R.id.content);
+         mControlContainer = findViewById(R.id.control_container);
++        if (mControlContainer != null) {
++            mControlContainer.setSuppressForVerve(true);
++        }
++        VerveOverlayHost.attach(this, mControlContainer, new VerveBrowserActions() {
++            @Override
++            public void onNavigate(String urlOrQuery) {
++                Tab tab = getActivityTab();
++                if (tab == null) return;
++                String trimmed = urlOrQuery.trim();
++                String targetUrl;
++                if (trimmed.contains("://")) {
++                    targetUrl = trimmed;
++                } else if (!trimmed.contains(" ") && trimmed.contains(".")) {
++                    targetUrl = "https://" + trimmed;
++                } else {
++                    targetUrl = "https://www.google.com/search?q=" + android.net.Uri.encode(trimmed);
++                }
++                tab.loadUrl(new LoadUrlParams(targetUrl));
++            }
++
++            @Override
++            public void onRefresh() {
++                Tab tab = getActivityTab();
++                if (tab != null) tab.reload();
++            }
++
++            @Override
++            public void onStopLoading() {
++                Tab tab = getActivityTab();
++                if (tab != null) tab.stopLoading();
++            }
++
++            @Override
++            public void onOpenTabSwitcher() {
++                if (getLayoutManager() != null) {
++                    getLayoutManager().showLayout(org.chromium.chrome.browser.layouts.LayoutType.HUB, true);
++                }
++            }
++
++            @Override
++            public void onLeftAction() {
++                Tab tab = getActivityTab();
++                if (tab != null && tab.canGoBack()) {
++                    tab.goBack();
++                }
++            }
++
++            @Override
++            public void onToggleIncognito() {
++                if (getTabModelSelector() != null) {
++                    getTabModelSelector().selectModel(!getTabModelSelector().isIncognitoSelected());
++                    syncVerveState();
++                }
++            }
++
++            @Override
++            public void onSwipeToAdjacentTab(int delta) {
++                org.chromium.chrome.browser.tabmodel.TabModel model = getCurrentTabModel();
++                Tab tab = getActivityTab();
++                if (model == null || tab == null) return;
++                int nextIndex = model.indexOf(tab) + delta;
++                if (nextIndex >= 0 && nextIndex < model.getCount()) {
++                    model.setIndex(nextIndex, org.chromium.chrome.browser.tab.TabSelectionType.FROM_USER);
++                    syncVerveState();
++                }
++            }
++        });
+         if (mControlContainer != null) {
+             mControlContainer.setXrSpaceModeObservableSupplierMaybe(
+                     getXrSpaceModeObservableSupplier());
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
+index 3e21681f31..dd107c18c3 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
+@@ -319,6 +319,10 @@ public class AppearanceSettingsFragment extends ChromeBaseSettingsFragment
+ 
+     @SuppressWarnings("UseSharedPreferencesManagerFromChromeCheck")
+     private void initAddressBarPref() {
++        if (true) {
++            removePreference(PREF_ADDRESS_BAR);
++            return;
++        }
+         if (!shouldShowAddressBarPref(getContext())) {
+             removePreference(PREF_ADDRESS_BAR);
+             return;
+@@ -343,6 +347,10 @@ public class AppearanceSettingsFragment extends ChromeBaseSettingsFragment
+     }
+ 
+     private void initToolbarShortcutPref() {
++        if (true) {
++            removePreference(PREF_TOOLBAR_SHORTCUT);
++            return;
++        }
+         Context context = getContext();
+         if (BottomBarConfigUtils.shouldMoveToolbarSettingsToAppearance(context)) {
+             Preference toolbarShortcutPref = findPreference(PREF_TOOLBAR_SHORTCUT);
+@@ -631,23 +639,9 @@ public class AppearanceSettingsFragment extends ChromeBaseSettingsFragment
+                                 prefFragment, PREF_GLIC_BOTTOM_BAR_BUTTON_SWITCH);
+                     }
+ 
+-                    if (BottomBarConfigUtils.shouldMoveToolbarSettingsToAppearance(context)) {
+-                        indexData.updateEntryForKey(
+-                                prefFragment, PREF_TOOLBAR_SHORTCUT, R.string.address_bar_shortcut);
+-                    }
+-
+-                    shouldShowToolbarShortcutPrefAsync(
+-                            context,
+-                            profile,
+-                            (shouldShow) -> {
+-                                if (!shouldShow) {
+-                                    indexData.removeEntryForKey(
+-                                            prefFragment, PREF_TOOLBAR_SHORTCUT);
+-
+-                                    // Resolve the index again to reflect the removal above.
+-                                    indexData.resolveIndex();
+-                                }
+-                            });
++                    indexData.removeEntryForKey(prefFragment, PREF_ADDRESS_BAR);
++                    indexData.removeEntryForKey(prefFragment, PREF_TOOLBAR_SHORTCUT);
++                    indexData.resolveIndex();
+                 }
+             };
+ }
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
+index a4ff98b72f..75eb18da7a 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
+@@ -107,6 +107,8 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+ 
+     private @Nullable TabModelSelectorTabObserver mTabControlsObserver;
+     private @Nullable ControlContainer mControlContainer;
++    public static boolean sVerveHideNativeControls = true;
++
+     private int mTopControlsHeight;
+     private int mTopControlsMinHeight;
+     private int mBottomControlsHeight;
+@@ -514,6 +516,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+ 
+     @Override
+     public void setBottomControlsHeight(int bottomControlsHeight, int bottomControlsMinHeight) {
++        if (sVerveHideNativeControls) { bottomControlsHeight = 0; bottomControlsMinHeight = 0; }
+         if (mBottomControlsHeight == bottomControlsHeight
+                 && mBottomControlsMinHeight == bottomControlsMinHeight) {
+             return;
+@@ -556,6 +559,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+ 
+     @Override
+     public void setBottomControlsAdditionalHeight(int height) {
++        if (sVerveHideNativeControls) { height = 0; }
+         mBottomControlsAdditionalHeight = height;
+     }
+ 
+@@ -583,6 +587,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+ 
+     @Override
+     public void setTopControlsHeight(int topControlsHeight, int topControlsMinHeight) {
++        if (sVerveHideNativeControls) { topControlsHeight = 0; topControlsMinHeight = 0; }
+         if (mTopControlsHeight == topControlsHeight
+                 && mTopControlsMinHeight == topControlsMinHeight) {
+             return;
+@@ -622,11 +627,13 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+ 
+     @Override
+     public int getTopControlsHeight() {
++        if (sVerveHideNativeControls) return 0;
+         return mTopControlsHeight;
+     }
+ 
+     @Override
+     public int getTopControlsHairlineHeight() {
++        if (sVerveHideNativeControls) return 0;
+         if (mControlContainer == null) {
+             return 0;
+         } else {
+@@ -636,16 +643,19 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+ 
+     @Override
+     public int getTopControlsMinHeight() {
++        if (sVerveHideNativeControls) return 0;
+         return mTopControlsMinHeight;
+     }
+ 
+     @Override
+     public int getBottomControlsHeight() {
++        if (sVerveHideNativeControls) return 0;
+         return mBottomControlsHeight;
+     }
+ 
+     @Override
+     public int getBottomControlsMinHeight() {
++        if (sVerveHideNativeControls) return 0;
+         return mBottomControlsMinHeight;
+     }
+ 
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/search/NtpSearchBoxFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/search/NtpSearchBoxFactory.java
+index 332321e5ca..197c4f016d 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/search/NtpSearchBoxFactory.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/search/NtpSearchBoxFactory.java
+@@ -30,18 +30,33 @@ public class NtpSearchBoxFactory {
+             BackPressManager backPressManager) {
+         // TODO(https://crbug.com/507131334): || with OmniboxCapabilities.isDesktopPlatform() when
+         // more functional.
++        NtpSearchBox searchBox;
+         if (OmniboxFeatures.sForceAndroidRealbox.isEnabled()) {
+-            return new RealboxCoordinator(viewStub, backPressManager);
++            searchBox = new RealboxCoordinator(viewStub, backPressManager);
+         } else {
+-            return new SearchBoxCoordinator(
+-                    context,
+-                    viewStub,
+-                    isLff,
+-                    activityLifecycleDispatcher,
+-                    isIncognito,
+-                    windowAndroid,
+-                    newTabPageManager,
+-                    profile);
++            searchBox =
++                    new SearchBoxCoordinator(
++                            context,
++                            viewStub,
++                            isLff,
++                            activityLifecycleDispatcher,
++                            isIncognito,
++                            windowAndroid,
++                            newTabPageManager,
++                            profile);
+         }
++        android.view.View view = searchBox.getView();
++        if (view != null) {
++            view.setVisibility(android.view.View.GONE);
++            view.setAlpha(0f);
++            view.setEnabled(false);
++            view.setClickable(false);
++            android.view.ViewGroup.LayoutParams lp = view.getLayoutParams();
++            if (lp != null) {
++                lp.height = 0;
++                view.setLayoutParams(lp);
++            }
++        }
++        return searchBox;
+     }
+ }
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
+index 1277222724..09a6d69a73 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/MainSettings.java
+@@ -1000,6 +1000,7 @@ public class MainSettings extends ChromeBaseSettingsFragment
+     }
+ 
+     private static boolean shouldShowAddressBarPref(Context context) {
++        if (true) return false;
+         // Similar to ToolbarPositionController#isToolbarPositionCustomizationEnabled(), except
+         // - no CCT checks (settings are not accessible from CCTs),
+         // - showing on Foldables in unfolded (open) state.
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
+index 34fbb621f5..90dd6e7db4 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
+@@ -132,6 +132,18 @@ public class StatusBarColorController
+     private final EdgeToEdgeSystemBarColorHelper mEdgeToEdgeSystemBarColorHelper;
+     private final BrowserControlsStateProvider mBrowserControlsStateProvider;
+     private final @ColorInt int mStandardDefaultThemeColor;
++    private static final java.util.Set<StatusBarColorController> sVerveInstances =
++            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
++    private static @Nullable @ColorInt Integer sVerveSampledTopColor;
++
++    public static void setVerveSampledTopColor(@Nullable @ColorInt Integer color) {
++        if (java.util.Objects.equals(sVerveSampledTopColor, color)) return;
++        sVerveSampledTopColor = color;
++        for (StatusBarColorController controller : sVerveInstances) {
++            controller.updateStatusBarColor();
++        }
++    }
++
+     private final @ColorInt int mIncognitoDefaultThemeColor;
+     private final @ColorInt int mActiveOmniboxDefaultColor;
+     private final @ColorInt int mIncognitoActiveOmniboxColor;
+@@ -220,6 +232,7 @@ public class StatusBarColorController
+         mAllowToolbarColorOnTablets = false;
+         mOverviewColorSupplier = overviewColorSupplier;
+         mBrowserControlsStateProvider = browserControlsStateProvider;
++        sVerveInstances.add(this);
+ 
+         mStandardDefaultThemeColor =
+                 ChromeColors.getDefaultThemeColor(activity, /* isIncognito= */ false);
+@@ -639,6 +652,10 @@ public class StatusBarColorController
+             return mBackgroundColorForNtp;
+         }
+ 
++        if (sVerveSampledTopColor != null) {
++            return (sVerveSampledTopColor & 0x00FFFFFF) | 0xFF000000;
++        }
++
+         // Return status bar color to match the toolbar.
+         // If the flag is enabled, we will use the toolbar color.
+         if (mToolbarColorChanged && !isBottomBarEnabledAndBottomControls()) return mToolbarColor;
+diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
+index aa9ee62e53..5171b2ee5f 100644
+--- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
++++ b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
+@@ -132,6 +132,7 @@ public class BottomBarConfigUtils {
+      * and the form factor supports it. This does not take the user's Settings choice into account.
+      */
+     public static boolean isBottomBarEligible(Context context) {
++        if (true) return false;
+         return !DeviceFormFactor.isNonMultiDisplayContextOnTablet(context)
+                 && !DeviceInfo.isAutomotive()
+                 && ChromeFeatureList.sAndroidBottomBar.isEnabled();
+@@ -187,6 +188,7 @@ public class BottomBarConfigUtils {
+      * <p>Feature consumers should call {@link #isBottomBarEnabled(Context)} instead.
+      */
+     public static boolean isBottomBarUserEnabled() {
++        if (true) return false;
+         boolean defaultValue = ChromeFeatureList.sAndroidBottomBarDefaultUserEnabled.getValue();
+         if (ChromeFeatureList.sAndroidBottomBarUsePinnedDefaultUserEnabled.getValue()) {
+             defaultValue =
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
+index 8971de9a9d..27a0fead8b 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
+@@ -546,6 +546,7 @@ public class ToolbarPositionController implements OnSharedPreferenceChangeListen
+      */
+     public static boolean isToolbarPositionCustomizationEnabled(
+             Context context, boolean isCustomTab) {
++        if (true) return false;
+         return !isCustomTab
+                 && !DeviceInfo.isAutomotive()
+                 && !DeviceFormFactor.isNonMultiDisplayContextOnTablet(context);
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java
+index be47df03cb..2509155113 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarProgressBar.java
+@@ -233,9 +233,7 @@ public class ToolbarProgressBar extends ClipDrawableProgressBar
+         setAlpha(0.0f);
+         mAnimationLogic = new ProgressAnimationSmooth();
+ 
+-        if (!ChromeFeatureList.sAndroidAnimatedProgressBarInBrowser.isEnabled()) {
+-            setVisibility(View.VISIBLE);
+-        }
++        super.setVisibility(View.INVISIBLE);
+ 
+         // This tells accessibility services that progress bar changes are important enough to
+         // announce to the user even when not focused.
+@@ -557,6 +555,7 @@ public class ToolbarProgressBar extends ClipDrawableProgressBar
+ 
+     @Override
+     public void setVisibility(int visibility) {
++        visibility = View.INVISIBLE;
+         // Hide the progress bar if it is being forced externally.
+         super.setVisibility(visibility);
+         if (mAnimatingView != null) {
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java
+index 1f36d990ea..438ea426ed 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/settings/AddressBarPreference.java
+@@ -85,6 +85,7 @@ public class AddressBarPreference extends ContainedRadioButtonGroupPreference
+      * configurable for experimental purposes but defaults to top.
+      */
+     public static boolean isToolbarConfiguredToShowOnTop() {
++        if (true) return true;
+         // enumToBoolean is true if position is bottom, but this method wants whether it's on top.
+         var t = computeToolbarPositionAndSource();
+         return !isToolbarAtBottom(t);
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
+index 0d9dbcebe7..14375e6b48 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarControlContainer.java
+@@ -128,6 +128,7 @@ public class ToolbarControlContainer extends OptimizedFrameLayout
+     private @Nullable SwipeGestureListener mSwipeGestureListener;
+ 
+     private boolean mIsAppInUnfocusedDesktopWindow;
++    public static boolean sVerveHideControlContainer = true;
+     private int mToolbarLayoutHeight;
+     private int mTabStripTopPadding;
+     private int mTabStripHeight;
+@@ -471,8 +472,29 @@ public class ToolbarControlContainer extends OptimizedFrameLayout
+         clearPendingTopMargin();
+     }
+ 
++    private boolean mSuppressForVerve;
++
++    public void setSuppressForVerve(boolean suppress) {
++        mSuppressForVerve = suppress;
++        if (suppress) {
++            setVisibility(View.INVISIBLE);
++            setAlpha(0f);
++            setTranslationY(10000f);
++            setEnabled(false);
++            setMinimumHeight(0);
++            ViewGroup.LayoutParams lp = getLayoutParams();
++            if (lp != null && lp.height != 0) {
++                lp.height = 0;
++                setLayoutParams(lp);
++            }
++        }
++    }
++
+     @Override
+     public void setVisibility(int visibility) {
++        if (mSuppressForVerve && visibility == View.VISIBLE) {
++            visibility = View.INVISIBLE;
++        }
+         mMidVisibilityToggle = true;
+         super.setVisibility(visibility);
+         mMidVisibilityToggle = false;
+@@ -543,6 +565,11 @@ public class ToolbarControlContainer extends OptimizedFrameLayout
+         // Run the measure pass once with the correct params already in place.
+         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+ 
++        if (sVerveHideControlContainer) {
++            setMeasuredDimension(getMeasuredWidth(), 0);
++            return;
++        }
++
+         if (ChromeFeatureList.sDebugToolbarPositioning.isEnabled()) {
+             if (mMeasureLogBuilder == null) mMeasureLogBuilder = new StringBuilder();
+             mMeasureLogBuilder.setLength(0);
+diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java
+index 6afb0c0964..e9bc56d480 100644
+--- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java
++++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/TopToolbarOverlayMediator.java
+@@ -598,6 +598,10 @@ public class TopToolbarOverlayMediator implements ThemeColorObserver {
+ 
+     /** Update the visibility of the overlay. */
+     private void updateVisibility() {
++        if (ToolbarControlContainer.sVerveHideControlContainer) {
++            mModel.set(TopToolbarOverlayProperties.VISIBLE, false);
++            return;
++        }
+         Tab tab = mTabSupplier.get();
+         if (mSuppressToolbarSceneLayerSupplier.get()
+                 || (tab != null && tab.isNativePage() && tab.isDisplayingBackForwardAnimation())) {
+diff --git a/content/browser/web_contents/web_contents_android.cc b/content/browser/web_contents/web_contents_android.cc
+index fe1ccbae0e..5513133aa2 100644
+--- a/content/browser/web_contents/web_contents_android.cc
++++ b/content/browser/web_contents/web_contents_android.cc
+@@ -573,10 +573,23 @@ void WebContentsAndroid::EvaluateJavaScript(JNIEnv* env,
+   if (!InitializeRenderFrameForJavaScript())
+     return;
+ 
++  RenderFrameHost* rfh = web_contents_->GetPrimaryMainFrame();
++  if (!rfh || !rfh->IsRenderFrameLive())
++    return;
++
++  const GURL& url = rfh->GetLastCommittedURL();
++  const bool use_main_world =
++      !url.is_valid() || url.SchemeIs("chrome") ||
++      url.SchemeIs("devtools") || url.spec() == url::kAboutBlankURL;
++
++  std::u16string js = ConvertJavaStringToUTF16(env, script);
+   if (!callback) {
+-    // No callback requested.
+-    web_contents_->GetPrimaryMainFrame()->ExecuteJavaScript(
+-        ConvertJavaStringToUTF16(env, script), base::NullCallback());
++    if (use_main_world) {
++      rfh->ExecuteJavaScript(std::move(js), base::NullCallback());
++    } else {
++      rfh->ExecuteJavaScriptInIsolatedWorld(
++          std::move(js), base::NullCallback(), ISOLATED_WORLD_ID_CONTENT_END);
++    }
+     return;
+   }
+ 
+@@ -585,9 +598,14 @@ void WebContentsAndroid::EvaluateJavaScript(JNIEnv* env,
+   ScopedJavaGlobalRef<jobject> j_callback;
+   j_callback.Reset(env, callback);
+ 
+-  web_contents_->GetPrimaryMainFrame()->ExecuteJavaScript(
+-      ConvertJavaStringToUTF16(env, script),
+-      base::BindOnce(&JavaScriptResultCallback, j_callback));
++  if (use_main_world) {
++    rfh->ExecuteJavaScript(
++        std::move(js), base::BindOnce(&JavaScriptResultCallback, j_callback));
++  } else {
++    rfh->ExecuteJavaScriptInIsolatedWorld(
++        std::move(js), base::BindOnce(&JavaScriptResultCallback, j_callback),
++        ISOLATED_WORLD_ID_CONTENT_END);
++  }
+ }
+ 
+ void WebContentsAndroid::EvaluateJavaScriptForTests(
+diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.gn
+index fa10fae0a4..c1eee29bb3 100644
+--- a/third_party/android_deps/BUILD.gn
++++ b/third_party/android_deps/BUILD.gn
+@@ -1068,6 +1068,7 @@ if (!limit_android_deps) {
+ 
+   # This is generated, do not edit. Update BuildConfigGenerator.groovy instead.
+   java_prebuilt("org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm_java") {
++  visibility = [ "*" ]
+     jar_path = "cipd/libs/org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm/kotlinx-coroutines-core-jvm.jar"
+     output_name = "org_jetbrains_kotlinx_kotlinx_coroutines_core_jvm"
+     supports_android = true
+@@ -1198,10 +1199,7 @@ if (!limit_android_deps) {
+ 
+     # To remove visibility constraint, add this dependency to
+     # //third_party/android_deps/build.gradle.template
+-    visibility = [
+-      ":*",
+-      "//third_party/androidx:*",
+-    ]
++    visibility = [ "*" ]
+     testonly = true
+     deps = [
+       ":com_google_errorprone_error_prone_annotations_java",
+diff --git a/third_party/androidx/BUILD.gn b/third_party/androidx/BUILD.gn
+index e756b43743..4e7a1d4f95 100644
+--- a/third_party/androidx/BUILD.gn
++++ b/third_party/androidx/BUILD.gn
+@@ -2218,10 +2218,7 @@ if (!limit_android_deps) {
+ 
+     # To remove visibility constraint, add this dependency to
+     # //third_party/androidx/build.gradle.template
+-    visibility = [
+-      ":*",
+-      "//third_party/android_deps:*",
+-    ]
++    visibility = [ "*" ]
+     deps = [
+       ":androidx_annotation_annotation_experimental_java",
+       ":androidx_annotation_annotation_java",
+@@ -2257,10 +2254,7 @@ if (!limit_android_deps) {
+ 
+     # To remove visibility constraint, add this dependency to
+     # //third_party/androidx/build.gradle.template
+-    visibility = [
+-      ":*",
+-      "//third_party/android_deps:*",
+-    ]
++    visibility = [ "*" ]
+     deps = [
+       ":androidx_annotation_annotation_java",
+       ":androidx_collection_collection_java",
+@@ -2749,10 +2743,7 @@ if (!limit_android_deps) {
+ 
+     # To remove visibility constraint, add this dependency to
+     # //third_party/androidx/build.gradle.template
+-    visibility = [
+-      ":*",
+-      "//third_party/android_deps:*",
+-    ]
++    visibility = [ "*" ]
+     deps = [
+       ":androidx_annotation_annotation_experimental_java",
+       ":androidx_collection_collection_java",

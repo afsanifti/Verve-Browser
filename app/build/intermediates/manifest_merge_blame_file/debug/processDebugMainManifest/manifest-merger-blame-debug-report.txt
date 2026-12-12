@@ -1,0 +1,366 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.verve.browser"
+4    android:versionCode="1"
+5    android:versionName="1.0" >
+6
+7    <uses-sdk
+7-->INJECTED
+8        android:minSdkVersion="31"
+8-->INJECTED
+9        android:targetSdkVersion="35" />
+9-->INJECTED
+10
+11    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+11-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:4:5-77
+11-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:4:22-74
+12    <uses-permission android:name="android.permission.INTERNET" />
+12-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:5:5-67
+12-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:5:22-64
+13    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+13-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:6:5-79
+13-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:6:22-76
+14    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+14-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:7:5-83
+14-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:7:22-80
+15
+16    <queries>
+16-->[androidx.pdf:pdf-viewer:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dbf4b7f6c4dd9623127856ed82a6abe7/transformed/pdf-viewer-1.0.0-beta01/AndroidManifest.xml:23:5-31:15
+17        <intent>
+17-->[androidx.pdf:pdf-viewer:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dbf4b7f6c4dd9623127856ed82a6abe7/transformed/pdf-viewer-1.0.0-beta01/AndroidManifest.xml:24:9-30:18
+18            <action android:name="android.intent.action.VIEW" />
+18-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:35:17-69
+18-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:35:25-66
+19
+20            <category android:name="android.intent.category.BROWSABLE" />
+20-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:37:17-78
+20-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:37:27-75
+21
+22            <data android:scheme="https" />
+22-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:17-47
+22-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:23-44
+23        </intent>
+24    </queries>
+25
+26    <uses-permission android:name="android.permission.WAKE_LOCK" />
+26-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:23:5-68
+26-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:23:22-65
+27    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+27-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:25:5-81
+27-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:25:22-78
+28    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+28-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:26:5-77
+28-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:26:22-74
+29
+30    <permission
+30-->[androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:22:5-24:47
+31        android:name="com.verve.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+31-->[androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:23:9-81
+32        android:protectionLevel="signature" />
+32-->[androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:24:9-44
+33
+34    <uses-permission android:name="com.verve.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" />
+34-->[androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:26:5-97
+34-->[androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:26:22-94
+35
+36    <application
+36-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:9:5-52:19
+37        android:name="com.verve.browser.VerveApplication"
+37-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:10:9-41
+38        android:allowBackup="true"
+38-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:11:9-35
+39        android:appComponentFactory="androidx.core.app.CoreComponentFactory"
+39-->[androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:28:18-86
+40        android:dataExtractionRules="@xml/data_extraction_rules"
+40-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:13:9-65
+41        android:debuggable="true"
+42        android:extractNativeLibs="false"
+42-->INJECTED
+43        android:fullBackupContent="@xml/backup_rules"
+43-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:14:9-54
+44        android:icon="@mipmap/ic_launcher"
+44-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:15:9-43
+45        android:label="@string/app_name"
+45-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:16:9-41
+46        android:roundIcon="@mipmap/ic_launcher_round"
+46-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:17:9-54
+47        android:supportsRtl="true"
+47-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:18:9-35
+48        android:testOnly="true"
+49        android:theme="@style/Theme.VerveBrowser"
+49-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:19:9-50
+50        android:usesCleartextTraffic="true" >
+50-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:12:9-44
+51        <activity
+51-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:21:9-41:20
+52            android:name="com.verve.browser.MainActivity"
+52-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:22:13-41
+53            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode"
+53-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:25:13-98
+54            android:exported="true"
+54-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:23:13-36
+55            android:launchMode="singleTask"
+55-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:24:13-44
+56            android:theme="@style/Theme.VerveBrowser"
+56-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:26:13-54
+57            android:windowSoftInputMode="adjustResize" >
+57-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:27:13-55
+58            <intent-filter>
+58-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:28:13-31:29
+59                <action android:name="android.intent.action.MAIN" />
+59-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:29:17-69
+59-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:29:25-66
+60
+61                <category android:name="android.intent.category.LAUNCHER" />
+61-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:30:17-77
+61-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:30:27-74
+62            </intent-filter>
+63
+64            <!-- Required for Android to recognize Verve as a selectable default browser -->
+65            <intent-filter>
+65-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:34:13-40:29
+66                <action android:name="android.intent.action.VIEW" />
+66-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:35:17-69
+66-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:35:25-66
+67
+68                <category android:name="android.intent.category.DEFAULT" />
+68-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:36:17-76
+68-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:36:27-73
+69                <category android:name="android.intent.category.BROWSABLE" />
+69-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:37:17-78
+69-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:37:27-75
+70
+71                <data android:scheme="http" />
+71-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:17-47
+71-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:23-44
+72                <data android:scheme="https" />
+72-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:17-47
+72-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:23-44
+73            </intent-filter>
+74        </activity>
+75
+76        <provider
+76-->INJECTED
+77            android:name="androidx.core.content.FileProvider"
+77-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:44:13-62
+78            android:authorities="com.verve.browser.fileprovider"
+78-->INJECTED
+79            android:exported="false"
+79-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:46:13-37
+80            android:grantUriPermissions="true" >
+80-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:47:13-47
+81            <meta-data
+81-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:48:13-50:54
+82                android:name="android.support.FILE_PROVIDER_PATHS"
+82-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:49:17-67
+83                android:resource="@xml/file_paths" />
+83-->/home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:50:17-51
+84        </provider>
+85
+86        <service
+86-->[androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:24:9-28:63
+87            android:name="androidx.pdf.service.PdfDocumentServiceImpl"
+87-->[androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:25:13-71
+88            android:exported="false"
+88-->[androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:26:13-37
+89            android:isolatedProcess="true" />
+89-->[androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:27:13-43
+90
+91        <activity
+91-->[com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+92            android:name="com.google.android.gms.common.api.GoogleApiActivity"
+92-->[com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+93            android:exported="false"
+93-->[com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+94            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+94-->[com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+95
+96        <meta-data
+96-->[com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:21:9-23:69
+97            android:name="com.google.android.gms.version"
+97-->[com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:22:13-58
+98            android:value="@integer/google_play_services_version" />
+98-->[com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:23:13-66
+99
+100        <activity
+100-->[androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:23:9-25:39
+101            android:name="androidx.compose.ui.tooling.PreviewActivity"
+101-->[androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:24:13-71
+102            android:exported="true" />
+102-->[androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:25:13-36
+103
+104        <provider
+104-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:29:9-37:20
+105            android:name="androidx.startup.InitializationProvider"
+105-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:30:13-67
+106            android:authorities="com.verve.browser.androidx-startup"
+106-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:31:13-68
+107            android:exported="false" >
+107-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:32:13-37
+108            <meta-data
+108-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:34:13-36:52
+109                android:name="androidx.work.WorkManagerInitializer"
+109-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:35:17-68
+110                android:value="androidx.startup" />
+110-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:36:17-49
+111            <meta-data
+111-->[androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+112                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+112-->[androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+113                android:value="androidx.startup" />
+113-->[androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+114            <meta-data
+114-->[androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:29:13-31:52
+115                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+115-->[androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:30:17-78
+116                android:value="androidx.startup" />
+116-->[androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:31:17-49
+117            <meta-data
+117-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+118                android:name="androidx.profileinstaller.ProfileInstallerInitializer"
+118-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+119                android:value="androidx.startup" />
+119-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+120        </provider>
+121
+122        <service
+122-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:39:9-45:35
+123            android:name="androidx.work.impl.background.systemjob.SystemJobService"
+123-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:40:13-84
+124            android:directBootAware="false"
+124-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:41:13-44
+125            android:enabled="@bool/enable_system_job_service_default"
+125-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:42:13-70
+126            android:exported="true"
+126-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:43:13-36
+127            android:permission="android.permission.BIND_JOB_SERVICE" />
+127-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:44:13-69
+128        <service
+128-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:46:9-52:35
+129            android:name="androidx.work.impl.foreground.SystemForegroundService"
+129-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:47:13-81
+130            android:directBootAware="false"
+130-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:48:13-44
+131            android:enabled="@bool/enable_system_foreground_service_default"
+131-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:49:13-77
+132            android:exported="false" />
+132-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:50:13-37
+133
+134        <receiver
+134-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:54:9-59:35
+135            android:name="androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver"
+135-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:55:13-88
+136            android:directBootAware="false"
+136-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:56:13-44
+137            android:enabled="true"
+137-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:57:13-35
+138            android:exported="false" />
+138-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:58:13-37
+139        <receiver
+139-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:60:9-69:20
+140            android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver"
+140-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:61:13-88
+141            android:directBootAware="false"
+141-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:62:13-44
+142            android:enabled="false"
+142-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:63:13-36
+143            android:exported="false" >
+143-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:64:13-37
+144            <intent-filter>
+144-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:66:13-68:29
+145                <action android:name="android.intent.action.BOOT_COMPLETED" />
+145-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:67:17-79
+145-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:67:25-76
+146            </intent-filter>
+147        </receiver>
+148        <receiver
+148-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:70:9-80:20
+149            android:name="androidx.work.impl.diagnostics.DiagnosticsReceiver"
+149-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:71:13-78
+150            android:directBootAware="false"
+150-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:72:13-44
+151            android:enabled="true"
+151-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:73:13-35
+152            android:exported="true"
+152-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:74:13-36
+153            android:permission="android.permission.DUMP" >
+153-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:75:13-57
+154            <intent-filter>
+154-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:77:13-79:29
+155                <action android:name="androidx.work.diagnostics.REQUEST_DIAGNOSTICS" />
+155-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:78:17-88
+155-->[androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:78:25-85
+156            </intent-filter>
+157        </receiver>
+158
+159        <uses-library
+159-->[androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:23:9-25:40
+160            android:name="androidx.window.extensions"
+160-->[androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:24:13-54
+161            android:required="false" />
+161-->[androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:25:13-37
+162        <uses-library
+162-->[androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:26:9-28:40
+163            android:name="androidx.window.sidecar"
+163-->[androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:27:13-51
+164            android:required="false" />
+164-->[androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:28:13-37
+165
+166        <activity
+166-->[androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:23:9-26:79
+167            android:name="androidx.activity.ComponentActivity"
+167-->[androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:24:13-63
+168            android:exported="true"
+168-->[androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:25:13-36
+169            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+169-->[androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:26:13-76
+170
+171        <service
+171-->[androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:24:9-28:63
+172            android:name="androidx.room.MultiInstanceInvalidationService"
+172-->[androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:25:13-74
+173            android:directBootAware="true"
+173-->[androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:26:13-43
+174            android:exported="false" />
+174-->[androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:27:13-37
+175
+176        <receiver
+176-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+177            android:name="androidx.profileinstaller.ProfileInstallReceiver"
+177-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+178            android:directBootAware="false"
+178-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+179            android:enabled="true"
+179-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+180            android:exported="true"
+180-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+181            android:permission="android.permission.DUMP" >
+181-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+182            <intent-filter>
+182-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+183                <action android:name="androidx.profileinstaller.action.INSTALL_PROFILE" />
+183-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+183-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+184            </intent-filter>
+185            <intent-filter>
+185-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+186                <action android:name="androidx.profileinstaller.action.SKIP_FILE" />
+186-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+186-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+187            </intent-filter>
+188            <intent-filter>
+188-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+189                <action android:name="androidx.profileinstaller.action.SAVE_PROFILE" />
+189-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+189-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+190            </intent-filter>
+191            <intent-filter>
+191-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+192                <action android:name="androidx.profileinstaller.action.BENCHMARK_OPERATION" />
+192-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+192-->[androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92
+193            </intent-filter>
+194        </receiver>
+195    </application>
+196
+197</manifest>

@@ -1,0 +1,15 @@
+target_os = "android"
+target_cpu = "arm64"
+is_debug = false
+dcheck_always_on = false
+use_thin_lto = false
+proprietary_codecs = true
+ffmpeg_branding = "Chrome"
+symbol_level = 0
+blink_symbol_level = 0
+v8_symbol_level = 0
+
+# Verve Browser identity & update compatibility
+chrome_public_manifest_package = "com.verve.browser"
+android_default_version_code = "2000001"
+android_default_version_name = "2.0.0-alpha.1"

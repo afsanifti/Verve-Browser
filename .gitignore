@@ -29,3 +29,5 @@ native_adblock/target/
 
 # OS files
 .DS_Store
+# Local release staging
+release-apks/

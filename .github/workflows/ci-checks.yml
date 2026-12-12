@@ -1,0 +1,53 @@
+name: Verve Overlay & Rust CI
+
+on:
+  push:
+    branches:
+      - develop
+      - alpha
+      - beta
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate Rust Crate, Patches & Scripts
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: native_adblock
+
+      - name: Check & test native_adblock crate
+        working-directory: native_adblock
+        run: |
+          cargo check --all-targets
+          cargo test
+
+      - name: Validate Chromium patch diff syntax
+        run: |
+          if [ -s patches/verve-chromium.patch ]; then
+            git apply --stat patches/verve-chromium.patch
+          else
+            echo "::error::patches/verve-chromium.patch is missing or empty."
+            exit 1
+          fi
+
+      - name: Lint Fish automation scripts
+        run: |
+          sudo apt-get update && sudo apt-get install -y fish
+          for f in scripts/*.fish; do
+            fish --no-execute "$f"
+          done

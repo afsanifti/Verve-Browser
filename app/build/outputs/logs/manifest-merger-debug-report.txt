@@ -1,0 +1,787 @@
+-- Merging decision tree log ---
+provider#androidx.core.content.FileProvider
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:43:9-51:20
+	android:grantUriPermissions
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:47:13-47
+	android:authorities
+		INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:45:13-64
+	android:exported
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:46:13-37
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:44:13-62
+manifest
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:2:1-54:12
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:2:1-54:12
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:2:1-54:12
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:2:1-54:12
+MERGED from [androidx.pdf:pdf-core:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/6dbd823fa4768f3068cff8d69ab573e6/transformed/pdf-core-1.0.0-beta01/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.pdf:pdf-viewer:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dbf4b7f6c4dd9623127856ed82a6abe7/transformed/pdf-viewer-1.0.0-beta01/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.pdf:pdf-viewer-fragment:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/5c23fa389666d85081562cc8d84ae78f/transformed/pdf-viewer-fragment-1.0.0-beta01/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.android.gms:play-services-cronet:18.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/3297991aa786725cfe2c6ddbf9922591/transformed/play-services-cronet-18.1.1/AndroidManifest.xml:2:1-9:12
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:2:1-7:12
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/80c7cf9db0560c639bd2e28accee5b76/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:2:1-5:12
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:16:1-26:12
+MERGED from [com.google.android.material:material:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/ec14f41eadae854fa8823e6071ccbb4d/transformed/material-1.13.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/4e2c08f9d9ba561ee6bc362b87a995ee/transformed/constraintlayout-2.1.0/AndroidManifest.xml:2:1-11:12
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/e5543e1b6126746af59c98582f4c6216/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/327455594b416c7b745129b1e71be5e6/transformed/appcompat-1.7.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.recyclerview:recyclerview:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/060c7c5bc8c2e7034847fb8da271dfa5/transformed/recyclerview-1.4.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.viewpager2:viewpager2:1.1.0-beta02] /home/knoight/.gradle/caches/9.9.1/transforms/5821be8a5047002b1ce6534f9a2883b7/transformed/viewpager2-1.1.0-beta02/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.fragment:fragment:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/36398dc51a119c661f417e2f13b79746/transformed/fragment-1.9.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.fragment:fragment-ktx:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/ae3855761bf072bd83325c8ef8a47716/transformed/fragment-ktx-1.9.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.fragment:fragment-compose:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/7e1a679363e43e31928b3fc2ee311319/transformed/fragment-compose-1.9.1/AndroidManifest.xml:2:1-7:12
+MERGED from [com.materialkolor:material-kolor-material3-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/af9420ab8dc94877258c6fa84f742587/transformed/material-kolor-material3/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.material3:material3-android:1.12.0-alpha03] /home/knoight/.gradle/caches/9.9.1/transforms/016968567abc46fd0343e7881355f061/transformed/material3/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.material3:material3-android:1.5.0-alpha22] /home/knoight/.gradle/caches/9.9.1/transforms/151299c4a97adae77652a212debe5fb5/transformed/material3/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/ced65001f36aa8d7e664b4edc34fc584/transformed/ui-tooling-data/AndroidManifest.xml:2:1-7:12
+MERGED from [com.composables:icons-material-symbols-rounded-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/48c0308164964e06b42f3c819a6249bf/transformed/icons-material-symbols-rounded-cmp-debug/AndroidManifest.xml:2:1-7:12
+MERGED from [com.composables:icons-material-symbols-outlined-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/e416a3d3a446691cdf555c87998076c3/transformed/icons-material-symbols-outlined-cmp-debug/AndroidManifest.xml:2:1-7:12
+MERGED from [com.composables:icons-material-symbols-rounded-filled-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/b229b5d53cd516b6576670f5c13ecd3c/transformed/icons-material-symbols-rounded-filled-cmp-debug/AndroidManifest.xml:2:1-7:12
+MERGED from [com.materialkolor:material-kolor-core-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/4549c0e5dae90e2097b4d2a93882f591/transformed/material-kolor-core/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.material:material-ripple-android:1.12.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dba76282aa6fe9b1e3946ae94a6b6290/transformed/material-ripple/AndroidManifest.xml:2:1-7:12
+MERGED from [com.composables:icons-material-symbols-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/e46d4484daabdcf13f8edbba5717895f/transformed/icons-material-symbols-cmp-debug/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.foundation:foundation-layout-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/720c223c19dcc8a8c1d8c7e8db3d392e/transformed/foundation-layout/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.foundation:foundation-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/dbcb9cd7566f7493609b2d612c9ae0b5/transformed/foundation/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.animation:animation-core-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/0595a8c4c0c6df959eda9ab5a18eed99/transformed/animation-core/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.animation:animation-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/81093dcbfa0b0b3a046fa5d16e96c86a/transformed/animation/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/e3dd0dabdd15c1f002048653c126f11c/transformed/foundation-layout/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.material:material-ripple-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/53d647e94a590cf3722e82a6a07b7e46/transformed/material-ripple/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.foundation:foundation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/a2e8136809afc98ac860cc2d010de1bf/transformed/foundation/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-core-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/51ecd46be8a3406d04596d8229788820/transformed/animation-core/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.animation:animation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/cd555f07112c841db26560846768772e/transformed/animation/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.ui:ui-unit-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/2180543696bc2d59ea8a1d30ec839be5/transformed/ui-unit/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.ui:ui-graphics-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/4c9fec0f06b58a6428c8298c643bc61d/transformed/ui-graphics/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.ui:ui-geometry-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/9a3aaa2359a27bd06e8d019380426008/transformed/ui-geometry/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.ui:ui-text-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/1dd0d149a3fc1c37ee1391425c2bdc02/transformed/ui-text/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.ui:ui-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/ee2bf0da8f9c62baa07829f3226ddf1a/transformed/ui/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.ui:ui-util-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/9b7b8ae2ca37401f5dfa46d1455e9cf4/transformed/ui-util/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-util-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/cc2f14f74d36df199364f358eb184b12/transformed/ui-util/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-unit-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/f5aa4429a410bb23f20447f26597626f/transformed/ui-unit/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-text-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6e8beff141246417de863c010fd4fd2a/transformed/ui-text/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-geometry-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/8a586582e0a167c1022d4445aa1581ef/transformed/ui-geometry/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/97f512e6128a1e638e66ab9c17b20a2e/transformed/ui-tooling-preview/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:17:1-28:12
+MERGED from [androidx.compose.ui:ui-graphics-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/acf3fe34b450b1fbda7076b4f35bd087/transformed/ui-graphics/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigationevent:navigationevent-android:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/23afe7261e480cc0342aa1c32ff27663/transformed/navigationevent/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.navigationevent:navigationevent-compose-android:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/67589dd9beec96191ec29027992f1a75/transformed/navigationevent-compose/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.activity:activity-ktx:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/de2cd612fa00a8af8367f695f9f15721/transformed/activity-ktx-1.13.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.work:work-runtime-ktx:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/ed1e9c2e0b2b3ef9c5f854474e4a8333/transformed/work-runtime-ktx-2.12.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:17:1-83:12
+MERGED from [androidx.loader:loader:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/02b8a679c2a38eada825cdf31e7af4a8/transformed/loader-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/51993546764cea475becdb12af2291c0/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:17:1-23:12
+MERGED from [androidx.emoji2:emoji2-views-helper:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/5e794fa66a5982abeac82ebbca1b01b7/transformed/emoji2-views-helper-1.4.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:17:1-35:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/9fa2c5fcc1d4e7971fd5bf990a0f2494/transformed/lifecycle-livedata-core-ktx-2.11.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/be565dd6710bd7ac49047472907d1b8c/transformed/lifecycle-viewmodel-2.11.0/AndroidManifest.xml:2:1-5:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/fb6994bf2f09ac77dd5fb943ab6e9239/transformed/lifecycle-viewmodel/AndroidManifest.xml:17:1-22:12
+MERGED from [org.jetbrains.compose.runtime:runtime-saveable-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/02c9161a7e8ab49c0c049ba8d85a1d01/transformed/runtime-saveable/AndroidManifest.xml:2:1-7:12
+MERGED from [org.jetbrains.compose.runtime:runtime-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/b110ea45085f13435cb6a4601d36a34e/transformed/runtime/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-annotation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/692c8ee5b9e60556f6891fb664cbea2d/transformed/runtime-annotation/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-retain-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/97f13a2a3f8b4024a5ce2453fd423687/transformed/runtime-retain/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/83172b46e71ba570f1a62087274849d8/transformed/runtime/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/0c22bd02fc94dd5764774212700ba399/transformed/runtime-saveable/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.savedstate:savedstate-ktx:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/853f8dc244e6f269237251807b396ddb/transformed/savedstate-ktx-1.4.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.savedstate:savedstate-compose-android:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/e586a2054a601c388ab6aea8c583339b/transformed/savedstate-compose/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.savedstate:savedstate-android:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d94515ad35d270af55c90cbd691bcb08/transformed/savedstate/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/12a07a0261d11123c19c8b3a8b39838c/transformed/lifecycle-viewmodel-savedstate/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.graphics:graphics-shapes-android:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/e801c425f5a138ac728b985235b81103/transformed/graphics-shapes/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core-ktx:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/d96ebc4a7720dbf985bd3315936e54c2/transformed/core-ktx-1.19.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.webkit:webkit:1.18.0] /home/knoight/.gradle/caches/9.9.1/transforms/bae0b3ea1626e2825209d446ef4b12d6/transformed/webkit-1.18.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/f56051d99e7b7a0787f78a1b35688c0f/transformed/viewpager-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.window:window-core-android:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/c8d7ea798875b589579a611194bc39d6/transformed/window-core/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/knoight/.gradle/caches/9.9.1/transforms/61c93aeb9de60887e4ce1b97f6685eb4/transformed/graphics-path-1.0.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.autofill:autofill:1.3.0] /home/knoight/.gradle/caches/9.9.1/transforms/e55416cc421b1f134ad94e7aef43bbcb/transformed/autofill-1.3.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/064c2c1215517ec466edf8b9c87654b6/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/04518915835d2417545d2dd88dc76a29/transformed/drawerlayout-1.1.1/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.customview:customview:1.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/8aa8f64dcbbe0fa608b14ae576c5c89f/transformed/customview-1.2.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.transition:transition:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/7a691c001bf1d4083872c1a9699f5000/transformed/transition-1.5.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/f41307b27181b2a14cbfe96e027f0bcd/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8953ef38dbd3e25f722ef023d925526b/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/7754af0d8f02e59c044a7212351c202f/transformed/vectordrawable-1.1.0/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:17:1-30:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/30519d67d970cd0ef980e945bcb52943/transformed/lifecycle-runtime/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-service:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/0480613d1617dba554992c765123aeac/transformed/lifecycle-service-2.11.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/f60f15510079e3a3b6e7e0256a302f1d/transformed/lifecycle-livedata-2.11.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/97ead152aeb9e34e73c7b0aaef9742e9/transformed/lifecycle-viewmodel-ktx-2.11.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/52af25b83eeea2f5492a4fe15e8a347c/transformed/lifecycle-livedata-core-2.11.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/cad5ea8add28bd05cff886f113dfec15/transformed/lifecycle-runtime-ktx/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/cabd28e71df1e48781285eb25d19c521/transformed/lifecycle-runtime-compose/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/738f7edad8e3f810e802e2f674f94476/transformed/ui/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:17:1-29:12
+MERGED from [androidx.activity:activity:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/687d94170afaf3b5ca427a5db9e4911d/transformed/activity-1.13.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.activity:activity-compose:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/4b867b968f0776a25bdc5bff42057846/transformed/activity-compose-1.13.0/AndroidManifest.xml:2:1-7:12
+MERGED from [org.chromium.net:cronet-api:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/5db48b795429b70c7c7d548876eb9316/transformed/cronet-api-500.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [org.chromium.net:cronet-common:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/860402c5bbfe9fe45dfa03f85f6fdf13/transformed/cronet-common-500.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [org.chromium.net:cronet-fallback:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8a4bd053a4a1e7b4d275b055a6c03f2b/transformed/cronet-fallback-500.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [org.chromium.net:cronet-shared:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/01ef7b401823b4ae7aa93a455181b840/transformed/cronet-shared-500.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [org.chromium.net:httpengine-native-provider:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/fdc4d8aceeb7a9b0cf8bf7be8900937c/transformed/httpengine-native-provider-500.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [org.chromium.net:cronet:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/09c6eb4c65d5eb3c3b5e50cf0f7be1d6/transformed/cronet-500.1.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:17:1-31:12
+MERGED from [androidx.annotation:annotation-experimental:1.5.1] /home/knoight/.gradle/caches/9.9.1/transforms/9cab16b4f5dd80b37bb0ac174ef620f9/transformed/annotation-experimental-1.5.1/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/59d41dfbafa4af1d92643c980f7f2016/transformed/core-viewtree-1.0.0/AndroidManifest.xml:2:1-7:12
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:17:1-55:12
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/8abee252fbde7ddcbae429ee820b72e7/transformed/interpolator-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/980c7c3ba2b4fa94b026b89ca94cc077/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:17:1-27:12
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/04cfdf23a053ed0577fe8b5caaae3d5d/transformed/core-runtime-2.2.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/49645db345a76ff501188567ba5f6d66/transformed/startup-runtime-1.1.1/AndroidManifest.xml:17:1-33:12
+MERGED from [androidx.tracing:tracing-ktx:2.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/7d8bcfb5536d0dff0cbf83d46e3172b4/transformed/tracing-ktx-2.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.tracing:tracing-android:2.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/bf0cee49cd772d5a2530e0f433c5bca8/transformed/tracing/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.exifinterface:exifinterface:1.3.2] /home/knoight/.gradle/caches/9.9.1/transforms/7601931d0daec24203ae4993e0ceeac0/transformed/exifinterface-1.3.2/AndroidManifest.xml:17:1-24:12
+MERGED from [androidx.cardview:cardview:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/644d31fd1fe477ac1b69318139baef7c/transformed/cardview-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/3a6204de62bbaddae9d52c010957e2e1/transformed/sqlite-framework-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/c8bcb50b154a71c3987e40e14ec80065/transformed/sqlite-release/AndroidManifest.xml:17:1-22:12
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/d796af2a3f5105f13e7ca2f36890ea1c/transformed/cursoradapter-1.0.0/AndroidManifest.xml:17:1-22:12
+MERGED from [com.materialkolor:material-color-utilities-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/a2d8ce457cbb2ed415169346731dd1b7/transformed/material-color-utilities/AndroidManifest.xml:2:1-7:12
+	package
+		INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:2:11-69
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:4:5-77
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:4:22-74
+uses-permission#android.permission.INTERNET
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:5:5-67
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:5:22-64
+uses-permission#android.permission.ACCESS_NETWORK_STATE
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:6:5-79
+MERGED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:24:5-79
+MERGED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:24:5-79
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:6:22-76
+uses-permission#android.permission.REQUEST_INSTALL_PACKAGES
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:7:5-83
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:7:22-80
+application
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:9:5-52:19
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:9:5-52:19
+MERGED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:23:5-29:19
+MERGED from [com.google.android.gms:play-services-cronet:18.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/3297991aa786725cfe2c6ddbf9922591/transformed/play-services-cronet-18.1.1/AndroidManifest.xml:7:5-20
+MERGED from [com.google.android.gms:play-services-cronet:18.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/3297991aa786725cfe2c6ddbf9922591/transformed/play-services-cronet-18.1.1/AndroidManifest.xml:7:5-20
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:4:5-6:19
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:4:5-6:19
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/80c7cf9db0560c639bd2e28accee5b76/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:4:5-20
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/80c7cf9db0560c639bd2e28accee5b76/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:4:5-20
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:20:5-24:19
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:20:5-24:19
+MERGED from [com.google.android.material:material:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/ec14f41eadae854fa8823e6071ccbb4d/transformed/material-1.13.0/AndroidManifest.xml:22:5-20
+MERGED from [com.google.android.material:material:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/ec14f41eadae854fa8823e6071ccbb4d/transformed/material-1.13.0/AndroidManifest.xml:22:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/4e2c08f9d9ba561ee6bc362b87a995ee/transformed/constraintlayout-2.1.0/AndroidManifest.xml:9:5-20
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/4e2c08f9d9ba561ee6bc362b87a995ee/transformed/constraintlayout-2.1.0/AndroidManifest.xml:9:5-20
+MERGED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:22:5-26:19
+MERGED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:28:5-81:19
+MERGED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:28:5-81:19
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:23:5-33:19
+MERGED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:22:5-29:19
+MERGED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:22:5-29:19
+MERGED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:28:5-89
+MERGED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:22:5-27:19
+MERGED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:22:5-27:19
+MERGED from [org.chromium.net:cronet-api:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/5db48b795429b70c7c7d548876eb9316/transformed/cronet-api-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:cronet-api:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/5db48b795429b70c7c7d548876eb9316/transformed/cronet-api-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:cronet-common:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/860402c5bbfe9fe45dfa03f85f6fdf13/transformed/cronet-common-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:cronet-common:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/860402c5bbfe9fe45dfa03f85f6fdf13/transformed/cronet-common-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:cronet-fallback:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8a4bd053a4a1e7b4d275b055a6c03f2b/transformed/cronet-fallback-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:cronet-fallback:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8a4bd053a4a1e7b4d275b055a6c03f2b/transformed/cronet-fallback-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:cronet-shared:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/01ef7b401823b4ae7aa93a455181b840/transformed/cronet-shared-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:cronet-shared:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/01ef7b401823b4ae7aa93a455181b840/transformed/cronet-shared-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:httpengine-native-provider:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/fdc4d8aceeb7a9b0cf8bf7be8900937c/transformed/httpengine-native-provider-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [org.chromium.net:httpengine-native-provider:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/fdc4d8aceeb7a9b0cf8bf7be8900937c/transformed/httpengine-native-provider-500.1.0/AndroidManifest.xml:5:5-6:19
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:23:5-29:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:23:5-53:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/980c7c3ba2b4fa94b026b89ca94cc077/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/980c7c3ba2b4fa94b026b89ca94cc077/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:24:5-25:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/49645db345a76ff501188567ba5f6d66/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/49645db345a76ff501188567ba5f6d66/transformed/startup-runtime-1.1.1/AndroidManifest.xml:25:5-31:19
+	android:extractNativeLibs
+		INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+	android:appComponentFactory
+		ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:28:18-86
+	android:supportsRtl
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:18:9-35
+	android:label
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:16:9-41
+	android:fullBackupContent
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:14:9-54
+	android:roundIcon
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:17:9-54
+	android:icon
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:15:9-43
+	android:allowBackup
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:11:9-35
+	android:theme
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:19:9-50
+	android:dataExtractionRules
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:13:9-65
+	android:usesCleartextTraffic
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:12:9-44
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:10:9-41
+activity#com.verve.browser.MainActivity
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:21:9-41:20
+	android:launchMode
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:24:13-44
+	android:windowSoftInputMode
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:27:13-55
+	android:exported
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:23:13-36
+	android:configChanges
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:25:13-98
+	android:theme
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:26:13-54
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:22:13-41
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:28:13-31:29
+action#android.intent.action.MAIN
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:29:17-69
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:29:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:30:17-77
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:30:27-74
+intent-filter#action:name:android.intent.action.VIEW+category:name:android.intent.category.BROWSABLE+category:name:android.intent.category.DEFAULT+data:scheme:http+data:scheme:https
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:34:13-40:29
+action#android.intent.action.VIEW
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:35:17-69
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:35:25-66
+category#android.intent.category.DEFAULT
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:36:17-76
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:36:27-73
+category#android.intent.category.BROWSABLE
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:37:17-78
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:37:27-75
+data
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:17-47
+	android:scheme
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:38:23-44
+meta-data#android.support.FILE_PROVIDER_PATHS
+ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:48:13-50:54
+	android:resource
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:50:17-51
+	android:name
+		ADDED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml:49:17-67
+uses-sdk
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+MERGED from [androidx.pdf:pdf-core:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/6dbd823fa4768f3068cff8d69ab573e6/transformed/pdf-core-1.0.0-beta01/AndroidManifest.xml:5:5-44
+MERGED from [androidx.pdf:pdf-core:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/6dbd823fa4768f3068cff8d69ab573e6/transformed/pdf-core-1.0.0-beta01/AndroidManifest.xml:5:5-44
+MERGED from [androidx.pdf:pdf-viewer:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dbf4b7f6c4dd9623127856ed82a6abe7/transformed/pdf-viewer-1.0.0-beta01/AndroidManifest.xml:21:5-44
+MERGED from [androidx.pdf:pdf-viewer:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dbf4b7f6c4dd9623127856ed82a6abe7/transformed/pdf-viewer-1.0.0-beta01/AndroidManifest.xml:21:5-44
+MERGED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:21:5-44
+MERGED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:21:5-44
+MERGED from [androidx.pdf:pdf-viewer-fragment:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/5c23fa389666d85081562cc8d84ae78f/transformed/pdf-viewer-fragment-1.0.0-beta01/AndroidManifest.xml:5:5-44
+MERGED from [androidx.pdf:pdf-viewer-fragment:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/5c23fa389666d85081562cc8d84ae78f/transformed/pdf-viewer-fragment-1.0.0-beta01/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.gms:play-services-cronet:18.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/3297991aa786725cfe2c6ddbf9922591/transformed/play-services-cronet-18.1.1/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.gms:play-services-cronet:18.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/3297991aa786725cfe2c6ddbf9922591/transformed/play-services-cronet-18.1.1/AndroidManifest.xml:5:5-44
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/80c7cf9db0560c639bd2e28accee5b76/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.android.gms:play-services-tasks:18.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/80c7cf9db0560c639bd2e28accee5b76/transformed/play-services-tasks-18.2.0/AndroidManifest.xml:3:5-44
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:18:5-43
+MERGED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:18:5-43
+MERGED from [com.google.android.material:material:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/ec14f41eadae854fa8823e6071ccbb4d/transformed/material-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [com.google.android.material:material:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/ec14f41eadae854fa8823e6071ccbb4d/transformed/material-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/4e2c08f9d9ba561ee6bc362b87a995ee/transformed/constraintlayout-2.1.0/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.constraintlayout:constraintlayout:2.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/4e2c08f9d9ba561ee6bc362b87a995ee/transformed/constraintlayout-2.1.0/AndroidManifest.xml:5:5-7:41
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/e5543e1b6126746af59c98582f4c6216/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat-resources:1.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/e5543e1b6126746af59c98582f4c6216/transformed/appcompat-resources-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/327455594b416c7b745129b1e71be5e6/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.appcompat:appcompat:1.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/327455594b416c7b745129b1e71be5e6/transformed/appcompat-1.7.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/060c7c5bc8c2e7034847fb8da271dfa5/transformed/recyclerview-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.recyclerview:recyclerview:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/060c7c5bc8c2e7034847fb8da271dfa5/transformed/recyclerview-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.viewpager2:viewpager2:1.1.0-beta02] /home/knoight/.gradle/caches/9.9.1/transforms/5821be8a5047002b1ce6534f9a2883b7/transformed/viewpager2-1.1.0-beta02/AndroidManifest.xml:5:5-44
+MERGED from [androidx.viewpager2:viewpager2:1.1.0-beta02] /home/knoight/.gradle/caches/9.9.1/transforms/5821be8a5047002b1ce6534f9a2883b7/transformed/viewpager2-1.1.0-beta02/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/36398dc51a119c661f417e2f13b79746/transformed/fragment-1.9.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/36398dc51a119c661f417e2f13b79746/transformed/fragment-1.9.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-ktx:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/ae3855761bf072bd83325c8ef8a47716/transformed/fragment-ktx-1.9.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-ktx:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/ae3855761bf072bd83325c8ef8a47716/transformed/fragment-ktx-1.9.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-compose:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/7e1a679363e43e31928b3fc2ee311319/transformed/fragment-compose-1.9.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.fragment:fragment-compose:1.9.1] /home/knoight/.gradle/caches/9.9.1/transforms/7e1a679363e43e31928b3fc2ee311319/transformed/fragment-compose-1.9.1/AndroidManifest.xml:5:5-44
+MERGED from [com.materialkolor:material-kolor-material3-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/af9420ab8dc94877258c6fa84f742587/transformed/material-kolor-material3/AndroidManifest.xml:5:5-44
+MERGED from [com.materialkolor:material-kolor-material3-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/af9420ab8dc94877258c6fa84f742587/transformed/material-kolor-material3/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.material3:material3-android:1.12.0-alpha03] /home/knoight/.gradle/caches/9.9.1/transforms/016968567abc46fd0343e7881355f061/transformed/material3/AndroidManifest.xml:20:5-44
+MERGED from [org.jetbrains.compose.material3:material3-android:1.12.0-alpha03] /home/knoight/.gradle/caches/9.9.1/transforms/016968567abc46fd0343e7881355f061/transformed/material3/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.5.0-alpha22] /home/knoight/.gradle/caches/9.9.1/transforms/151299c4a97adae77652a212debe5fb5/transformed/material3/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.material3:material3-android:1.5.0-alpha22] /home/knoight/.gradle/caches/9.9.1/transforms/151299c4a97adae77652a212debe5fb5/transformed/material3/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/ced65001f36aa8d7e664b4edc34fc584/transformed/ui-tooling-data/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-data-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/ced65001f36aa8d7e664b4edc34fc584/transformed/ui-tooling-data/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-rounded-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/48c0308164964e06b42f3c819a6249bf/transformed/icons-material-symbols-rounded-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-rounded-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/48c0308164964e06b42f3c819a6249bf/transformed/icons-material-symbols-rounded-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-outlined-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/e416a3d3a446691cdf555c87998076c3/transformed/icons-material-symbols-outlined-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-outlined-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/e416a3d3a446691cdf555c87998076c3/transformed/icons-material-symbols-outlined-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-rounded-filled-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/b229b5d53cd516b6576670f5c13ecd3c/transformed/icons-material-symbols-rounded-filled-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-rounded-filled-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/b229b5d53cd516b6576670f5c13ecd3c/transformed/icons-material-symbols-rounded-filled-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [com.materialkolor:material-kolor-core-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/4549c0e5dae90e2097b4d2a93882f591/transformed/material-kolor-core/AndroidManifest.xml:5:5-44
+MERGED from [com.materialkolor:material-kolor-core-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/4549c0e5dae90e2097b4d2a93882f591/transformed/material-kolor-core/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.material:material-ripple-android:1.12.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dba76282aa6fe9b1e3946ae94a6b6290/transformed/material-ripple/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.material:material-ripple-android:1.12.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dba76282aa6fe9b1e3946ae94a6b6290/transformed/material-ripple/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/e46d4484daabdcf13f8edbba5717895f/transformed/icons-material-symbols-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [com.composables:icons-material-symbols-cmp-android-debug:2.2.1] /home/knoight/.gradle/caches/9.9.1/transforms/e46d4484daabdcf13f8edbba5717895f/transformed/icons-material-symbols-cmp-debug/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.foundation:foundation-layout-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/720c223c19dcc8a8c1d8c7e8db3d392e/transformed/foundation-layout/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.foundation:foundation-layout-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/720c223c19dcc8a8c1d8c7e8db3d392e/transformed/foundation-layout/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.foundation:foundation-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/dbcb9cd7566f7493609b2d612c9ae0b5/transformed/foundation/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.foundation:foundation-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/dbcb9cd7566f7493609b2d612c9ae0b5/transformed/foundation/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.animation:animation-core-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/0595a8c4c0c6df959eda9ab5a18eed99/transformed/animation-core/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.animation:animation-core-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/0595a8c4c0c6df959eda9ab5a18eed99/transformed/animation-core/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.animation:animation-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/81093dcbfa0b0b3a046fa5d16e96c86a/transformed/animation/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.animation:animation-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/81093dcbfa0b0b3a046fa5d16e96c86a/transformed/animation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/e3dd0dabdd15c1f002048653c126f11c/transformed/foundation-layout/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-layout-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/e3dd0dabdd15c1f002048653c126f11c/transformed/foundation-layout/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/53d647e94a590cf3722e82a6a07b7e46/transformed/material-ripple/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.material:material-ripple-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/53d647e94a590cf3722e82a6a07b7e46/transformed/material-ripple/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/a2e8136809afc98ac860cc2d010de1bf/transformed/foundation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.foundation:foundation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/a2e8136809afc98ac860cc2d010de1bf/transformed/foundation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/51ecd46be8a3406d04596d8229788820/transformed/animation-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-core-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/51ecd46be8a3406d04596d8229788820/transformed/animation-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/cd555f07112c841db26560846768772e/transformed/animation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.animation:animation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/cd555f07112c841db26560846768772e/transformed/animation/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-unit-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/2180543696bc2d59ea8a1d30ec839be5/transformed/ui-unit/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-unit-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/2180543696bc2d59ea8a1d30ec839be5/transformed/ui-unit/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-graphics-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/4c9fec0f06b58a6428c8298c643bc61d/transformed/ui-graphics/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-graphics-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/4c9fec0f06b58a6428c8298c643bc61d/transformed/ui-graphics/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-geometry-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/9a3aaa2359a27bd06e8d019380426008/transformed/ui-geometry/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-geometry-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/9a3aaa2359a27bd06e8d019380426008/transformed/ui-geometry/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-text-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/1dd0d149a3fc1c37ee1391425c2bdc02/transformed/ui-text/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-text-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/1dd0d149a3fc1c37ee1391425c2bdc02/transformed/ui-text/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/ee2bf0da8f9c62baa07829f3226ddf1a/transformed/ui/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/ee2bf0da8f9c62baa07829f3226ddf1a/transformed/ui/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-util-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/9b7b8ae2ca37401f5dfa46d1455e9cf4/transformed/ui-util/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.ui:ui-util-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/9b7b8ae2ca37401f5dfa46d1455e9cf4/transformed/ui-util/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/cc2f14f74d36df199364f358eb184b12/transformed/ui-util/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-util-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/cc2f14f74d36df199364f358eb184b12/transformed/ui-util/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/f5aa4429a410bb23f20447f26597626f/transformed/ui-unit/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-unit-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/f5aa4429a410bb23f20447f26597626f/transformed/ui-unit/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6e8beff141246417de863c010fd4fd2a/transformed/ui-text/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-text-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6e8beff141246417de863c010fd4fd2a/transformed/ui-text/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/8a586582e0a167c1022d4445aa1581ef/transformed/ui-geometry/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-geometry-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/8a586582e0a167c1022d4445aa1581ef/transformed/ui-geometry/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/97f512e6128a1e638e66ab9c17b20a2e/transformed/ui-tooling-preview/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-preview-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/97f512e6128a1e638e66ab9c17b20a2e/transformed/ui-tooling-preview/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/acf3fe34b450b1fbda7076b4f35bd087/transformed/ui-graphics/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-graphics-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/acf3fe34b450b1fbda7076b4f35bd087/transformed/ui-graphics/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigationevent:navigationevent-android:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/23afe7261e480cc0342aa1c32ff27663/transformed/navigationevent/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigationevent:navigationevent-android:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/23afe7261e480cc0342aa1c32ff27663/transformed/navigationevent/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigationevent:navigationevent-compose-android:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/67589dd9beec96191ec29027992f1a75/transformed/navigationevent-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.navigationevent:navigationevent-compose-android:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/67589dd9beec96191ec29027992f1a75/transformed/navigationevent-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/de2cd612fa00a8af8367f695f9f15721/transformed/activity-ktx-1.13.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-ktx:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/de2cd612fa00a8af8367f695f9f15721/transformed/activity-ktx-1.13.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.work:work-runtime-ktx:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/ed1e9c2e0b2b3ef9c5f854474e4a8333/transformed/work-runtime-ktx-2.12.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime-ktx:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/ed1e9c2e0b2b3ef9c5f854474e4a8333/transformed/work-runtime-ktx-2.12.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/02b8a679c2a38eada825cdf31e7af4a8/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.loader:loader:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/02b8a679c2a38eada825cdf31e7af4a8/transformed/loader-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/51993546764cea475becdb12af2291c0/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.customview:customview-poolingcontainer:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/51993546764cea475becdb12af2291c0/transformed/customview-poolingcontainer-1.0.0/AndroidManifest.xml:20:5-21:38
+MERGED from [androidx.emoji2:emoji2-views-helper:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/5e794fa66a5982abeac82ebbca1b01b7/transformed/emoji2-views-helper-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2-views-helper:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/5e794fa66a5982abeac82ebbca1b01b7/transformed/emoji2-views-helper-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/9fa2c5fcc1d4e7971fd5bf990a0f2494/transformed/lifecycle-livedata-core-ktx-2.11.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core-ktx:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/9fa2c5fcc1d4e7971fd5bf990a0f2494/transformed/lifecycle-livedata-core-ktx-2.11.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/be565dd6710bd7ac49047472907d1b8c/transformed/lifecycle-viewmodel-2.11.0/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/be565dd6710bd7ac49047472907d1b8c/transformed/lifecycle-viewmodel-2.11.0/AndroidManifest.xml:4:5-43
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/fb6994bf2f09ac77dd5fb943ab6e9239/transformed/lifecycle-viewmodel/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/fb6994bf2f09ac77dd5fb943ab6e9239/transformed/lifecycle-viewmodel/AndroidManifest.xml:20:5-44
+MERGED from [org.jetbrains.compose.runtime:runtime-saveable-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/02c9161a7e8ab49c0c049ba8d85a1d01/transformed/runtime-saveable/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.runtime:runtime-saveable-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/02c9161a7e8ab49c0c049ba8d85a1d01/transformed/runtime-saveable/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.runtime:runtime-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/b110ea45085f13435cb6a4601d36a34e/transformed/runtime/AndroidManifest.xml:5:5-44
+MERGED from [org.jetbrains.compose.runtime:runtime-android:1.12.2] /home/knoight/.gradle/caches/9.9.1/transforms/b110ea45085f13435cb6a4601d36a34e/transformed/runtime/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-annotation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/692c8ee5b9e60556f6891fb664cbea2d/transformed/runtime-annotation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-annotation-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/692c8ee5b9e60556f6891fb664cbea2d/transformed/runtime-annotation/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-retain-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/97f13a2a3f8b4024a5ce2453fd423687/transformed/runtime-retain/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-retain-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/97f13a2a3f8b4024a5ce2453fd423687/transformed/runtime-retain/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/83172b46e71ba570f1a62087274849d8/transformed/runtime/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/83172b46e71ba570f1a62087274849d8/transformed/runtime/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/0c22bd02fc94dd5764774212700ba399/transformed/runtime-saveable/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.runtime:runtime-saveable-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/0c22bd02fc94dd5764774212700ba399/transformed/runtime-saveable/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/853f8dc244e6f269237251807b396ddb/transformed/savedstate-ktx-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-ktx:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/853f8dc244e6f269237251807b396ddb/transformed/savedstate-ktx-1.4.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-compose-android:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/e586a2054a601c388ab6aea8c583339b/transformed/savedstate-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-compose-android:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/e586a2054a601c388ab6aea8c583339b/transformed/savedstate-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.savedstate:savedstate-android:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d94515ad35d270af55c90cbd691bcb08/transformed/savedstate/AndroidManifest.xml:20:5-44
+MERGED from [androidx.savedstate:savedstate-android:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d94515ad35d270af55c90cbd691bcb08/transformed/savedstate/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/12a07a0261d11123c19c8b3a8b39838c/transformed/lifecycle-viewmodel-savedstate/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-savedstate-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/12a07a0261d11123c19c8b3a8b39838c/transformed/lifecycle-viewmodel-savedstate/AndroidManifest.xml:20:5-44
+MERGED from [androidx.graphics:graphics-shapes-android:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/e801c425f5a138ac728b985235b81103/transformed/graphics-shapes/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-shapes-android:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/e801c425f5a138ac728b985235b81103/transformed/graphics-shapes/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/d96ebc4a7720dbf985bd3315936e54c2/transformed/core-ktx-1.19.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-ktx:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/d96ebc4a7720dbf985bd3315936e54c2/transformed/core-ktx-1.19.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.webkit:webkit:1.18.0] /home/knoight/.gradle/caches/9.9.1/transforms/bae0b3ea1626e2825209d446ef4b12d6/transformed/webkit-1.18.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.webkit:webkit:1.18.0] /home/knoight/.gradle/caches/9.9.1/transforms/bae0b3ea1626e2825209d446ef4b12d6/transformed/webkit-1.18.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/f56051d99e7b7a0787f78a1b35688c0f/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.viewpager:viewpager:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/f56051d99e7b7a0787f78a1b35688c0f/transformed/viewpager-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.window:window-core-android:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/c8d7ea798875b589579a611194bc39d6/transformed/window-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.window:window-core-android:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/c8d7ea798875b589579a611194bc39d6/transformed/window-core/AndroidManifest.xml:5:5-44
+MERGED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/knoight/.gradle/caches/9.9.1/transforms/61c93aeb9de60887e4ce1b97f6685eb4/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.graphics:graphics-path:1.0.1] /home/knoight/.gradle/caches/9.9.1/transforms/61c93aeb9de60887e4ce1b97f6685eb4/transformed/graphics-path-1.0.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.autofill:autofill:1.3.0] /home/knoight/.gradle/caches/9.9.1/transforms/e55416cc421b1f134ad94e7aef43bbcb/transformed/autofill-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.autofill:autofill:1.3.0] /home/knoight/.gradle/caches/9.9.1/transforms/e55416cc421b1f134ad94e7aef43bbcb/transformed/autofill-1.3.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/064c2c1215517ec466edf8b9c87654b6/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.coordinatorlayout:coordinatorlayout:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/064c2c1215517ec466edf8b9c87654b6/transformed/coordinatorlayout-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/04518915835d2417545d2dd88dc76a29/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.drawerlayout:drawerlayout:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/04518915835d2417545d2dd88dc76a29/transformed/drawerlayout-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.customview:customview:1.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/8aa8f64dcbbe0fa608b14ae576c5c89f/transformed/customview-1.2.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.customview:customview:1.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/8aa8f64dcbbe0fa608b14ae576c5c89f/transformed/customview-1.2.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.transition:transition:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/7a691c001bf1d4083872c1a9699f5000/transformed/transition-1.5.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.transition:transition:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/7a691c001bf1d4083872c1a9699f5000/transformed/transition-1.5.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/f41307b27181b2a14cbfe96e027f0bcd/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.dynamicanimation:dynamicanimation:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/f41307b27181b2a14cbfe96e027f0bcd/transformed/dynamicanimation-1.1.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8953ef38dbd3e25f722ef023d925526b/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable-animated:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8953ef38dbd3e25f722ef023d925526b/transformed/vectordrawable-animated-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/7754af0d8f02e59c044a7212351c202f/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.vectordrawable:vectordrawable:1.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/7754af0d8f02e59c044a7212351c202f/transformed/vectordrawable-1.1.0/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/30519d67d970cd0ef980e945bcb52943/transformed/lifecycle-runtime/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/30519d67d970cd0ef980e945bcb52943/transformed/lifecycle-runtime/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/0480613d1617dba554992c765123aeac/transformed/lifecycle-service-2.11.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-service:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/0480613d1617dba554992c765123aeac/transformed/lifecycle-service-2.11.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/f60f15510079e3a3b6e7e0256a302f1d/transformed/lifecycle-livedata-2.11.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/f60f15510079e3a3b6e7e0256a302f1d/transformed/lifecycle-livedata-2.11.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/97ead152aeb9e34e73c7b0aaef9742e9/transformed/lifecycle-viewmodel-ktx-2.11.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-viewmodel-ktx:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/97ead152aeb9e34e73c7b0aaef9742e9/transformed/lifecycle-viewmodel-ktx-2.11.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/52af25b83eeea2f5492a4fe15e8a347c/transformed/lifecycle-livedata-core-2.11.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-livedata-core:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/52af25b83eeea2f5492a4fe15e8a347c/transformed/lifecycle-livedata-core-2.11.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/cad5ea8add28bd05cff886f113dfec15/transformed/lifecycle-runtime-ktx/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-ktx-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/cad5ea8add28bd05cff886f113dfec15/transformed/lifecycle-runtime-ktx/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/cabd28e71df1e48781285eb25d19c521/transformed/lifecycle-runtime-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.lifecycle:lifecycle-runtime-compose-android:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/cabd28e71df1e48781285eb25d19c521/transformed/lifecycle-runtime-compose/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/738f7edad8e3f810e802e2f674f94476/transformed/ui/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/738f7edad8e3f810e802e2f674f94476/transformed/ui/AndroidManifest.xml:5:5-44
+MERGED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/687d94170afaf3b5ca427a5db9e4911d/transformed/activity-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/687d94170afaf3b5ca427a5db9e4911d/transformed/activity-1.13.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.activity:activity-compose:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/4b867b968f0776a25bdc5bff42057846/transformed/activity-compose-1.13.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.activity:activity-compose:1.13.0] /home/knoight/.gradle/caches/9.9.1/transforms/4b867b968f0776a25bdc5bff42057846/transformed/activity-compose-1.13.0/AndroidManifest.xml:5:5-44
+MERGED from [org.chromium.net:cronet-api:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/5db48b795429b70c7c7d548876eb9316/transformed/cronet-api-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet-api:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/5db48b795429b70c7c7d548876eb9316/transformed/cronet-api-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet-common:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/860402c5bbfe9fe45dfa03f85f6fdf13/transformed/cronet-common-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet-common:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/860402c5bbfe9fe45dfa03f85f6fdf13/transformed/cronet-common-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet-fallback:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8a4bd053a4a1e7b4d275b055a6c03f2b/transformed/cronet-fallback-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet-fallback:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/8a4bd053a4a1e7b4d275b055a6c03f2b/transformed/cronet-fallback-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet-shared:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/01ef7b401823b4ae7aa93a455181b840/transformed/cronet-shared-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet-shared:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/01ef7b401823b4ae7aa93a455181b840/transformed/cronet-shared-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:httpengine-native-provider:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/fdc4d8aceeb7a9b0cf8bf7be8900937c/transformed/httpengine-native-provider-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:httpengine-native-provider:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/fdc4d8aceeb7a9b0cf8bf7be8900937c/transformed/httpengine-native-provider-500.1.0/AndroidManifest.xml:4:5-44
+MERGED from [org.chromium.net:cronet:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/09c6eb4c65d5eb3c3b5e50cf0f7be1d6/transformed/cronet-500.1.0/AndroidManifest.xml:5:5-44
+MERGED from [org.chromium.net:cronet:500.1.0] /home/knoight/.gradle/caches/9.9.1/transforms/09c6eb4c65d5eb3c3b5e50cf0f7be1d6/transformed/cronet-500.1.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:21:5-44
+MERGED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:21:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.5.1] /home/knoight/.gradle/caches/9.9.1/transforms/9cab16b4f5dd80b37bb0ac174ef620f9/transformed/annotation-experimental-1.5.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.annotation:annotation-experimental:1.5.1] /home/knoight/.gradle/caches/9.9.1/transforms/9cab16b4f5dd80b37bb0ac174ef620f9/transformed/annotation-experimental-1.5.1/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/59d41dfbafa4af1d92643c980f7f2016/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.core:core-viewtree:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/59d41dfbafa4af1d92643c980f7f2016/transformed/core-viewtree-1.0.0/AndroidManifest.xml:5:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:21:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/8abee252fbde7ddcbae429ee820b72e7/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.interpolator:interpolator:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/8abee252fbde7ddcbae429ee820b72e7/transformed/interpolator-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/980c7c3ba2b4fa94b026b89ca94cc077/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.versionedparcelable:versionedparcelable:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/980c7c3ba2b4fa94b026b89ca94cc077/transformed/versionedparcelable-1.1.1/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/04cfdf23a053ed0577fe8b5caaae3d5d/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.arch.core:core-runtime:2.2.0] /home/knoight/.gradle/caches/9.9.1/transforms/04cfdf23a053ed0577fe8b5caaae3d5d/transformed/core-runtime-2.2.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/49645db345a76ff501188567ba5f6d66/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/49645db345a76ff501188567ba5f6d66/transformed/startup-runtime-1.1.1/AndroidManifest.xml:21:5-23:41
+MERGED from [androidx.tracing:tracing-ktx:2.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/7d8bcfb5536d0dff0cbf83d46e3172b4/transformed/tracing-ktx-2.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-ktx:2.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/7d8bcfb5536d0dff0cbf83d46e3172b4/transformed/tracing-ktx-2.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-android:2.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/bf0cee49cd772d5a2530e0f433c5bca8/transformed/tracing/AndroidManifest.xml:20:5-44
+MERGED from [androidx.tracing:tracing-android:2.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/bf0cee49cd772d5a2530e0f433c5bca8/transformed/tracing/AndroidManifest.xml:20:5-44
+MERGED from [androidx.exifinterface:exifinterface:1.3.2] /home/knoight/.gradle/caches/9.9.1/transforms/7601931d0daec24203ae4993e0ceeac0/transformed/exifinterface-1.3.2/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.exifinterface:exifinterface:1.3.2] /home/knoight/.gradle/caches/9.9.1/transforms/7601931d0daec24203ae4993e0ceeac0/transformed/exifinterface-1.3.2/AndroidManifest.xml:20:5-22:41
+MERGED from [androidx.cardview:cardview:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/644d31fd1fe477ac1b69318139baef7c/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cardview:cardview:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/644d31fd1fe477ac1b69318139baef7c/transformed/cardview-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/3a6204de62bbaddae9d52c010957e2e1/transformed/sqlite-framework-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-framework-android:2.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/3a6204de62bbaddae9d52c010957e2e1/transformed/sqlite-framework-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/c8bcb50b154a71c3987e40e14ec80065/transformed/sqlite-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.sqlite:sqlite-android:2.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/c8bcb50b154a71c3987e40e14ec80065/transformed/sqlite-release/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/d796af2a3f5105f13e7ca2f36890ea1c/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [androidx.cursoradapter:cursoradapter:1.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/d796af2a3f5105f13e7ca2f36890ea1c/transformed/cursoradapter-1.0.0/AndroidManifest.xml:20:5-44
+MERGED from [com.materialkolor:material-color-utilities-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/a2d8ce457cbb2ed415169346731dd1b7/transformed/material-color-utilities/AndroidManifest.xml:5:5-44
+MERGED from [com.materialkolor:material-color-utilities-android:6.0.0] /home/knoight/.gradle/caches/9.9.1/transforms/a2d8ce457cbb2ed415169346731dd1b7/transformed/material-color-utilities/AndroidManifest.xml:5:5-44
+	android:targetSdkVersion
+		INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/knoight/StudioProjects/VerveBrowser/app/src/main/AndroidManifest.xml
+queries
+ADDED from [androidx.pdf:pdf-viewer:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dbf4b7f6c4dd9623127856ed82a6abe7/transformed/pdf-viewer-1.0.0-beta01/AndroidManifest.xml:23:5-31:15
+intent#action:name:android.intent.action.VIEW+category:name:android.intent.category.BROWSABLE+data:scheme:https
+ADDED from [androidx.pdf:pdf-viewer:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/dbf4b7f6c4dd9623127856ed82a6abe7/transformed/pdf-viewer-1.0.0-beta01/AndroidManifest.xml:24:9-30:18
+service#androidx.pdf.service.PdfDocumentServiceImpl
+ADDED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:24:9-28:63
+	android:exported
+		ADDED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:26:13-37
+	android:isolatedProcess
+		ADDED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:27:13-43
+	tools:ignore
+		ADDED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:28:13-60
+	android:name
+		ADDED from [androidx.pdf:pdf-document-service:1.0.0-beta01] /home/knoight/.gradle/caches/9.9.1/transforms/ef83a455cf9ffe19eb397aabe4571cdf/transformed/pdf-document-service-1.0.0-beta01/AndroidManifest.xml:25:13-71
+activity#com.google.android.gms.common.api.GoogleApiActivity
+ADDED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:9-173
+	android:exported
+		ADDED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:146-170
+	android:theme
+		ADDED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:86-145
+	android:name
+		ADDED from [com.google.android.gms:play-services-base:18.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/55cb87a0dfa9002d32c650b07b53c9e8/transformed/play-services-base-18.5.0/AndroidManifest.xml:5:19-85
+meta-data#com.google.android.gms.version
+ADDED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:21:9-23:69
+	android:value
+		ADDED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:23:13-66
+	android:name
+		ADDED from [com.google.android.gms:play-services-basement:18.9.0] /home/knoight/.gradle/caches/9.9.1/transforms/131617c13bae9400bf1d42e0edbda46f/transformed/play-services-basement-18.9.0/AndroidManifest.xml:22:13-58
+activity#androidx.compose.ui.tooling.PreviewActivity
+ADDED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:23:9-25:39
+	android:exported
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:25:13-36
+	android:name
+		ADDED from [androidx.compose.ui:ui-tooling-android:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/6d2ae01fc8793eadbae06afb5a706b38/transformed/ui-tooling/AndroidManifest.xml:24:13-71
+uses-permission#android.permission.WAKE_LOCK
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:23:5-68
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:23:22-65
+uses-permission#android.permission.RECEIVE_BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:25:5-81
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:25:22-78
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:26:5-77
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:26:22-74
+provider#androidx.startup.InitializationProvider
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:29:9-37:20
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:24:9-32:20
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/49645db345a76ff501188567ba5f6d66/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+MERGED from [androidx.startup:startup-runtime:1.1.1] /home/knoight/.gradle/caches/9.9.1/transforms/49645db345a76ff501188567ba5f6d66/transformed/startup-runtime-1.1.1/AndroidManifest.xml:26:9-30:34
+	tools:node
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:33:13-31
+	android:authorities
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:31:13-68
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:32:13-37
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:30:13-67
+meta-data#androidx.work.WorkManagerInitializer
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:34:13-36:52
+	android:value
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:36:17-49
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:35:17-68
+service#androidx.work.impl.background.systemjob.SystemJobService
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:39:9-45:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:42:13-70
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:43:13-36
+	android:permission
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:44:13-69
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:45:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:41:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:40:13-84
+service#androidx.work.impl.foreground.SystemForegroundService
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:46:9-52:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:49:13-77
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:50:13-37
+	tools:ignore
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:51:13-60
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:52:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:48:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:47:13-81
+receiver#androidx.work.impl.utils.ForceStopRunnable$BroadcastReceiver
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:54:9-59:35
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:57:13-35
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:58:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:59:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:56:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:55:13-88
+receiver#androidx.work.impl.background.systemalarm.RescheduleReceiver
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:60:9-69:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:63:13-36
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:64:13-37
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:65:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:62:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:61:13-88
+intent-filter#action:name:android.intent.action.BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:66:13-68:29
+action#android.intent.action.BOOT_COMPLETED
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:67:17-79
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:67:25-76
+receiver#androidx.work.impl.diagnostics.DiagnosticsReceiver
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:70:9-80:20
+	android:enabled
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:73:13-35
+	android:exported
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:74:13-36
+	android:permission
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:75:13-57
+	tools:targetApi
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:76:13-32
+	android:directBootAware
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:72:13-44
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:71:13-78
+intent-filter#action:name:androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:77:13-79:29
+action#androidx.work.diagnostics.REQUEST_DIAGNOSTICS
+ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:78:17-88
+	android:name
+		ADDED from [androidx.work:work-runtime:2.12.0] /home/knoight/.gradle/caches/9.9.1/transforms/c59cbbdff10427351f3719378591b731/transformed/work-runtime-2.12.0/AndroidManifest.xml:78:25-85
+meta-data#androidx.emoji2.text.EmojiCompatInitializer
+ADDED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.emoji2:emoji2:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d0b11b8e537728f2d5743a734188679d/transformed/emoji2-1.4.0/AndroidManifest.xml:30:17-75
+meta-data#androidx.lifecycle.ProcessLifecycleInitializer
+ADDED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.lifecycle:lifecycle-process:2.11.0] /home/knoight/.gradle/caches/9.9.1/transforms/a47d8795cc7ab665e28928764bb447a3/transformed/lifecycle-process-2.11.0/AndroidManifest.xml:30:17-78
+uses-library#androidx.window.extensions
+ADDED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:23:9-25:40
+	android:required
+		ADDED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:25:13-37
+	android:name
+		ADDED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:24:13-54
+uses-library#androidx.window.sidecar
+ADDED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:26:9-28:40
+	android:required
+		ADDED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:28:13-37
+	android:name
+		ADDED from [androidx.window:window:1.5.0] /home/knoight/.gradle/caches/9.9.1/transforms/a9a32505acc1a340f80d8ce6a5d588b8/transformed/window-1.5.0/AndroidManifest.xml:27:13-51
+permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:23:9-81
+permission#com.verve.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:22:5-24:47
+	android:protectionLevel
+		ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:24:9-44
+	android:name
+		ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:23:9-81
+uses-permission#${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:26:22-94
+uses-permission#com.verve.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:26:5-97
+	android:name
+		ADDED from [androidx.core:core:1.19.1] /home/knoight/.gradle/caches/9.9.1/transforms/254018e662ab1f888afa574365b13a64/transformed/core-1.19.1/AndroidManifest.xml:26:22-94
+activity#androidx.activity.ComponentActivity
+ADDED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:23:9-26:79
+	android:exported
+		ADDED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:25:13-36
+	android:theme
+		ADDED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:26:13-76
+	android:name
+		ADDED from [androidx.compose.ui:ui-test-manifest:1.12.1] /home/knoight/.gradle/caches/9.9.1/transforms/529d6b8b85de99c0fab07b30d91ce1f4/transformed/ui-test-manifest-1.12.1/AndroidManifest.xml:24:13-63
+service#androidx.room.MultiInstanceInvalidationService
+ADDED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:24:9-28:63
+	android:exported
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:27:13-37
+	tools:ignore
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:28:13-60
+	android:directBootAware
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:26:13-43
+	android:name
+		ADDED from [androidx.room:room-runtime-android:2.7.0] /home/knoight/.gradle/caches/9.9.1/transforms/716d759d505f046214c24609e3a24f1b/transformed/room-runtime-release/AndroidManifest.xml:25:13-74
+meta-data#androidx.profileinstaller.ProfileInstallerInitializer
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:29:13-31:52
+	android:value
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:31:17-49
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:30:17-85
+receiver#androidx.profileinstaller.ProfileInstallReceiver
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:34:9-52:20
+	android:enabled
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:37:13-35
+	android:exported
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:38:13-36
+	android:permission
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:39:13-57
+	android:directBootAware
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:36:13-44
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:35:13-76
+intent-filter#action:name:androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:40:13-42:29
+action#androidx.profileinstaller.action.INSTALL_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:17-91
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:41:25-88
+intent-filter#action:name:androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:43:13-45:29
+action#androidx.profileinstaller.action.SKIP_FILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:17-85
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:44:25-82
+intent-filter#action:name:androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:46:13-48:29
+action#androidx.profileinstaller.action.SAVE_PROFILE
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:17-88
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:47:25-85
+intent-filter#action:name:androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:49:13-51:29
+action#androidx.profileinstaller.action.BENCHMARK_OPERATION
+ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:17-95
+	android:name
+		ADDED from [androidx.profileinstaller:profileinstaller:1.4.0] /home/knoight/.gradle/caches/9.9.1/transforms/d13bc9802f2e450a3ac615cf8bb7d2a4/transformed/profileinstaller-1.4.0/AndroidManifest.xml:50:25-92

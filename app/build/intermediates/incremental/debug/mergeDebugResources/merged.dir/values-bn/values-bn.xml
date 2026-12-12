@@ -1,0 +1,370 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:ns1="http://schemas.android.com/tools" xmlns:ns2="urn:oasis:names:tc:xliff:document:1.2" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <plurals name="mtrl_badge_content_description">
+    <item quantity="one">%dটি নতুন বিজ্ঞপ্তি</item>
+    <item quantity="other">%dটি নতুন বিজ্ঞপ্তি</item>
+  </plurals>
+    <string msgid="5976598919945601918" name="abc_action_bar_home_description">"হোমে নেভিগেট করুন"</string>
+    <string msgid="8388173803310557296" name="abc_action_bar_up_description">"উপরে নেভিগেট করুন"</string>
+    <string msgid="3937310113216875497" name="abc_action_menu_overflow_description">"আরও বিকল্প"</string>
+    <string msgid="4692188335987374352" name="abc_action_mode_done">"হয়ে গেছে"</string>
+    <string msgid="1189761859438369441" name="abc_activity_chooser_view_see_all">"সবগুলি দেখুন"</string>
+    <string msgid="2165779757652331008" name="abc_activitychooserview_choose_application">"একটি অ্যাপ বেছে নিন"</string>
+    <string msgid="4215997306490295099" name="abc_capital_off">"বন্ধ আছে"</string>
+    <string msgid="884982626291842264" name="abc_capital_on">"চালু করুন"</string>
+    <string msgid="8833365367933412986" name="abc_menu_alt_shortcut_label">"Alt+"</string>
+    <string msgid="2223301931652355242" name="abc_menu_ctrl_shortcut_label">"Ctrl+"</string>
+    <string msgid="838001238306846836" name="abc_menu_delete_shortcut_label">"মুছুন"</string>
+    <string msgid="7986526966204849475" name="abc_menu_enter_shortcut_label">"enter"</string>
+    <string msgid="375214403600139847" name="abc_menu_function_shortcut_label">"Function+"</string>
+    <string msgid="4192209724446364286" name="abc_menu_meta_shortcut_label">"Meta+"</string>
+    <string msgid="4741552369836443843" name="abc_menu_shift_shortcut_label">"Shift+"</string>
+    <string msgid="5473865519181928982" name="abc_menu_space_shortcut_label">"space"</string>
+    <string msgid="6180552449598693998" name="abc_menu_sym_shortcut_label">"Sym+"</string>
+    <string msgid="5520303668377388990" name="abc_prepend_shortcut_label">"Menu+"</string>
+    <string msgid="7208076849092622260" name="abc_search_hint">"সার্চ করুন…"</string>
+    <string msgid="3741173234950517107" name="abc_searchview_description_clear">"কোয়েরি মুছে ফেলুন"</string>
+    <string msgid="693312494995508443" name="abc_searchview_description_query">"সার্চ কোয়েরি"</string>
+    <string msgid="3417662926640357176" name="abc_searchview_description_search">"সার্চ করুন"</string>
+    <string msgid="1486535517437947103" name="abc_searchview_description_submit">"কোয়েরি জমা দিন"</string>
+    <string msgid="2293578557972875415" name="abc_searchview_description_voice">"ভয়েস সার্চ করুন"</string>
+    <string msgid="8875138169939072951" name="abc_shareactionprovider_share_with">"শেয়ার করুন"</string>
+    <string msgid="9055268688411532828" name="abc_shareactionprovider_share_with_application">"<ns2:g id="APPLICATION_NAME">%s</ns2:g>-এর সাথে শেয়ার করুন"</string>
+    <string msgid="1656852541809559762" name="abc_toolbar_collapse_description">"সঙ্কুচিত করুন"</string>
+    <string msgid="5882082700509010966" name="action_edit">"ফাইল এডিট করুন"</string>
+    <string msgid="8719607706653693137" name="androidx_compose_foundation_autofill">"অটোফিল করুন"</string>
+    <string msgid="1150566100598813236" name="androidx_compose_ui_autofill">"অটোফিল করুন"</string>
+    <string msgid="3857939523964276535" name="annotation_color_palette_button_content_desc">"রঙের প্যালেট"</string>
+    <string msgid="7095965950282529732" name="annotation_eraser_button_content_desc">"ইরেজার"</string>
+    <string msgid="4145607409953592495" name="annotation_highlighter_button_content_desc">"হাইলাইটার"</string>
+    <string msgid="3429267369324256891" name="annotation_pen_button_content_desc">"পেন"</string>
+    <string msgid="6173017390316607430" name="annotation_redo_button_content_desc">"আবার করুন"</string>
+    <string msgid="7576992521535921829" name="annotation_toggle_annotation_button_content_desc">"অ্যানোটেশন টগল করুন"</string>
+    <string msgid="8677860607653139057" name="annotation_undo_button_content_desc">"আগের অবস্থায় ফিরুন"</string>
+    <string name="bottomsheet_action_collapse">স্ক্রিনের নিচে অ্যাটাচ করা শিট আড়াল করুন</string>
+    <string name="bottomsheet_action_expand">স্ক্রিনের নিচে অ্যাটাচ করা শিট বড় করুন</string>
+    <string name="bottomsheet_action_expand_halfway">অর্ধেক প্রসারিত করুন</string>
+    <string name="bottomsheet_drag_handle_content_description">টেনে আনার হ্যান্ডেল</string>
+    <string msgid="5855794576957267334" name="button_cancel">"বাতিল করুন"</string>
+    <string msgid="5445014062438566842" name="button_open">"খুলুন"</string>
+    <string msgid="881409763997275156" name="call_notification_answer_action">"উত্তর দিন"</string>
+    <string msgid="8793775615905189152" name="call_notification_answer_video_action">"ভিডিও"</string>
+    <string msgid="3229508546291798546" name="call_notification_decline_action">"বাতিল করুন"</string>
+    <string msgid="2659457946726154263" name="call_notification_hang_up_action">"কল কেটে দিন"</string>
+    <string msgid="6107532579223922871" name="call_notification_incoming_text">"ইনকামিং কল"</string>
+    <string msgid="8623827134497363134" name="call_notification_ongoing_text">"চালু থাকা কল"</string>
+    <string msgid="59049573811482460" name="call_notification_screening_text">"ইনকামিং কল স্ক্রিনিং করা হচ্ছে"</string>
+    <string msgid="7677598370087228978" name="cannot_edit_pdf">"এই PDF ফাইলটি এডিট করা যাবে না"</string>
+    <string name="character_counter_content_description">%2$dটির মধ্যে %1$dটি অক্ষর লেখা হয়েছে</string>
+    <string name="character_counter_overflowed_content_description">অক্ষরের সীমা %1$d এর %2$d অতিক্রম করেছে</string>
+    <string name="clear_text_end_icon_content_description">টেক্সট মুছুন</string>
+    <string msgid="8943155331324944981" name="clipboard_label">"পিডিএফ থেকে কন্টেন্ট কপি করা হয়েছে"</string>
+    <string msgid="7379823906921067675" name="close_button_description">"বন্ধ করুন"</string>
+    <string msgid="406453423630273620" name="close_drawer">"নেভিগেশন মেনু বন্ধ করুন"</string>
+    <string msgid="7573152094250666567" name="close_sheet">"শিট বন্ধ করুন"</string>
+    <string msgid="8730230629127076731" name="combobox_custom_option">"কাস্টম"</string>
+    <string msgid="2523291102206661146" name="common_google_play_services_enable_button">সক্ষম করুন</string>
+    <string msgid="227660514972886228" name="common_google_play_services_enable_text">আপনি Google Play পরিষেবা সক্ষম না করা পর্যন্ত %1$s কাজ করবে না।</string>
+    <string msgid="5122002158466380389" name="common_google_play_services_enable_title">Google Play পরিষেবা সক্ষম করুন</string>
+    <string msgid="7153882981874058840" name="common_google_play_services_install_button">ইনস্টল করুন</string>
+    <string name="common_google_play_services_install_text">Google Play পরিষেবা ছাড়া %1$s চলবে না, যা আপনার ডিভাইসে অনুপস্থিত।</string>
+    <string msgid="7215213145546190223" name="common_google_play_services_install_title">Google Play পরিষেবা পান</string>
+    <string name="common_google_play_services_notification_channel_name">Google Play পরিষেবার উপলভ্যতা</string>
+    <string name="common_google_play_services_notification_ticker">Google Play পরিষেবার ত্রুটি</string>
+    <string name="common_google_play_services_unknown_issue">Google Play পরিষেবাগুলির সাথে %1$s এর সমস্যা হচ্ছে৷ অনুগ্রহ করে আবার চেষ্টা করুন৷</string>
+    <string name="common_google_play_services_unsupported_text">Google Play পরিষেবা ছাড়া %1$s চলবে না, যেটি আপনার ডিভাইসে সমর্থিত নয়৷</string>
+    <string msgid="6556509956452265614" name="common_google_play_services_update_button">আপডেট করুন</string>
+    <string msgid="9053896323427875356" name="common_google_play_services_update_text">আপনি Google Play পরিষেবা আপডেট না করা পর্যন্ত %1$s চলবে না।</string>
+    <string msgid="6006316683626838685" name="common_google_play_services_update_title">Google Play পরিষেবা আপডেট করুন</string>
+    <string name="common_google_play_services_updating_text">Google Play পরিষেবা ছাড়া %1$s চলবে না যা বর্তমানে আপডেট হচ্ছে।</string>
+    <string name="common_google_play_services_wear_update_text">Google Play পরিষেবার নতুন ভার্সন প্রয়োজন৷ খুব শীঘ্রই এটা নিজেই আপডেট হবে৷</string>
+    <string name="common_open_on_phone">ফোনে খুলুন</string>
+    <string name="common_signin_button_text">সাইন-ইন করুন</string>
+    <string name="common_signin_button_text_long">Google এর মাধ্যমে সাইন-ইন করুন</string>
+    <string msgid="7020926320719465164" name="confirm_selection">"কনফার্ম করুন"</string>
+    <string msgid="8038256446254964252" name="default_error_message">"ভুল ইনপুট"</string>
+    <string msgid="6312721426453364202" name="default_popup_window_title">"পপ-আপ উইন্ডো"</string>
+    <string msgid="385275789223074637" name="desc_copy">"বেছে নেওয়া কন্টেন্ট আপনার ক্লিপবোর্ডে কপি করে"</string>
+    <string msgid="4764327179483836535" name="desc_copy_link">"আপনার ক্লিপবোর্ডে লিঙ্ক কপি করে"</string>
+    <string msgid="7027325672358507448" name="desc_email_link">"ইমেল: <ns2:g id="EMAIL_ADDRESS">%1$s</ns2:g>"</string>
+    <string msgid="5041794048330057239" name="desc_empty_page">"খালি পৃষ্ঠা"</string>
+    <string msgid="1333698934111921601" name="desc_goto">"এখানে যান"</string>
+    <string msgid="2461368384824849714" name="desc_goto_link">"<ns2:g id="PAGE_NUMBER">%1$d</ns2:g> নম্বর পৃষ্ঠায় যান"</string>
+    <string msgid="7700601988820586333" name="desc_image_alt_text">"ছবি: <ns2:g id="ALT_TEXT">%1$s</ns2:g>"</string>
+    <string msgid="9085362382536609454" name="desc_jump_to">"পিডিএফের কোনও বিভাগ বা পৃষ্ঠায় সরাসরি যান"</string>
+    <string msgid="6702471448987833953" name="desc_page">"পৃষ্ঠা নম্বর <ns2:g id="PAGE">%1$d</ns2:g>"</string>
+    <string msgid="5286496438609641577" name="desc_page_range">"<ns2:g id="TOTAL">%3$d</ns2:g>টির মধ্যে <ns2:g id="FIRST">%1$d</ns2:g> থেকে <ns2:g id="LAST">%2$d</ns2:g>"</string>
+    <string msgid="8459583146661044094" name="desc_page_single">"<ns2:g id="TOTAL">%2$d</ns2:g>টির মধ্যে <ns2:g id="PAGE">%1$d</ns2:g> নম্বর পৃষ্ঠা"</string>
+    <string msgid="2564017005407577604" name="desc_page_with_text">"পৃষ্ঠা <ns2:g id="PAGE_NUMBER">%1$d</ns2:g>: <ns2:g id="PAGE_TEXT">%2$s</ns2:g>"</string>
+    <string msgid="6636473611443746739" name="desc_password">"পাসওয়ার্ড ফিল্ড"</string>
+    <string msgid="4718823067483963845" name="desc_password_incorrect">"পাসওয়ার্ড সঠিক নয়"</string>
+    <string msgid="4676206571020946870" name="desc_password_incorrect_message">"ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।"</string>
+    <string msgid="4353979540148077296" name="desc_pdf_view">"পিডিএফ ভিউ"</string>
+    <string msgid="4986414958429253135" name="desc_phone_link">"ফোন: <ns2:g id="PHONE_NUMBER">%1$s</ns2:g>"</string>
+    <string msgid="428248654717550270" name="desc_select_all">"পিডিএফের সব টেক্সট বেছে নেয়"</string>
+    <string msgid="3249210022376857070" name="desc_selection_start">"বেছে নেওয়া টেক্সটের শুরু"</string>
+    <string msgid="2690168835536726898" name="desc_selection_stop">"বেছে নেওয়া টেক্সটের শেষ"</string>
+    <string msgid="2776023299237058419" name="desc_web_link">"লিঙ্ক: <ns2:g id="DESTINATION">%1$s</ns2:g>"</string>
+    <string msgid="3323639528531061592" name="desc_web_link_shortened_to_domain">"লিঙ্ক: <ns2:g id="DESTINATION_DOMAIN">%1$s</ns2:g>-এ ওয়েবপেজ"</string>
+    <string msgid="7318480946145947242" name="desc_zoom">"<ns2:g id="FIRST">%1$d</ns2:g> শতাংশ জুম করুন"</string>
+    <string msgid="345675813790884187" name="discard_button">"বাতিল করুন"</string>
+    <string msgid="6052519273995024254" name="discard_changes_dialog_message">"আপনার করা পরিবর্তন সেভ করা হয়নি।"</string>
+    <string msgid="8471151263363129054" name="discard_changes_dialog_title">"পরিবর্তন বাতিল করতে চান?"</string>
+    <string msgid="1890207353314751437" name="dropdown_menu">"ড্রপডাউন মেনু"</string>
+    <string name="error_a11y_label">সমস্যা: সঠিক নয়</string>
+    <string msgid="3400883576932438749" name="error_cannot_open_password_protected_pdf">"পাসওয়ার্ডের মাধ্যমে সুরক্ষিত পিডিএফ সাপোর্ট করে না।"</string>
+    <string msgid="2361919778558145071" name="error_cannot_open_pdf">"PDF ফাইল খোলা যাচ্ছে না"</string>
+    <string msgid="7567006188638831878" name="error_file_format_pdf">"পিডিএফ দেখানো যাবে না (<ns2:g id="TITLE">%1$s</ns2:g> ভুল ফর্ম্যাটে আছে)"</string>
+    <string name="error_icon_content_description">সমস্যা</string>
+    <string msgid="1592475819957182385" name="error_on_page">"<ns2:g id="PAGE">%1$d</ns2:g> পৃষ্ঠা দেখানো যাবে না (ফাইলে সমস্যা)"</string>
+    <string name="exposed_dropdown_menu_content_description">ড্রপ-ডাউন মেনু দেখুন</string>
+    <string msgid="1491143649111222713" name="fast_scroller_thumb">"স্ক্রল বার"</string>
+    <string msgid="4003885928556884091" name="file_error">"ফাইল খোলা যায়নি। অনুমতি সংক্রান্ত সমস্যার কারণে এটি হতে পারে?"</string>
+    <string msgid="2305283577544618880" name="form_click_enters_text_edit_mode_instruction">"ক্লিক করলেই টেক্সট এডিট মোড চালু হবে।"</string>
+    <string msgid="5648228168212004143" name="form_click_opens_choices_menu_instruction">"ক্লিক করলেই বেছে নেওয়ার মেনু খুলবে।"</string>
+    <string msgid="7171111300244445911" name="form_click_toggle_instruction">"ক্লিক করলেই মানের পরিবর্তন হবে।"</string>
+    <string msgid="3883820498421821863" name="form_current_value">"বর্তমান মান: <ns2:g id="WIDGET_VALUE">%1$s</ns2:g>।"</string>
+    <string msgid="6137116306327174299" name="form_multiselect_type">"ধরন: মাল্টি সিলেক্ট <ns2:g id="WIDGET_TYPE_NAME">%1$s</ns2:g>."</string>
+    <string msgid="4928929192592391646" name="form_read_only">"উইজেটটি \'শুধুমাত্র পড়তে পারবেন\' হিসেবে সেট করা আছে এবং এটি পরিবর্তন করা যাবে না।"</string>
+    <string msgid="2718582322716402117" name="form_title">"শিরোনাম: <ns2:g id="WIDGET_ACCESSIBILITY_TITLE">%1$s</ns2:g>."</string>
+    <string msgid="1302137779809645840" name="form_type">"ধরন: <ns2:g id="WIDGET_TYPE_NAME">%1$s</ns2:g>."</string>
+    <string msgid="6371515914365431330" name="form_unknown">"অজানা"</string>
+    <string msgid="960532222685914495" name="form_value">"মান: <ns2:g id="WIDGET_VALUE">%1$s</ns2:g>."</string>
+    <string msgid="5841730047544552656" name="form_widget">"ফর্ম উইজেট"</string>
+    <string msgid="2905625606101301245" name="form_widget_type_checkbox">"চেক বক্স"</string>
+    <string msgid="3912742706795495520" name="form_widget_type_combo_box">"কম্বো বক্স"</string>
+    <string msgid="431828611710070971" name="form_widget_type_list_box">"তালিকা বক্স"</string>
+    <string msgid="7978535904272874920" name="form_widget_type_push_button">"পুশ বোতাম"</string>
+    <string msgid="4798553968129281550" name="form_widget_type_radio_button">"রেডিও বোতাম"</string>
+    <string msgid="3811511096215331673" name="form_widget_type_signature">"স্বাক্ষর"</string>
+    <string msgid="4443782242324937941" name="form_widget_type_text_field">"টেক্সট ফিল্ড"</string>
+    <string msgid="5385388836603550565" name="hint_find">"ফাইলে খুঁজুন"</string>
+    <string name="icon_content_description">ডায়ালগ আইকন</string>
+    <string msgid="6827826412747255547" name="in_progress">"কাজ চলছে"</string>
+    <string msgid="7933458017204019916" name="indeterminate">"কয়েকটি বিকল্প বেছে নেওয়া হয়েছে"</string>
+    <string name="item_view_role_description">ট্যাব</string>
+    <string msgid="7573006208701305988" name="keep_editing_button">"এডিট করতে থাকুন"</string>
+    <string msgid="869104793055534158" name="label_copy_link">"লিঙ্ক কপি করুন"</string>
+    <string msgid="462543500326296329" name="label_jump_to">"সরাসরি এটিতে যান"</string>
+    <string msgid="8290964180158460076" name="label_page_range">"<ns2:g id="FIRST">%1$d</ns2:g>-<ns2:g id="LAST">%2$d</ns2:g> / <ns2:g id="TOTAL">%3$d</ns2:g>"</string>
+    <string msgid="456123685879261101" name="label_page_single">"<ns2:g id="PAGE">%1$d</ns2:g> / <ns2:g id="TOTAL">%2$d</ns2:g>"</string>
+    <string msgid="4456258714097111908" name="label_password_first">"পাসওয়ার্ড"</string>
+    <string msgid="5291118378657145978" name="label_password_incorrect">"ভুল পাসওয়ার্ড। আবার চেষ্টা করুন।"</string>
+    <string name="m3_loading_indicator_content_description">লোড করা হচ্ছে</string>
+    <string msgid="2988463736136100848" name="m3c_bottom_sheet_collapse_description">"স্ক্রিনের নিচে অ্যাটাচ করা শিট আড়াল করুন"</string>
+    <string msgid="1555567894577437024" name="m3c_bottom_sheet_dismiss_description">"স্ক্রিনের নিচে অ্যাটাচ করা শিট বাতিল করুন"</string>
+    <string msgid="8403354765404029791" name="m3c_bottom_sheet_drag_handle_description">"টেনে আনার হ্যান্ডেল"</string>
+    <string msgid="6670819569745899763" name="m3c_bottom_sheet_expand_description">"স্ক্রিনের নিচে অ্যাটাচ করা শিট বড় করুন"</string>
+    <string msgid="3010635850035863127" name="m3c_bottom_sheet_pane_title">"স্ক্রিনের নিচে অ্যাটাচ করা শিট"</string>
+    <string msgid="3990875819916144919" name="m3c_button_group_more_options">"আরও বিকল্প"</string>
+    <string msgid="8166741421776570875" name="m3c_date_input_headline">"উল্লেখ করা তারিখ"</string>
+    <string msgid="229313757840775812" name="m3c_date_input_headline_description">"উল্লেখ করা তারিখ: %1$s"</string>
+    <string msgid="6116910750161463197" name="m3c_date_input_invalid_for_pattern">"প্রত্যাশিত প্যাটার্নের সাথে তারিখ মিলছে না: %1$s"</string>
+    <string msgid="2521768508935305279" name="m3c_date_input_invalid_not_allowed">"এই তারিখ লেখা যাবে না: %1$s"</string>
+    <string msgid="7052898923934555305" name="m3c_date_input_invalid_year_range">"প্রত্যাশিত বছরের রেঞ্জের বাইরের তারিখ %1$s - %2$s"</string>
+    <string msgid="2895559812010326913" name="m3c_date_input_label">"তারিখ"</string>
+    <string msgid="1237013946323089826" name="m3c_date_input_no_input_description">"কোনওটিই নয়"</string>
+    <string msgid="7306227249789210568" name="m3c_date_input_title">"তারিখ বেছে নিন"</string>
+    <string msgid="7605002211875882969" name="m3c_date_picker_headline">"বেছে নেওয়া তারিখ"</string>
+    <string msgid="3664277305226978227" name="m3c_date_picker_headline_description">"বর্তমানে বেছে নেওয়া হয়েছে: %1$s"</string>
+    <string msgid="8436650776581492840" name="m3c_date_picker_navigate_to_year_description">"নেভিগেট করে %1$s বছরে যান"</string>
+    <string msgid="5811000998184572395" name="m3c_date_picker_no_selection_description">"কোনওটিই নয়"</string>
+    <string msgid="7813882352367152251" name="m3c_date_picker_scroll_to_earlier_years">"আগের বছরগুলি দেখতে স্ক্রল করুন"</string>
+    <string msgid="5727367015496556177" name="m3c_date_picker_scroll_to_later_years">"পরের বছরগুলি দেখতে স্ক্রল করুন"</string>
+    <string msgid="1804346892470238807" name="m3c_date_picker_switch_to_calendar_mode">"ক্যালেন্ডার ইনপুট মোডে বদল করুন"</string>
+    <string msgid="395627960681594326" name="m3c_date_picker_switch_to_day_selection">"একটি বছর বেছে নিতে সোয়াইপ করুন অথবা দিন বেছে নেওয়ার বিকল্পে ফিরে যেতে ট্যাপ করুন"</string>
+    <string msgid="2219746470065162704" name="m3c_date_picker_switch_to_input_mode">"টেক্সট ইনপুট মোডে বদল করুন"</string>
+    <string msgid="7142101321095356500" name="m3c_date_picker_switch_to_next_month">"আগামী মাসে পরিবর্তন করুন"</string>
+    <string msgid="228438865139394590" name="m3c_date_picker_switch_to_previous_month">"আগের মাসে পরিবর্তন করুন"</string>
+    <string msgid="791651718641787594" name="m3c_date_picker_switch_to_year_selection">"কোনও একটি বছর বেছে নিতে বদল করুন"</string>
+    <string msgid="7430790972741451689" name="m3c_date_picker_title">"তারিখ বেছে নিন"</string>
+    <string msgid="3199387177749801575" name="m3c_date_picker_today_description">"আজ"</string>
+    <string msgid="2068382232816991922" name="m3c_date_picker_year_picker_pane_title">"বছর বেছে নেওয়ার তালিকা দেখা যাচ্ছে"</string>
+    <string msgid="3190049423327661366" name="m3c_date_range_input_invalid_range_input">"তারিখের ব্যাপ্তি সম্পর্কিত ইনপুট ভুল দেওয়া আছে"</string>
+    <string msgid="3148384720560189467" name="m3c_date_range_input_title">"তারিখ লিখুন"</string>
+    <string msgid="2138321128465719402" name="m3c_date_range_picker_day_in_range">"সীমার মধ্যে"</string>
+    <string msgid="4947636797751277713" name="m3c_date_range_picker_end_headline">"শেষ হওয়ার তারিখ"</string>
+    <string msgid="602077859540990149" name="m3c_date_range_picker_scroll_to_next_month">"পরের মাস দেখতে স্ক্রল করুন"</string>
+    <string msgid="4592174524846109496" name="m3c_date_range_picker_scroll_to_previous_month">"আগের মাস দেখতে স্ক্রল করুন"</string>
+    <string msgid="4665981448952749820" name="m3c_date_range_picker_start_headline">"শুরুর তারিখ"</string>
+    <string msgid="3134165431120340385" name="m3c_date_range_picker_title">"তারিখ বেছে নিন"</string>
+    <string msgid="7617233117134790350" name="m3c_dialog">"ডায়ালগ"</string>
+    <string msgid="3177828188723359358" name="m3c_dropdown_menu_collapsed">"আড়াল করা হয়েছে"</string>
+    <string msgid="2360841780724299882" name="m3c_dropdown_menu_expanded">"বড় করা হয়েছে"</string>
+    <string msgid="8687821690726149911" name="m3c_dropdown_menu_toggle">"ড্রপডাউন মেনু টগল করুন"</string>
+    <string msgid="6072492480528318635" name="m3c_floating_toolbar_collapse">"টুলবার আড়াল করুন"</string>
+    <string msgid="6880757017246780255" name="m3c_floating_toolbar_expand">"টুলবার বড় করুন"</string>
+    <string msgid="5546418917311349543" name="m3c_floating_toolbar_more_options">"আরও বিকল্প"</string>
+    <string msgid="6152806324422087846" name="m3c_search_bar_search">"সার্চ করুন"</string>
+    <string msgid="6152755701819882931" name="m3c_snackbar_dismiss">"বাতিল করুন"</string>
+    <string msgid="3868801555855510515" name="m3c_snackbar_pane_title">"সতর্কতা"</string>
+    <string msgid="7655536806087401899" name="m3c_suggestions_available">"নিচে দেওয়া সাজেশন"</string>
+    <string msgid="409352516511718051" name="m3c_time_input_dialog_title">"সময় লিখুন"</string>
+    <string msgid="2786685010796619560" name="m3c_time_picker_am">"AM"</string>
+    <string msgid="7412665527536641863" name="m3c_time_picker_dialog_title">"সময় বেছে নিন"</string>
+    <string msgid="2349193472625211372" name="m3c_time_picker_hour">"ঘণ্টা"</string>
+    <string msgid="9179527532316922345" name="m3c_time_picker_hour_24h_suffix">"%1$d ঘণ্টা"</string>
+    <string msgid="1097071570318581307" name="m3c_time_picker_hour_error">"ঘণ্টা ১–১২-এর মধ্যে হতে হবে"</string>
+    <string msgid="7720688108712561777" name="m3c_time_picker_hour_error_24h">"ঘণ্টা ০–২৩-এর মধ্যে হতে হবে"</string>
+    <string msgid="8876759303332837035" name="m3c_time_picker_hour_selection">"ঘণ্টা বেছে নিন"</string>
+    <string msgid="3458167507790628988" name="m3c_time_picker_hour_suffix">"%1$dটা"</string>
+    <string msgid="6973808109666874069" name="m3c_time_picker_hour_text_field">"এত ঘণ্টার জন্য"</string>
+    <string msgid="4313071914266462005" name="m3c_time_picker_minute">"মিনিট"</string>
+    <string msgid="8576727470211431214" name="m3c_time_picker_minute_error">"মিনিট ০–৫৯-এর মধ্যে হতে হবে"</string>
+    <string msgid="4699133535056739733" name="m3c_time_picker_minute_selection">"মিনিট বেছে নিন"</string>
+    <string msgid="5064177921781937179" name="m3c_time_picker_minute_suffix">"%1$d মিনিট"</string>
+    <string msgid="7661234488295443182" name="m3c_time_picker_minute_text_field">"এত মিনিটের জন্য"</string>
+    <string msgid="5865171949528594571" name="m3c_time_picker_period_toggle_description">"AM বা PM বেছে নিন"</string>
+    <string msgid="6616362054113087709" name="m3c_time_picker_pm">"PM"</string>
+    <string msgid="4323189593686596153" name="m3c_time_picker_toggle_keyboard">"টেক্সট ইনপুট মোডে বদল করুন"</string>
+    <string msgid="1380272826693645088" name="m3c_time_picker_toggle_touch">"ঘড়ি মোডে পাল্টান"</string>
+    <string msgid="1805687647081129904" name="m3c_tooltip_long_press_label">"টুলটিপ দেখান"</string>
+    <string msgid="5460405025248574620" name="m3c_tooltip_pane_description">"টুলটিপ"</string>
+    <string msgid="6564222473543418073" name="m3c_wide_navigation_rail_close_rail">"রেল বন্ধ করুন"</string>
+    <string msgid="8350283435461615411" name="m3c_wide_navigation_rail_pane_title">"নেভিগেশন রেল"</string>
+    <string msgid="4996847358326345288" name="match_status_description">"<ns2:g id="TOTAL">%2$d</ns2:g>-এর মধ্যে <ns2:g id="POSITION">%1$d</ns2:g> নম্বর"</string>
+    <string name="material_clock_toggle_content_description">AM অথবা PM বেছে নিন</string>
+    <string name="material_hour_24h_suffix">%1$s ঘণ্টা</string>
+    <string name="material_hour_selection">ঘণ্টা বেছে নিন</string>
+    <string name="material_hour_suffix">%1$sটা বাজে</string>
+    <string name="material_minute_selection">মিনিট বেছে নিন</string>
+    <string name="material_minute_suffix">%1$s মিনিট</string>
+    <string name="material_slider_range_end">রেঞ্জ শেষ</string>
+    <string name="material_slider_range_start">রেঞ্জ শুরু</string>
+    <string name="material_slider_value">মান</string>
+    <string name="material_timepicker_am">AM</string>
+    <string name="material_timepicker_clock_mode_description">সময় ইনপুট দেওয়ার জন্য ঘড়ি মোডে যান।</string>
+    <string name="material_timepicker_hour">ঘণ্টা</string>
+    <string name="material_timepicker_minute">মিনিট</string>
+    <string name="material_timepicker_pm">PM</string>
+    <string name="material_timepicker_select_time">সময় বেছে নিন</string>
+    <string name="material_timepicker_text_input_mode_description">সময় ইনপুট দেওয়ার জন্য পাঠ্য ইনপুট মোডে যান।</string>
+    <string msgid="6288242289981639727" name="message_match_status">"<ns2:g id="POSITION">%1$d</ns2:g> / <ns2:g id="TOTAL">%2$d</ns2:g>"</string>
+    <string msgid="5929387004361286433" name="message_no_match_status">"কোনও ফলাফল মিলছে না"</string>
+    <string name="mtrl_badge_numberless_content_description">নতুন বিজ্ঞপ্তি</string>
+    <string name="mtrl_checkbox_state_description_checked">টিক চিহ্ন দেওয়া হয়েছে</string>
+    <string name="mtrl_checkbox_state_description_indeterminate">আংশিকভাবে টিক চিহ্ন দেওয়া হয়েছে</string>
+    <string name="mtrl_checkbox_state_description_unchecked">টিক চিহ্ন দেওয়া নেই</string>
+    <string name="mtrl_chip_close_icon_content_description">%1$s সরিয়ে দিন</string>
+    <string name="mtrl_exceed_max_badge_number_content_description" ns1:ignore="PluralsCandidate">%1$dটির বেশি নতুন বিজ্ঞপ্তি</string>
+    <string name="mtrl_picker_a11y_next_month">আগামী মাসে যান</string>
+    <string name="mtrl_picker_a11y_prev_month">আগের মাসে যান</string>
+    <string name="mtrl_picker_announce_current_range_selection">শুরুর তারিখ বাছুন: %1$s – সমাপ্তির তারিখ বাছুন: %2$s</string>
+    <string name="mtrl_picker_announce_current_selection">বর্তমান বাছাই: %1$s</string>
+    <string name="mtrl_picker_announce_current_selection_none">কোনওটিই নয়</string>
+    <string name="mtrl_picker_cancel">বাতিল করুন</string>
+    <string name="mtrl_picker_confirm">ঠিক আছে</string>
+    <string name="mtrl_picker_date_header_selected">%1$s</string>
+    <string name="mtrl_picker_date_header_title">তারিখ বেছে নিন</string>
+    <string name="mtrl_picker_date_header_unselected">বেছে নেওয়া তারিখ</string>
+    <string name="mtrl_picker_day_of_week_column_header">%1$s</string>
+    <string name="mtrl_picker_end_date_description">শেষ হওয়ার তারিখ %1$s</string>
+    <string name="mtrl_picker_invalid_format">ভুল ফর্ম্যাট।</string>
+    <string name="mtrl_picker_invalid_format_example">উদাহরণ: %1$s</string>
+    <string name="mtrl_picker_invalid_format_use">%1$s ফর্ম্যাটে লিখুন</string>
+    <string name="mtrl_picker_invalid_range">তারিখ সঠিক নয়।</string>
+    <string name="mtrl_picker_navigate_to_current_year_description">বর্তমান বছর %1$d-এ নেভিগেট করুন</string>
+    <string name="mtrl_picker_navigate_to_year_description">নেভিগেট করে %1$d সালে যান</string>
+    <string name="mtrl_picker_out_of_range">নির্দিষ্ট তারিখের বাইরে: %1$s</string>
+    <string name="mtrl_picker_range_header_only_end_selected">শুরুর তারিখ – %1$s</string>
+    <string name="mtrl_picker_range_header_only_start_selected">%1$s – সমাপ্তির তারিখ</string>
+    <string name="mtrl_picker_range_header_selected">%1$s – %2$s</string>
+    <string name="mtrl_picker_range_header_title">রেঞ্জ বেছে নিন</string>
+    <string name="mtrl_picker_range_header_unselected">শুরুর তারিখ - সমাপ্তির তারিখ</string>
+    <string name="mtrl_picker_save">সেভ করুন</string>
+    <string name="mtrl_picker_start_date_description">শুরু হওয়ার তারিখ %1$s</string>
+    <string name="mtrl_picker_text_input_date_hint">তারিখ</string>
+    <string name="mtrl_picker_text_input_date_range_end_hint">সমাপ্তির তারিখ</string>
+    <string name="mtrl_picker_text_input_date_range_start_hint">শুরুর তারিখ</string>
+    <string name="mtrl_picker_text_input_day_abbr">d</string>
+    <string name="mtrl_picker_text_input_month_abbr">m</string>
+    <string name="mtrl_picker_text_input_year_abbr">y</string>
+    <string name="mtrl_picker_today_description">আজ %1$s</string>
+    <string name="mtrl_picker_toggle_to_calendar_input_mode">ক্যালেন্ডার ইনপুট মোডে বদল করুন</string>
+    <string name="mtrl_picker_toggle_to_day_selection">ক্যালেন্ডার ভিউতে পাল্টান</string>
+    <string name="mtrl_picker_toggle_to_text_input_mode">টেক্সট ইনপুট মোডে বদল করুন</string>
+    <string name="mtrl_picker_toggle_to_year_selection">বছরের ভিউতে পাল্টান</string>
+    <string name="mtrl_picker_toggled_to_day_selection">Calendar ভিউতে পাল্টানো হয়েছে</string>
+    <string name="mtrl_picker_toggled_to_year_selection">বছরের ভিউতে পাল্টানো হয়েছে</string>
+    <string name="mtrl_timepicker_cancel">বাতিল করুন</string>
+    <string name="mtrl_timepicker_confirm">ঠিক আছে</string>
+    <string msgid="542007171693138492" name="navigation_menu">"নেভিগেশন মেনু"</string>
+    <string msgid="3520133467908240802" name="needs_more_data">"পিডিএফ ডকুমেন্ট প্রসেস করার জন্য যথেষ্ট ডেটা নেই"</string>
+    <string msgid="4702699322249103693" name="next_button_description">"পরবর্তী"</string>
+    <string msgid="6610465462668679431" name="not_selected">"বেছে নেওয়া হয়নি"</string>
+    <string msgid="2968770793669433462" name="page_broken">"পিডিএফ ডকুমেন্টের ক্ষেত্রে পৃষ্ঠা ভেঙে গেছে"</string>
+    <string msgid="8875370870743585303" name="password_not_entered">"আনলক করতে পাসওয়ার্ড লিখুন"</string>
+    <string name="password_toggle_content_description">পাসওয়ার্ড দেখান</string>
+    <string msgid="7693112422816705779" name="pdf_brush_slider_content_description">"লাইন ওয়েট"</string>
+    <string msgid="3287950599604474450" name="pdf_error">"পিডিএফ ডকুমেন্ট প্রসেস করা যায়নি!"</string>
+    <string msgid="465951735046038490" name="pdf_highlighter_color_palette_item_beige">"বেজ"</string>
+    <string msgid="8165260767569639713" name="pdf_highlighter_color_palette_item_bright_yellow">"উজ্জ্বল হলুদ"</string>
+    <string msgid="449068479718102588" name="pdf_highlighter_color_palette_item_coral_red">"প্রবালের লাল"</string>
+    <string msgid="129747852317213657" name="pdf_highlighter_color_palette_item_dark_gray">"ঘন ধূসর"</string>
+    <string msgid="6204969508698655017" name="pdf_highlighter_color_palette_item_dusty_rose">"ধূসর গোলাপি"</string>
+    <string msgid="7650371560127252297" name="pdf_highlighter_color_palette_item_light_blue">"হালকা নীল"</string>
+    <string msgid="8359141260355077279" name="pdf_highlighter_color_palette_item_lilac">"লাইল্যাক"</string>
+    <string msgid="702328612689542595" name="pdf_highlighter_color_palette_item_lime_green">"লাইম গ্রিন"</string>
+    <string msgid="197052696316136021" name="pdf_highlighter_color_palette_item_medium_green">"মাঝারি সবুজ"</string>
+    <string msgid="7817217551335552373" name="pdf_highlighter_color_palette_item_medium_purple">"মাঝারি বেগুনি"</string>
+    <string msgid="5477535957920899892" name="pdf_highlighter_color_palette_item_olive_green">"জলপাই সবুজ"</string>
+    <string msgid="9039462823926560002" name="pdf_highlighter_color_palette_item_orange">"কমলা"</string>
+    <string msgid="6661538285172874930" name="pdf_highlighter_color_palette_item_pale_green">"ফ্যাকাশে সবুজ"</string>
+    <string msgid="5090029667187265117" name="pdf_highlighter_color_palette_item_pale_pink">"ফ্যাকাশে গোলাপি"</string>
+    <string msgid="677800720719433260" name="pdf_highlighter_color_palette_item_peach">"পিচ"</string>
+    <string msgid="5855323132087647114" name="pdf_highlighter_color_palette_item_periwinkle_blue">"পেরিউইঙ্কেল নীল"</string>
+    <string msgid="1021474840088432691" name="pdf_highlighter_color_palette_item_rose_pink">"গোলাপের গোলাপি"</string>
+    <string msgid="3055450785882188986" name="pdf_highlighter_color_palette_item_sage_green">"সেজ গ্রিন"</string>
+    <string msgid="652842313614405631" name="pdf_highlighter_color_palette_item_steel_blue">"ইস্পাত নীল"</string>
+    <string msgid="2772905536293009655" name="pdf_highlighter_color_palette_item_white">"সাদা"</string>
+    <string msgid="8722349618048494139" name="pdf_highlighter_color_palette_item_yellow">"হলুদ"</string>
+    <string msgid="2349482864795708538" name="pdf_pen_color_palette_item_black">"কালো"</string>
+    <string msgid="6624561290795093542" name="pdf_pen_color_palette_item_blue">"নীল"</string>
+    <string msgid="9133647461570342884" name="pdf_pen_color_palette_item_brown">"খয়েরি"</string>
+    <string msgid="3472790346783163237" name="pdf_pen_color_palette_item_coral_red">"প্রবালের লাল"</string>
+    <string msgid="8227114459819696973" name="pdf_pen_color_palette_item_dark_blue">"গাঢ় নীল"</string>
+    <string msgid="1624337798517256053" name="pdf_pen_color_palette_item_deep_red">"গাঢ় লাল"</string>
+    <string msgid="3591366007431445814" name="pdf_pen_color_palette_item_gold">"গোল্ড"</string>
+    <string msgid="758196389357724982" name="pdf_pen_color_palette_item_gray">"ধূসর"</string>
+    <string msgid="4048949964965941329" name="pdf_pen_color_palette_item_green">"সবুজ"</string>
+    <string msgid="2201920941939797490" name="pdf_pen_color_palette_item_lavender">"ল্যাভেন্ডার"</string>
+    <string msgid="1221502826981830146" name="pdf_pen_color_palette_item_light_blue">"হালকা নীল"</string>
+    <string msgid="71510397000580323" name="pdf_pen_color_palette_item_light_gray">"হালকা ধূসর"</string>
+    <string msgid="2925975266430165024" name="pdf_pen_color_palette_item_lime_green">"লাইম গ্রিন"</string>
+    <string msgid="3385312517845353964" name="pdf_pen_color_palette_item_mint_green">"মিন্ট সবুজ"</string>
+    <string msgid="1872421165852966098" name="pdf_pen_color_palette_item_olive_green">"জলপাই সবুজ"</string>
+    <string msgid="4364496006674819380" name="pdf_pen_color_palette_item_orange">"কমলা"</string>
+    <string msgid="7640276023460122441" name="pdf_pen_color_palette_item_pale_green">"ফ্যাকাশে সবুজ"</string>
+    <string msgid="6222272594988730012" name="pdf_pen_color_palette_item_pale_lime">"ফ্যাকাশে লাইম"</string>
+    <string msgid="6793633656166022181" name="pdf_pen_color_palette_item_pale_pink">"ফ্যাকাশে গোলাপি"</string>
+    <string msgid="4574864310357012821" name="pdf_pen_color_palette_item_peach">"পিচ"</string>
+    <string msgid="5726500338191639795" name="pdf_pen_color_palette_item_pink">"গোলাপি"</string>
+    <string msgid="7007410838826542299" name="pdf_pen_color_palette_item_purple">"বেগুনি"</string>
+    <string msgid="6367852274869305090" name="pdf_pen_color_palette_item_red">"লাল"</string>
+    <string msgid="5729612885142439660" name="pdf_pen_color_palette_item_salmon">"স্যামন"</string>
+    <string msgid="3391398601008659651" name="pdf_pen_color_palette_item_steel_blue">"ইস্পাত নীল"</string>
+    <string msgid="4446741184644224946" name="pdf_pen_color_palette_item_tan">"ট্যান"</string>
+    <string msgid="8520258422897015917" name="pdf_pen_color_palette_item_white">"সাদা"</string>
+    <string msgid="3408908880225489347" name="pdf_pen_color_palette_item_yellow">"হলুদ"</string>
+    <string msgid="1169511027880317546" name="previous_button_description">"পূর্ববর্তী"</string>
+    <string msgid="5941395253238309765" name="range_end">"রেঞ্জ শেষ"</string>
+    <string msgid="7097486360902471446" name="range_start">"রেঞ্জ শুরু"</string>
+    <string msgid="3443862378337999137" name="retry_button_text">"আবার চেষ্টা করুন"</string>
+    <string msgid="5720892205323882483" name="scrollbar_description">"স্ক্রলবার"</string>
+    <string msgid="6264217191555673260" name="search_menu_title">"সার্চ করুন"</string>
+    <string name="searchview_clear_text_content_description">টেক্সট মুছুন</string>
+    <string name="searchview_navigation_content_description">ফিরে যান</string>
+    <string msgid="6043586758067023" name="selected">"বেছে নেওয়া হয়েছে"</string>
+    <string name="side_sheet_accessibility_pane_title">সাইড শিট</string>
+    <string msgid="2792228137354697160" name="snackbar_pane_title">"সতর্কতা"</string>
+    <string msgid="4139871816613051306" name="state_empty">"ফাঁকা"</string>
+    <string msgid="5834637030682409883" name="state_off">"বন্ধ আছে"</string>
+    <string msgid="1490883874751719580" name="state_on">"চালু আছে"</string>
+    <string msgid="6277540029070332960" name="status_bar_notification_info_overflow">"৯৯৯+"</string>
+    <string msgid="2561197295334830845" name="switch_role">"সুইচ"</string>
+    <string msgid="1672349317127674378" name="tab">"ট্যাব"</string>
+    <string msgid="5946805113151406391" name="template_percent">"<ns2:g id="PERCENTAGE">%1$d</ns2:g> শতাংশ।"</string>
+    <string msgid="2018068413709926925" name="title_dialog_password">"এই ফাইল সুরক্ষিত আছে"</string>
+    <string msgid="3765533235322692011" name="tooltip_description">"টুলটিপ"</string>
+    <string msgid="3124740595719787496" name="tooltip_label">"টুলটিপ দেখুন"</string>
+</resources>
