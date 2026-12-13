@@ -11,7 +11,7 @@ index 0cd06342d6..8746103059 100644
            "//third_party/jni_zero/test/*",
          ]
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
-index 48831152df..13b8555920 100644
+index 48831152df..3145bc3486 100644
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
 @@ -273,6 +273,7 @@ if (_is_default_toolchain) {
@@ -22,7 +22,7 @@ index 48831152df..13b8555920 100644
        "//url:url_java",
      ]
    }
-@@ -289,8 +290,58 @@ if (_is_default_toolchain) {
+@@ -289,8 +290,61 @@ if (_is_default_toolchain) {
      ]
    }
  
@@ -44,6 +44,7 @@ index 48831152df..13b8555920 100644
 +      "java/src/org/chromium/chrome/browser/verve/ui/PillLoadingAnimation.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/VerveBrowserOverlay.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/VerveOverlayHost.kt",
++    "java/src/org/chromium/chrome/browser/verve/ui/VerveToolbarLayer.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveBottomToolbar.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveLeftActionButton.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveSearchPill.kt",
@@ -52,6 +53,8 @@ index 48831152df..13b8555920 100644
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/SearchPillSymbols.kt",
 +    ]
 +    deps = [
++      "//content/public/android:content_full_java",
++      "//chrome/browser/browser_controls/android:java",
 +      "//third_party/androidx:androidx_core_core_java",
 +      ":verve_ui_resources",
 +      "//third_party/android_deps:kotlin_stdlib_java",
@@ -82,7 +85,7 @@ index 48831152df..13b8555920 100644
        ":chrome_app_java_resources",
        ":chrome_public_apk_template_resources",
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 911a9ad0f8..3457ceaad4 100644
+index 911a9ad0f8..8705e6e773 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 @@ -4,6 +4,9 @@
@@ -95,7 +98,7 @@ index 911a9ad0f8..3457ceaad4 100644
  import static org.chromium.build.NullUtil.assertNonNull;
  import static org.chromium.build.NullUtil.assumeNonNull;
  import static org.chromium.chrome.browser.incognito.reauth.IncognitoReauthControllerImpl.KEY_IS_INCOGNITO_REAUTH_PENDING;
-@@ -1731,6 +1734,161 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1731,6 +1734,418 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          }
      }
  
@@ -104,7 +107,105 @@ index 911a9ad0f8..3457ceaad4 100644
 +    private long mVerveScrollUntilMs;
 +    private long mVerveLastProbeMs;
 +    private android.view.@org.chromium.build.annotations.Nullable View mVerveHookedView;
++    private org.chromium.content_public.browser.@org.chromium.build.annotations.Nullable WebContents
++            mVerveObservedWebContents;
++    private final org.chromium.content_public.browser.ImeEventObserver mVerveWebInputObserver =
++            new org.chromium.content_public.browser.ImeEventObserver() {
++                @Override
++                public void onNodeAttributeUpdated(boolean editable, boolean password) {
++                    VerveOverlayHost.setWebTextInputFocused(editable);
++                }
++            };
++    private org.chromium.chrome.browser.fullscreen.@org.chromium.build.annotations.Nullable FullscreenManager
++            mVerveFullscreenManager;
++    private final org.chromium.chrome.browser.fullscreen.FullscreenManager.Observer
++            mVerveFullscreenObserver =
++                    new org.chromium.chrome.browser.fullscreen.FullscreenManager.Observer() {
++                        @Override
++                        public void onEnterFullscreen(
++                                Tab tab,
++                                org.chromium.chrome.browser.fullscreen.FullscreenOptions options) {
++                            VerveOverlayHost.setFullscreen(true);
++                        }
++
++                        @Override
++                        public void onExitFullscreen(Tab tab) {
++                            VerveOverlayHost.setFullscreen(false);
++                        }
++                    };
++    private org.chromium.chrome.browser.layouts.@org.chromium.build.annotations.Nullable LayoutStateProvider
++            mVerveLayoutStateProvider;
++    private final org.chromium.chrome.browser.layouts.LayoutStateProvider.LayoutStateObserver
++            mVerveLayoutStateObserver =
++                    new org.chromium.chrome.browser.layouts.LayoutStateProvider.LayoutStateObserver() {
++                        @Override
++                        public void onStartedShowing(
++                                @org.chromium.chrome.browser.layouts.LayoutType int layoutType) {
++                            if (layoutType
++                                    == org.chromium.chrome.browser.layouts.LayoutType.HUB) {
++                                VerveOverlayHost.setTabSwitcherOpen(true);
++                            }
++                        }
++
++                        @Override
++                        public void onFinishedHiding(
++                                @org.chromium.chrome.browser.layouts.LayoutType int layoutType) {
++                            if (layoutType
++                                    == org.chromium.chrome.browser.layouts.LayoutType.HUB) {
++                                VerveOverlayHost.setTabSwitcherOpen(false);
++                            }
++                        }
++                    };
++
++    private void syncVerveWebInputObserver(@org.chromium.build.annotations.Nullable Tab tab) {
++        org.chromium.content_public.browser.WebContents wc =
++                (tab != null && !tab.isDestroyed()) ? tab.getWebContents() : null;
++        if (wc == mVerveObservedWebContents) return;
++        if (mVerveObservedWebContents != null && !mVerveObservedWebContents.isDestroyed()) {
++            org.chromium.content_public.browser.ImeAdapter oldAdapter =
++                    org.chromium.content_public.browser.ImeAdapter.fromWebContents(
++                            mVerveObservedWebContents);
++            if (oldAdapter != null) {
++                oldAdapter.removeEventObserver(mVerveWebInputObserver);
++            }
++        }
++        mVerveObservedWebContents = null;
++        VerveOverlayHost.setWebTextInputFocused(false);
++        if (wc != null && !wc.isDestroyed()) {
++            org.chromium.content_public.browser.ImeAdapter adapter =
++                    org.chromium.content_public.browser.ImeAdapter.fromWebContents(wc);
++            if (adapter != null) {
++                adapter.addEventObserver(mVerveWebInputObserver);
++                mVerveObservedWebContents = wc;
++            }
++        }
++    }
++
++    private void cleanupVerveObservers() {
++        syncVerveWebInputObserver(null);
++        VerveOverlayHost.setActiveWebContents(null);
++        if (mVerveFullscreenManager != null) {
++            mVerveFullscreenManager.removeObserver(mVerveFullscreenObserver);
++            mVerveFullscreenManager = null;
++        }
++        if (mVerveLayoutStateProvider != null) {
++            mVerveLayoutStateProvider.removeObserver(mVerveLayoutStateObserver);
++            mVerveLayoutStateProvider = null;
++        }
++        VerveOverlayHost.setBottomLayerActiveListener(null);
++        VerveOverlayHost.setBottomBarRescanListener(null);
++        VerveOverlayHost.detachBottomControlsStacker();
++    }
++    private long mVerveLastBottomBarScanMs;
 +    private final Runnable mVerveForcedProbeRunner = () -> probeVerveEdgeColors(true);
++    private final Runnable mVerveSettledBottomBarScanRunner =
++            () -> {
++                Tab activeTab = getActivityTab();
++                if (activeTab != null && !activeTab.isDestroyed()) {
++                    mVerveLastBottomBarScanMs = android.os.SystemClock.uptimeMillis();
++                    scanVerveBottomBar(activeTab, 0);
++                }
++            };
 +    private final Runnable mVerveLiveTicker =
 +            new Runnable() {
 +                @Override
@@ -143,10 +244,163 @@ index 911a9ad0f8..3457ceaad4 100644
 +        }
 +    }
 +
++    private static final String VERVE_BOTTOM_BAR_SCAN_JS =
++            "(function(liftedCssPx){"
++            + "var vw=document.documentElement.clientWidth||window.innerWidth||0;"
++            + "var vh=document.documentElement.clientHeight||window.innerHeight||0;"
++            + "if(vw<=0||vh<=0)return JSON.stringify({detected:false,reason:'zero-vp'});"
++            + "var effVh=liftedCssPx>0?(vh+liftedCssPx):vh;"
++            + "var minW=Math.max(vw*0.80,vw-48);"
++            + "var maxH=Math.min(280,effVh*0.38);"
++            + "var de=document.documentElement,bd=document.body;"
++            + "var deOv=de?getComputedStyle(de).overflowY:'';"
++            + "var bdOv=bd?getComputedStyle(bd).overflowY:'';"
++            + "var isAppShell=(deOv==='hidden'||deOv==='clip'||bdOv==='hidden'||bdOv==='clip');"
++            + "var skip={SCRIPT:1,STYLE:1,META:1,LINK:1,HEAD:1,TITLE:1,NOSCRIPT:1,HTML:1,BODY:1};"
++            + "var found=null;"
++            + "function installObs(root){"
++            + "if(!root||root.__verveBarObs)return;"
++            + "root.__verveBarObs=true;"
++            + "try{"
++            + "var mo=new MutationObserver(function(){window.__verveBarDirty=true;});"
++            + "mo.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden','aria-hidden']});"
++            + "}catch(e){}"
++            + "}"
++            + "installObs(document.documentElement);"
++            + "if(!window.__verveBarHooks){"
++            + "window.__verveBarHooks=true;"
++            + "window.addEventListener('scroll',function(){window.__verveBarDirty=true;},{passive:true,capture:true});"
++            + "window.addEventListener('resize',function(){window.__verveBarDirty=true;},{passive:true});"
++            + "window.addEventListener('transitionend',function(){window.__verveBarDirty=true;},{passive:true,capture:true});"
++            + "}"
++            + "function hasSurface(el,st){"
++            + "var bg=st.backgroundColor;"
++            + "if(bg&&bg!=='transparent'&&bg!=='rgba(0, 0, 0, 0)')return true;"
++            + "if(st.backgroundImage&&st.backgroundImage!=='none')return true;"
++            + "var bf=st.backdropFilter||st.webkitBackdropFilter;"
++            + "if(bf&&bf!=='none')return true;"
++            + "if(parseFloat(st.borderTopWidth)>0&&st.borderTopStyle!=='none')return true;"
++            + "if(el.childElementCount>0)return true;"
++            + "return !!(el.textContent&&el.textContent.trim().length>0);"
++            + "}"
++            + "function walk(root,inFixed,ancOp,clip){"
++            + "if(found)return;"
++            + "var kids=root.children;"
++            + "if(!kids)return;"
++            + "for(var i=0;i<kids.length;i++){"
++            + "var el=kids[i];"
++            + "var st=getComputedStyle(el);"
++            + "if(st.display==='none')continue;"
++            + "var op=ancOp*(parseFloat(st.opacity)||0);"
++            + "if(op<=0.05)continue;"
++            + "if(st.clipPath&&st.clipPath.indexOf('inset(100%')===0)continue;"
++            + "var hasBox=!!(el.getClientRects&&el.getClientRects().length>0);"
++            + "var selfVis=(st.visibility!=='hidden'&&st.visibility!=='collapse');"
++            + "var r=hasBox?el.getBoundingClientRect():{left:0,top:0,right:0,bottom:0};"
++            + "var pos=st.position;"
++            + "var isFixedRoot=(pos==='fixed')||(pos==='sticky'&&st.bottom!=='auto');"
++            + "var nextFixed=inFixed||isFixedRoot;"
++            + "var nextClip=clip;"
++            + "if(pos==='fixed'){"
++            + "nextClip={l:0,t:0,r:vw,b:vh};"
++            + "}"
++            + "var vl=Math.max(r.left,nextClip.l);"
++            + "var vt=Math.max(r.top,nextClip.t);"
++            + "var vr=Math.min(r.right,nextClip.r);"
++            + "var vb=Math.min(r.bottom,nextClip.b);"
++            + "var w=vr-vl,h=vb-vt;"
++            + "var isShellBar=(!skip[el.tagName]&&isAppShell&&h>=36&&h<=120&&Math.abs(vb-vh)<=6);"
++            + "if(hasBox&&selfVis&&(nextFixed||isShellBar)&&w>=minW&&h>=24&&h<=maxH&&vt>=-4&&vt<vh&&Math.abs(vb-vh)<=28&&hasSurface(el,st)){"
++            + "var kind=nextFixed?pos:'shell-'+pos;"
++            + "found={detected:true,reason:kind+' '+Math.round(w)+'x'+Math.round(h)+' b='+Math.round(vb)+'/'+Math.round(vh)};"
++            + "return;"
++            + "}"
++            + "var ovX=st.overflowX,ovY=st.overflowY;"
++            + "if(hasBox&&(ovX==='hidden'||ovX==='clip'||ovX==='scroll'||ovX==='auto'||"
++            + "ovY==='hidden'||ovY==='clip'||ovY==='scroll'||ovY==='auto')){"
++            + "nextClip={l:vl,t:vt,r:vr,b:vb};"
++            + "}"
++            + "if(el.shadowRoot){"
++            + "installObs(el.shadowRoot);"
++            + "walk(el.shadowRoot,nextFixed,op,nextClip);"
++            + "if(found)return;"
++            + "}"
++            + "walk(el,nextFixed,op,nextClip);"
++            + "if(found)return;"
++            + "}"
++            + "}"
++            + "walk(document.documentElement,false,1.0,{l:0,t:0,r:vw,b:vh});"
++            + "return JSON.stringify(found||{detected:false,reason:'none@vh='+Math.round(vh)});"
++            + "})";
++
++    private @Nullable Runnable mVerveBottomBarConfirmRunner;
++
++    private void scanVerveBottomBar(Tab tab, int confirmDepth) {
++        if (isActivityFinishingOrDestroyed() || tab == null || tab.isDestroyed() || tab != getActivityTab()) {
++            return;
++        }
++        if (tab.isNativePage()) {
++            VerveOverlayHost.resetBottomBarDetection("");
++            return;
++        }
++        String scheme = tab.getUrl().getScheme();
++        if (!"http".equals(scheme) && !"https".equals(scheme)) {
++            VerveOverlayHost.resetBottomBarDetection("");
++            return;
++        }
++        org.chromium.content_public.browser.WebContents wc = tab.getWebContents();
++        if (wc == null || wc.isDestroyed()) return;
++        org.chromium.content_public.browser.RenderFrameHost mainFrame = wc.getMainFrame();
++        if (mainFrame == null || !mainFrame.isRenderFrameLive()) return;
++
++        float dsf = getResources().getDisplayMetrics().density;
++        float liftedCssPx = dsf > 0f ? (VerveOverlayHost.getLiftedClearancePx() / dsf) : 0f;
++        final String urlAtScan = tab.getUrl().getSpec();
++        String js = VERVE_BOTTOM_BAR_SCAN_JS + "(" + liftedCssPx + ")";
++        wc.evaluateJavaScript(js, json -> {
++            if (tab.isDestroyed() || tab != getActivityTab()) return;
++            if (!urlAtScan.equals(tab.getUrl().getSpec())) return;
++            if (json == null || json.length() < 4 || "null".equals(json)) {
++                org.chromium.base.Log.w("VerveBottomBar", "JS returned empty/null for " + urlAtScan);
++                return;
++            }
++            try {
++                String unquoted = json.charAt(0) == 34
++                        ? new org.json.JSONTokener(json).nextValue().toString()
++                        : json;
++                org.json.JSONObject obj = new org.json.JSONObject(unquoted);
++                boolean detected = obj.optBoolean("detected", false);
++                String reason = obj.optString("reason", "unknown");
++                mVerveProbeHandler.post(() -> {
++                    boolean needsConfirm = VerveOverlayHost.reportBottomBarScanResult(detected, reason);
++                    if (needsConfirm && confirmDepth < 3) {
++                        if (mVerveBottomBarConfirmRunner != null) {
++                            mVerveProbeHandler.removeCallbacks(mVerveBottomBarConfirmRunner);
++                        }
++                        mVerveBottomBarConfirmRunner = () -> scanVerveBottomBar(tab, confirmDepth + 1);
++                        mVerveProbeHandler.postDelayed(mVerveBottomBarConfirmRunner, 240L);
++                    }
++                });
++            } catch (Exception ex) {
++                org.chromium.base.Log.w("VerveBottomBar", "Parse error: " + ex + " raw=" + json);
++            }
++        });
++    }
++
 +    private void probeVerveEdgeColors(boolean force) {
 +        if (isActivityFinishingOrDestroyed()) return;
 +        mVerveLastProbeMs = android.os.SystemClock.uptimeMillis();
 +        Tab activeTab = getActivityTab();
++        if (activeTab != null && !activeTab.isDestroyed()) {
++            long now = android.os.SystemClock.uptimeMillis();
++            if (force || now - mVerveLastBottomBarScanMs >= 450L) {
++                mVerveLastBottomBarScanMs = now;
++                scanVerveBottomBar(activeTab, 0);
++            } else {
++                mVerveProbeHandler.removeCallbacks(mVerveSettledBottomBarScanRunner);
++                mVerveProbeHandler.postDelayed(mVerveSettledBottomBarScanRunner, 260L);
++            }
++        }
 +        if (activeTab == null || activeTab.isDestroyed() || activeTab.isNativePage()) {
 +            org.chromium.chrome.browser.ui.system.StatusBarColorController.setVerveSampledTopColor(null);
 +            VerveOverlayHost.updateEdgeColors(null, null, false);
@@ -191,9 +445,7 @@ index 911a9ad0f8..3457ceaad4 100644
 +                + "var topHex=sampleY(4)||metaHex||bodyBg;"
 +                + "var h=window.innerHeight||800;"
 +                + "var bottomHex=sampleY(Math.max(0,h-4))||bodyBg||topHex;"
-+                + "var fixedBottom=false;var midEls=document.elementsFromPoint(Math.floor((window.innerWidth||360)*0.5),Math.max(0,h-12));"
-+                + "for(var k=0;k<midEls.length;k++){var st=getComputedStyle(midEls[k]);if((st.position==='fixed'||st.position==='sticky')&&midEls[k].offsetHeight>24&&midEls[k].offsetHeight<160){fixedBottom=true;break;}}"
-+                + "return JSON.stringify({top:topHex,bottom:bottomHex,fixedBottom:fixedBottom});"
++                + "return JSON.stringify({top:topHex,bottom:bottomHex});"
 +                + "})(" + (force ? "true" : "false") + ")";
 +        webContents.evaluateJavaScript(edgeProbeJs, json -> {
 +            if (json == null || json.length() < 4 || activeTab.isDestroyed() || activeTab != getActivityTab()) return;
@@ -223,6 +475,10 @@ index 911a9ad0f8..3457ceaad4 100644
 +            String spec = (tab != null) ? tab.getUrl().getSpec() : "";
 +            boolean isNtp = spec.startsWith("chrome://newtab") || spec.startsWith("chrome-native://newtab");
 +            boolean isWeb = tab != null && !spec.isEmpty() && !isNtp;
++            syncVerveWebInputObserver(tab);
++            org.chromium.content_public.browser.WebContents activeWc =
++                    (tab != null && !tab.isDestroyed()) ? tab.getWebContents() : null;
++            VerveOverlayHost.setActiveWebContents(activeWc);
 +            VerveOverlayHost.updateTabState(
 +                    isWeb ? spec : "",
 +                    isWeb,
@@ -242,13 +498,17 @@ index 911a9ad0f8..3457ceaad4 100644
 +
 +            mVerveProbeHandler.removeCallbacks(mVerveForcedProbeRunner);
 +            if (isWeb && tab != null) {
++                VerveOverlayHost.resetBottomBarDetection(spec);
 +                probeVerveEdgeColors(true);
 +                mVerveProbeHandler.postDelayed(mVerveForcedProbeRunner, 90L);
 +                mVerveProbeHandler.postDelayed(mVerveForcedProbeRunner, 280L);
 +                mVerveProbeHandler.postDelayed(mVerveForcedProbeRunner, 700L);
 +                mVerveProbeHandler.postDelayed(mVerveForcedProbeRunner, 1500L);
 +                mVerveProbeHandler.postDelayed(mVerveForcedProbeRunner, 2600L);
++                mVerveProbeHandler.postDelayed(mVerveForcedProbeRunner, 4200L);
++                mVerveProbeHandler.postDelayed(mVerveForcedProbeRunner, 6500L);
 +            } else {
++                VerveOverlayHost.resetBottomBarDetection("");
 +                probeVerveEdgeColors(true);
 +            }
 +        }
@@ -257,7 +517,7 @@ index 911a9ad0f8..3457ceaad4 100644
      @Override
      public void finishNativeInitialization() {
          try (TraceEvent te = TraceEvent.scoped("ChromeTabbedActivity.finishNativeInitialization")) {
-@@ -1749,6 +1907,27 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1749,6 +2164,27 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
              super.finishNativeInitialization();
  
@@ -285,13 +545,38 @@ index 911a9ad0f8..3457ceaad4 100644
              TabbedStartupCoordinator.onNativeInitialized(originalProfile);
  
              // Observe BOTTOM_BAR_ENABLED when the Settings toggle or the education flow (where
-@@ -3722,6 +3901,73 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3722,6 +4158,98 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
          mContentContainer = findViewById(android.R.id.content);
          mControlContainer = findViewById(R.id.control_container);
 +        if (mControlContainer != null) {
 +            mControlContainer.setSuppressForVerve(true);
 +        }
++        if (mRootUiCoordinator != null && mRootUiCoordinator.getBottomControlsStacker() != null) {
++            VerveOverlayHost.setBottomLayerActiveListener(active -> org.chromium.chrome.browser.fullscreen.BrowserControlsManager.sVerveAllowBottomControls = active);
++            VerveOverlayHost.setBottomBarRescanListener(() -> {
++                mVerveProbeHandler.removeCallbacks(mVerveSettledBottomBarScanRunner);
++                mVerveProbeHandler.postDelayed(mVerveSettledBottomBarScanRunner, 280L);
++            });
++            VerveOverlayHost.attachBottomControlsStacker(
++                    mRootUiCoordinator.getBottomControlsStacker());
++        }
++        mVerveFullscreenManager = getFullscreenManager();
++        if (mVerveFullscreenManager != null) {
++            mVerveFullscreenManager.addObserver(mVerveFullscreenObserver);
++            VerveOverlayHost.setFullscreen(mVerveFullscreenManager.getPersistentFullscreenMode());
++        }
++        getLayoutStateProviderSupplier()
++                .onAvailable(
++                        mCallbackController.makeCancelable(
++                                provider -> {
++                                    mVerveLayoutStateProvider = provider;
++                                    provider.addObserver(mVerveLayoutStateObserver);
++                                    VerveOverlayHost.setTabSwitcherOpen(
++                                            provider.isLayoutVisible(
++                                                    org.chromium.chrome.browser.layouts.LayoutType
++                                                            .HUB));
++                                }));
 +        VerveOverlayHost.attach(this, mControlContainer, new VerveBrowserActions() {
 +            @Override
 +            public void onNavigate(String urlOrQuery) {
@@ -359,6 +644,14 @@ index 911a9ad0f8..3457ceaad4 100644
          if (mControlContainer != null) {
              mControlContainer.setXrSpaceModeObservableSupplierMaybe(
                      getXrSpaceModeObservableSupplier());
+@@ -5723,6 +6251,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+     @Override
+     @SuppressWarnings("NullAway")
+     public void onDestroyInternal() {
++        cleanupVerveObservers();
+ 
+         if (mPrefChangeRegistrar != null) {
+             mPrefChangeRegistrar.destroy();
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
 index 3e21681f31..dd107c18c3 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
@@ -413,35 +706,36 @@ index 3e21681f31..dd107c18c3 100644
              };
  }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
-index a4ff98b72f..75eb18da7a 100644
+index a4ff98b72f..fe162ac648 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
-@@ -107,6 +107,8 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -107,6 +107,9 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      private @Nullable TabModelSelectorTabObserver mTabControlsObserver;
      private @Nullable ControlContainer mControlContainer;
 +    public static boolean sVerveHideNativeControls = true;
++    public static boolean sVerveAllowBottomControls;
 +
      private int mTopControlsHeight;
      private int mTopControlsMinHeight;
      private int mBottomControlsHeight;
-@@ -514,6 +516,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -514,6 +517,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public void setBottomControlsHeight(int bottomControlsHeight, int bottomControlsMinHeight) {
-+        if (sVerveHideNativeControls) { bottomControlsHeight = 0; bottomControlsMinHeight = 0; }
++        if (sVerveHideNativeControls && !sVerveAllowBottomControls) { bottomControlsHeight = 0; bottomControlsMinHeight = 0; }
          if (mBottomControlsHeight == bottomControlsHeight
                  && mBottomControlsMinHeight == bottomControlsMinHeight) {
              return;
-@@ -556,6 +559,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -556,6 +560,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public void setBottomControlsAdditionalHeight(int height) {
-+        if (sVerveHideNativeControls) { height = 0; }
++        if (sVerveHideNativeControls && !sVerveAllowBottomControls) { height = 0; }
          mBottomControlsAdditionalHeight = height;
      }
  
-@@ -583,6 +587,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -583,6 +588,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public void setTopControlsHeight(int topControlsHeight, int topControlsMinHeight) {
@@ -449,7 +743,7 @@ index a4ff98b72f..75eb18da7a 100644
          if (mTopControlsHeight == topControlsHeight
                  && mTopControlsMinHeight == topControlsMinHeight) {
              return;
-@@ -622,11 +627,13 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -622,11 +628,13 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public int getTopControlsHeight() {
@@ -463,7 +757,7 @@ index a4ff98b72f..75eb18da7a 100644
          if (mControlContainer == null) {
              return 0;
          } else {
-@@ -636,16 +643,19 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -636,16 +644,19 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public int getTopControlsMinHeight() {
@@ -473,16 +767,67 @@ index a4ff98b72f..75eb18da7a 100644
  
      @Override
      public int getBottomControlsHeight() {
-+        if (sVerveHideNativeControls) return 0;
++        if (sVerveHideNativeControls && !sVerveAllowBottomControls) return 0;
          return mBottomControlsHeight;
      }
  
      @Override
      public int getBottomControlsMinHeight() {
-+        if (sVerveHideNativeControls) return 0;
++        if (sVerveHideNativeControls && !sVerveAllowBottomControls) return 0;
          return mBottomControlsMinHeight;
      }
  
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageLayout.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageLayout.java
+index f695bef7c2..b749279bfb 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageLayout.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageLayout.java
+@@ -44,6 +44,27 @@ public class NewTabPageLayout extends LinearLayout {
+     private @Nullable Delegate mDelegate;
+     private @Nullable View mSearchBoxView;
+     private @Nullable View mComposeplateAndMvtContainer;
++    private int mVerveExtraBottomPaddingPx;
++    private final org.chromium.chrome.browser.verve.ui.VerveOverlayHost.NtpBottomPaddingListener
++            mVerveBottomPaddingCallback =
++                    toolbarHeightPx -> {
++                        androidx.core.view.WindowInsetsCompat insets =
++                                androidx.core.view.ViewCompat.getRootWindowInsets(this);
++                        int navBottom =
++                                insets != null
++                                        ? insets.getInsets(
++                                                        androidx.core.view.WindowInsetsCompat.Type
++                                                                .navigationBars())
++                                                .bottom
++                                        : 0;
++                        int basePaddingBottom = getPaddingBottom() - mVerveExtraBottomPaddingPx;
++                        mVerveExtraBottomPaddingPx = Math.max(0, toolbarHeightPx) + navBottom;
++                        setPadding(
++                                getPaddingLeft(),
++                                getPaddingTop(),
++                                getPaddingRight(),
++                                basePaddingBottom + mVerveExtraBottomPaddingPx);
++                    };
+ 
+     /** Constructor for inflating from XML. */
+     public NewTabPageLayout(Context context, AttributeSet attrs) {
+@@ -74,9 +95,18 @@ public class NewTabPageLayout extends LinearLayout {
+         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+     }
+ 
++    @Override
++    protected void onDetachedFromWindow() {
++        org.chromium.chrome.browser.verve.ui.VerveOverlayHost.clearNtpBottomPaddingCallback(
++                mVerveBottomPaddingCallback);
++        super.onDetachedFromWindow();
++    }
++
+     @Override
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
++        org.chromium.chrome.browser.verve.ui.VerveOverlayHost.setNtpBottomPaddingCallback(
++                mVerveBottomPaddingCallback);
+         if (mDelegate != null) {
+             mDelegate.onAttachedToWindow();
+         }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/search/NtpSearchBoxFactory.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/search/NtpSearchBoxFactory.java
 index 332321e5ca..197c4f016d 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/search/NtpSearchBoxFactory.java
@@ -543,8 +888,23 @@ index 1277222724..09a6d69a73 100644
          // Similar to ToolbarPositionController#isToolbarPositionCustomizationEnabled(), except
          // - no CCT checks (settings are not accessible from CCTs),
          // - showing on Foldables in unfolded (open) state.
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
+index 043a7da9fb..8273b2d069 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
+@@ -3137,6 +3137,10 @@ public class RootUiCoordinator
+         mActivity = null;
+     }
+ 
++    public BottomControlsStacker getBottomControlsStacker() {
++        return mBottomControlsStacker;
++    }
++
+     public BottomControlsStacker getBottomControlsStackerForTesting() {
+         return mBottomControlsStacker;
+     }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
-index 34fbb621f5..90dd6e7db4 100644
+index 34fbb621f5..2a5e6e95b5 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
 @@ -132,6 +132,18 @@ public class StatusBarColorController
@@ -585,6 +945,93 @@ index 34fbb621f5..90dd6e7db4 100644
          // Return status bar color to match the toolbar.
          // If the flag is enabled, we will use the toolbar color.
          if (mToolbarColorChanged && !isBottomBarEnabledAndBottomControls()) return mToolbarColor;
+@@ -704,6 +721,9 @@ public class StatusBarColorController
+             @ColorInt int color,
+             boolean forceLightIconColor,
+             @ColorInt int taskDescriptionBackgroundColor) {
++        if (sVerveSampledTopColor != null) {
++            color = (sVerveSampledTopColor & 0x00FFFFFF) | 0xFF000000;
++        }
+         Window window = activity.getWindow();
+         final View root = window.getDecorView().getRootView();
+         boolean needsDarkStatusBarIcons = !ColorUtils.shouldUseLightForegroundOnBackground(color);
+diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
+index 5efaff6189..73975924c5 100644
+--- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
++++ b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
+@@ -54,6 +54,7 @@ public class BottomControlsStacker implements BrowserControlsStateProvider.Obser
+         LayerType.BOTTOM_CHIN,
+         LayerType.BOTTOM_SHEET,
+         LayerType.BOTTOM_APP_BAR,
++        LayerType.VERVE_BOTTOM_TOOLBAR,
+         LayerType.TEST_BOTTOM_LAYER
+     })
+     public @interface LayerType {
+@@ -69,6 +70,7 @@ public class BottomControlsStacker implements BrowserControlsStateProvider.Obser
+         // content up in PEEK state.
+         int BOTTOM_SHEET = 6;
+         int BOTTOM_APP_BAR = 7;
++        int VERVE_BOTTOM_TOOLBAR = 8;
+ 
+         // Layer that's used for testing.
+         int TEST_BOTTOM_LAYER = 100;
+@@ -132,6 +134,7 @@ public class BottomControlsStacker implements BrowserControlsStateProvider.Obser
+                 LayerType.TABSTRIP_TOOLBAR,
+                 LayerType.BOTTOM_TOOLBAR,
+                 LayerType.BOTTOM_APP_BAR,
++                LayerType.VERVE_BOTTOM_TOOLBAR,
+                 LayerType.BOTTOM_CHIN,
+                 LayerType.TEST_BOTTOM_LAYER
+             };
+diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStackerUnitTest.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStackerUnitTest.java
+index 761c9ade12..1fbcf927df 100644
+--- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStackerUnitTest.java
++++ b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStackerUnitTest.java
+@@ -2974,4 +2974,44 @@ public class BottomControlsStackerUnitTest {
+             assertLayerYOffset(bar, 0);
+         }
+     }
++
++    @Test
++    public void testVerveBottomToolbar_stackedAboveBottomChin() {
++        TestLayer verveToolbar =
++                new TestLayer(
++                        LayerType.VERVE_BOTTOM_TOOLBAR,
++                        160,
++                        LayerScrollBehavior.NEVER_SCROLL_OFF,
++                        LayerVisibility.VISIBLE);
++        TestLayer bottomChin =
++                new TestLayer(
++                        LayerType.BOTTOM_CHIN,
++                        48,
++                        LayerScrollBehavior.NEVER_SCROLL_OFF,
++                        LayerVisibility.VISIBLE);
++        mBottomControlsStacker.addLayer(verveToolbar);
++        mBottomControlsStacker.addLayer(bottomChin);
++        mBottomControlsStacker.requestLayerUpdate(false);
++
++        verify(mBrowserControlsSizer).setBottomControlsHeight(208, 208);
++        assertLayerNonScrollable(LayerType.VERVE_BOTTOM_TOOLBAR, true);
++        assertLayerNonScrollable(LayerType.BOTTOM_CHIN, true);
++
++        onBottomControlsOffsetChanged(0, 208, false, true);
++        assertLayerYOffset(verveToolbar, -48);
++        assertLayerYOffset(bottomChin, 0);
++
++        // Hide bottom chin -> Verve yOffset becomes 0 (no double bottom offset).
++        bottomChin.setVisibility(LayerVisibility.HIDDEN);
++        mBottomControlsStacker.requestLayerUpdate(false);
++        verify(mBrowserControlsSizer).setBottomControlsHeight(160, 160);
++        onBottomControlsOffsetChanged(0, 160, false, true);
++        assertLayerYOffset(verveToolbar, 0);
++
++        // Hide Verve layer (e.g., NTP or web text input focused) -> 0 height reserved.
++        verveToolbar.setVisibility(LayerVisibility.HIDDEN);
++        mBottomControlsStacker.requestLayerUpdate(false);
++        verify(mBrowserControlsSizer).setBottomControlsHeight(0, 0);
++        assertLayerYOffset(verveToolbar, 160);
++    }
+ }
 diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
 index aa9ee62e53..5171b2ee5f 100644
 --- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
@@ -721,8 +1168,122 @@ index 6afb0c0964..e9bc56d480 100644
          Tab tab = mTabSupplier.get();
          if (mSuppressToolbarSceneLayerSupplier.get()
                  || (tab != null && tab.isNativePage() && tab.isDisplayingBackForwardAnimation())) {
+diff --git a/content/browser/display_cutout/safe_area_insets_host.cc b/content/browser/display_cutout/safe_area_insets_host.cc
+index 84f2708ec1..3245dd1e8f 100644
+--- a/content/browser/display_cutout/safe_area_insets_host.cc
++++ b/content/browser/display_cutout/safe_area_insets_host.cc
+@@ -59,4 +59,18 @@ void SafeAreaInsetsHost::SendSafeAreaToFrame(RenderFrameHost* rfh,
+   client->SetSafeArea(insets);
+ }
+ 
++void SafeAreaInsetsHost::SendRootScrollerBottomInsetToFrame(
++    RenderFrameHost* rfh,
++    int bottom_inset_px) {
++  blink::AssociatedInterfaceProvider* provider =
++      rfh->GetRemoteAssociatedInterfaces();
++  if (!provider) {
++    return;
++  }
++
++  mojo::AssociatedRemote<blink::mojom::DisplayCutoutClient> client;
++  provider->GetInterface(client.BindNewEndpointAndPassReceiver());
++  client->SetRootScrollerBottomInset(bottom_inset_px);
++}
++
+ }  // namespace content
+diff --git a/content/browser/display_cutout/safe_area_insets_host.h b/content/browser/display_cutout/safe_area_insets_host.h
+index ad66f95acc..5b58ed61ee 100644
+--- a/content/browser/display_cutout/safe_area_insets_host.h
++++ b/content/browser/display_cutout/safe_area_insets_host.h
+@@ -58,6 +58,10 @@ class CONTENT_EXPORT SafeAreaInsetsHost
+   // Exposes `SendSafeAreaToFrame` to subclasses.
+   virtual void SetDisplayCutoutSafeArea(gfx::Insets insets) = 0;
+ 
++  // Updates extra bottom scrollable overflow (in physical px) for the
++  // primary main frame global root scroller.
++  virtual void SetRootScrollerBottomInset(int bottom_inset_px) {}
++
+  protected:
+   explicit SafeAreaInsetsHost(WebContentsImpl*);
+ 
+@@ -71,6 +75,9 @@ class CONTENT_EXPORT SafeAreaInsetsHost
+   // Protected and virtual for testing only.
+   virtual void SendSafeAreaToFrame(RenderFrameHost* rfh, gfx::Insets insets);
+ 
++  virtual void SendRootScrollerBottomInsetToFrame(RenderFrameHost* rfh,
++                                                  int bottom_inset_px);
++
+   // Notified that the complex safe-area-inset constraint state changed.
+   virtual void ComplexSafeAreaConstraintChangedForFrame(RenderFrameHost* rfh,
+                                                         bool has_constraint) {}
+diff --git a/content/browser/display_cutout/safe_area_insets_host_impl.cc b/content/browser/display_cutout/safe_area_insets_host_impl.cc
+index 4137c90333..e58623f53e 100644
+--- a/content/browser/display_cutout/safe_area_insets_host_impl.cc
++++ b/content/browser/display_cutout/safe_area_insets_host_impl.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "content/browser/display_cutout/safe_area_insets_host_impl.h"
+ 
++#include <algorithm>
++
+ #include "content/browser/display_cutout/display_cutout_constants.h"
+ #include "content/browser/renderer_host/render_frame_host_impl.h"
+ #include "content/browser/web_contents/web_contents_impl.h"
+@@ -81,6 +83,10 @@ void SafeAreaInsetsHostImpl::DidFinishNavigation(
+     }
+ 
+     MaybeActiveRenderFrameHostChanged();
++    if (current_rfh_ && root_scroller_bottom_inset_px_ > 0) {
++      SendRootScrollerBottomInsetToFrame(current_rfh_.get(),
++                                         root_scroller_bottom_inset_px_);
++    }
+   }
+ }
+ 
+@@ -96,6 +102,18 @@ void SafeAreaInsetsHostImpl::SetDisplayCutoutSafeArea(gfx::Insets insets) {
+   insets_ = insets;
+ }
+ 
++void SafeAreaInsetsHostImpl::SetRootScrollerBottomInset(int bottom_inset_px) {
++  int clamped = std::max(0, bottom_inset_px);
++  if (root_scroller_bottom_inset_px_ == clamped) {
++    return;
++  }
++  root_scroller_bottom_inset_px_ = clamped;
++  if (current_rfh_) {
++    SendRootScrollerBottomInsetToFrame(current_rfh_.get(),
++                                       root_scroller_bottom_inset_px_);
++  }
++}
++
+ void SafeAreaInsetsHostImpl::ViewportFitChangedForFrame(
+     RenderFrameHost* rfh,
+     blink::mojom::ViewportFit value) {
+diff --git a/content/browser/display_cutout/safe_area_insets_host_impl.h b/content/browser/display_cutout/safe_area_insets_host_impl.h
+index c0e991d7fd..2813b44d13 100644
+--- a/content/browser/display_cutout/safe_area_insets_host_impl.h
++++ b/content/browser/display_cutout/safe_area_insets_host_impl.h
+@@ -54,6 +54,7 @@ class CONTENT_EXPORT SafeAreaInsetsHostImpl : public SafeAreaInsetsHost {
+   void RenderFrameCreated(RenderFrameHost* rfh) override {}
+ 
+   void SetDisplayCutoutSafeArea(gfx::Insets insets) override;
++  void SetRootScrollerBottomInset(int bottom_inset_px) override;
+ 
+  protected:
+   // SafeAreaInsetsHost override.
+@@ -116,6 +117,10 @@ class CONTENT_EXPORT SafeAreaInsetsHostImpl : public SafeAreaInsetsHost {
+   // Stores the viewport-fit value that's active for this WebContents.
+   blink::mojom::ViewportFit active_viewport_fit_ =
+       blink::mojom::ViewportFit::kAuto;
++  // Extra bottom scrollable overflow (in physical px) for the primary main
++  // frame global root scroller.
++  int root_scroller_bottom_inset_px_ = 0;
++
+   // Stores the active value from |ComplexSafeAreaConstraintChangedForFrame| for
+   // the web contents.
+   bool active_has_constraint_ = false;
 diff --git a/content/browser/web_contents/web_contents_android.cc b/content/browser/web_contents/web_contents_android.cc
-index fe1ccbae0e..5513133aa2 100644
+index fe1ccbae0e..a30b266d24 100644
 --- a/content/browser/web_contents/web_contents_android.cc
 +++ b/content/browser/web_contents/web_contents_android.cc
 @@ -573,10 +573,23 @@ void WebContentsAndroid::EvaluateJavaScript(JNIEnv* env,
@@ -770,6 +1331,120 @@ index fe1ccbae0e..5513133aa2 100644
  }
  
  void WebContentsAndroid::EvaluateJavaScriptForTests(
+@@ -891,6 +909,11 @@ void WebContentsAndroid::SetDisplayCutoutSafeArea(JNIEnv* env,
+       gfx::Insets::TLBR(top, left, bottom, right));
+ }
+ 
++void WebContentsAndroid::SetRootScrollerBottomInset(JNIEnv* env,
++                                                    int bottom_inset_px) {
++  web_contents()->SetRootScrollerBottomInset(bottom_inset_px);
++}
++
+ void WebContentsAndroid::NotifyRendererPreferenceUpdate(JNIEnv* env) {
+   web_contents_->OnWebPreferencesChanged();
+ }
+diff --git a/content/browser/web_contents/web_contents_android.h b/content/browser/web_contents/web_contents_android.h
+index 1dbbfc2abf..43db513a16 100644
+--- a/content/browser/web_contents/web_contents_android.h
++++ b/content/browser/web_contents/web_contents_android.h
+@@ -208,6 +208,8 @@ class CONTENT_EXPORT WebContentsAndroid {
+                                 int bottom,
+                                 int right);
+ 
++  void SetRootScrollerBottomInset(JNIEnv* env, int bottom_inset_px);
++
+   void NotifyRendererPreferenceUpdate(JNIEnv* env);
+ 
+   void NotifyBrowserControlsHeightChanged(JNIEnv* env);
+diff --git a/content/browser/web_contents/web_contents_impl.cc b/content/browser/web_contents/web_contents_impl.cc
+index 51f63a2d73..9536263d2a 100644
+--- a/content/browser/web_contents/web_contents_impl.cc
++++ b/content/browser/web_contents/web_contents_impl.cc
+@@ -2746,6 +2746,14 @@ void WebContentsImpl::SetDisplayCutoutSafeArea(gfx::Insets insets) {
+   }
+ }
+ 
++void WebContentsImpl::SetRootScrollerBottomInset(int bottom_inset_px) {
++  OPTIONAL_TRACE_EVENT0("content",
++                        "WebContentsImpl::SetRootScrollerBottomInset");
++  if (safe_area_insets_host_) {
++    safe_area_insets_host_->SetRootScrollerBottomInset(bottom_inset_px);
++  }
++}
++
+ #endif
+ 
+ void WebContentsImpl::ShowInterestInElement(const GlobalDOMNodeId& node_id) {
+diff --git a/content/browser/web_contents/web_contents_impl.h b/content/browser/web_contents/web_contents_impl.h
+index 3004e2cf50..777d99c3d9 100644
+--- a/content/browser/web_contents/web_contents_impl.h
++++ b/content/browser/web_contents/web_contents_impl.h
+@@ -1580,6 +1580,7 @@ class CONTENT_EXPORT WebContentsImpl
+   // Called by WebContentsAndroid to send the Display Cutout safe area to
+   // DisplayCutoutHostImpl.
+   void SetDisplayCutoutSafeArea(gfx::Insets insets);
++  void SetRootScrollerBottomInset(int bottom_inset_px);
+ #endif
+ 
+   // Notify observers that the viewport fit value changed. This is called by
+diff --git a/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java b/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java
+index 00b6ab2396..bb37186faa 100644
+--- a/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java
++++ b/content/public/android/java/src/org/chromium/content/browser/webcontents/WebContentsImpl.java
+@@ -1197,6 +1197,13 @@ public class WebContentsImpl
+                         insets.right);
+     }
+ 
++    @Override
++    public void setRootScrollerBottomInset(int bottomInsetPx) {
++        if (mNativeWebContentsAndroid == 0) return;
++        WebContentsImplJni.get()
++                .setRootScrollerBottomInset(mNativeWebContentsAndroid, bottomInsetPx);
++    }
++
+     @Override
+     public void notifyRendererPreferenceUpdate() {
+         if (mNativeWebContentsAndroid == 0) return;
+@@ -1529,6 +1536,8 @@ public class WebContentsImpl
+         void setDisplayCutoutSafeArea(
+                 long nativeWebContentsAndroid, int top, int left, int bottom, int right);
+ 
++        void setRootScrollerBottomInset(long nativeWebContentsAndroid, int bottomInsetPx);
++
+         void notifyRendererPreferenceUpdate(long nativeWebContentsAndroid);
+ 
+         void notifyBrowserControlsHeightChanged(long nativeWebContentsAndroid);
+diff --git a/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java b/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java
+index c734319301..24359db2ae 100644
+--- a/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java
++++ b/content/public/android/java/src/org/chromium/content_public/browser/WebContents.java
+@@ -574,6 +574,12 @@ public interface WebContents extends Parcelable {
+      */
+     void setDisplayCutoutSafeArea(Rect insets);
+ 
++    /**
++     * Sets the extra bottom scrollable overflow (in physical pixels) for the
++     * global root scroller so content can scroll clear of floating bottom UI.
++     */
++    void setRootScrollerBottomInset(int bottomInsetPx);
++
+     /** Notify that web preferences needs update for various properties. */
+     void notifyRendererPreferenceUpdate();
+ 
+diff --git a/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java b/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java
+index d6f0bfc9d8..555db87af3 100644
+--- a/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java
++++ b/content/public/test/android/javatests/src/org/chromium/content_public/browser/test/mock/MockWebContents.java
+@@ -363,6 +363,9 @@ public class MockWebContents implements WebContents, WebContentsObserver.Observa
+     @Override
+     public void setDisplayCutoutSafeArea(Rect insets) {}
+ 
++    @Override
++    public void setRootScrollerBottomInset(int bottomInsetPx) {}
++
+     @Override
+     public void notifyRendererPreferenceUpdate() {}
+ 
 diff --git a/third_party/android_deps/BUILD.gn b/third_party/android_deps/BUILD.gn
 index fa10fae0a4..c1eee29bb3 100644
 --- a/third_party/android_deps/BUILD.gn
@@ -834,3 +1509,290 @@ index e756b43743..4e7a1d4f95 100644
      deps = [
        ":androidx_annotation_annotation_experimental_java",
        ":androidx_collection_collection_java",
+diff --git a/third_party/blink/public/mojom/page/display_cutout.mojom b/third_party/blink/public/mojom/page/display_cutout.mojom
+index d4f80ae5b1..cc1b32d230 100644
+--- a/third_party/blink/public/mojom/page/display_cutout.mojom
++++ b/third_party/blink/public/mojom/page/display_cutout.mojom
+@@ -37,4 +37,8 @@ interface DisplayCutoutHost {
+ interface DisplayCutoutClient {
+   // Notify the renderer that the safe areas have changed.
+   SetSafeArea(gfx.mojom.Insets safe_area);
++
++  // Notify the renderer of extra bottom scrollable overflow (in physical px)
++  // for the global root scroller of the document.
++  SetRootScrollerBottomInset(int32 bottom_inset_px);
+ };
+diff --git a/third_party/blink/renderer/core/frame/display_cutout_client_impl.cc b/third_party/blink/renderer/core/frame/display_cutout_client_impl.cc
+index 1ebcbeb659..73ae60b676 100644
+--- a/third_party/blink/renderer/core/frame/display_cutout_client_impl.cc
++++ b/third_party/blink/renderer/core/frame/display_cutout_client_impl.cc
+@@ -4,6 +4,8 @@
+ 
+ #include "third_party/blink/renderer/core/frame/display_cutout_client_impl.h"
+ 
++#include <algorithm>
++
+ #include "third_party/blink/public/mojom/use_counter/metrics/web_feature.mojom-blink.h"
+ #include "third_party/blink/renderer/core/core_probe_sink.h"
+ #include "third_party/blink/renderer/core/dom/document.h"
+@@ -139,6 +141,18 @@ void DisplayCutoutClientImpl::SetSafeArea(const gfx::Insets& safe_area) {
+   }
+ }
+ 
++void DisplayCutoutClientImpl::SetRootScrollerBottomInset(
++    int32_t bottom_inset_px) {
++  if (!frame_ || !frame_->IsOutermostMainFrame()) {
++    return;
++  }
++  if (Document* document = frame_->GetDocument()) {
++    if (Page* page = document->GetPage()) {
++      page->SetRootScrollerBottomInset(std::max(0, bottom_inset_px));
++    }
++  }
++}
++
+ // static
+ void DisplayCutoutClientImpl::MaybeReportMissingSafeAreaInsetTopIssue(
+     LocalFrame* frame,
+diff --git a/third_party/blink/renderer/core/frame/display_cutout_client_impl.h b/third_party/blink/renderer/core/frame/display_cutout_client_impl.h
+index b8b60989e9..f4de0b60ea 100644
+--- a/third_party/blink/renderer/core/frame/display_cutout_client_impl.h
++++ b/third_party/blink/renderer/core/frame/display_cutout_client_impl.h
+@@ -35,6 +35,10 @@ class CORE_EXPORT DisplayCutoutClientImpl final
+   // Notify the renderer that the safe areas have changed.
+   void SetSafeArea(const gfx::Insets& safe_area) override;
+ 
++  // Notify the renderer of extra bottom scrollable overflow for the
++  // global root scroller of the document.
++  void SetRootScrollerBottomInset(int32_t bottom_inset_px) override;
++
+   // Fires a DevTools Audits issue if `frame` uses viewport-fit=cover, the
+   // applied top safe-area inset is > 0, no CSS consumes
+   // env(safe-area-inset-top), and DOM content is likely occluded by the
+diff --git a/third_party/blink/renderer/core/frame/visual_viewport.cc b/third_party/blink/renderer/core/frame/visual_viewport.cc
+index e3c6cf833f..b3a41dd58e 100644
+--- a/third_party/blink/renderer/core/frame/visual_viewport.cc
++++ b/third_party/blink/renderer/core/frame/visual_viewport.cc
+@@ -53,6 +53,10 @@
+ #include "third_party/blink/renderer/core/frame/settings.h"
+ #include "third_party/blink/renderer/core/fullscreen/fullscreen.h"
+ #include "third_party/blink/renderer/core/input/event_handler.h"
++#include "third_party/blink/renderer/core/layout/layout_box.h"
++#include "third_party/blink/renderer/core/page/page.h"
++#include "third_party/blink/renderer/core/page/scrolling/top_document_root_scroller_controller.h"
++#include "third_party/blink/renderer/core/paint/paint_layer_scrollable_area.h"
+ #include "third_party/blink/renderer/core/inspector/identifiers_factory.h"
+ #include "third_party/blink/renderer/core/layout/layout_box.h"
+ #include "third_party/blink/renderer/core/layout/layout_view.h"
+@@ -647,6 +651,7 @@ void VisualViewport::SetScaleAndLocation(float scale,
+                                          bool is_pinch_gesture_active,
+                                          const gfx::PointF& location,
+                                          mojom::blink::ScrollType scroll_type) {
++  float old_scale = scale_;
+   if (DidSetScaleOrLocation(scale, is_pinch_gesture_active, location,
+                             scroll_type)) {
+     // In remote or nested main frame cases, the visual viewport is inert so it
+@@ -654,6 +659,19 @@ void VisualViewport::SetScaleAndLocation(float scale,
+     // constraints.
+     DCHECK(IsActiveViewport());
+     NotifyRootFrameViewport();
++    if (scale_ != old_scale && GetPage().RootScrollerBottomInset() > 0) {
++      if (Node* root_node = GetPage()
++                                .GlobalRootScrollerController()
++                                .GlobalRootScroller()) {
++        if (auto* layout_box =
++                DynamicTo<LayoutBox>(root_node->GetLayoutObject())) {
++          if (PaintLayerScrollableArea* scrollable_area =
++                  layout_box->GetScrollableArea()) {
++            scrollable_area->UpdateScrollDimensions();
++          }
++        }
++      }
++    }
+   }
+ }
+ 
+diff --git a/third_party/blink/renderer/core/page/page.cc b/third_party/blink/renderer/core/page/page.cc
+index b2f1ea8cbc..12eb3d9da8 100644
+--- a/third_party/blink/renderer/core/page/page.cc
++++ b/third_party/blink/renderer/core/page/page.cc
+@@ -21,6 +21,8 @@
+ 
+ #include "third_party/blink/renderer/core/page/page.h"
+ 
++#include <algorithm>
++
+ #include "base/check.h"
+ #include "base/check_is_test.h"
+ #include "base/compiler_specific.h"
+@@ -63,6 +65,9 @@
+ #include "third_party/blink/renderer/core/frame/visual_viewport.h"
+ #include "third_party/blink/renderer/core/fullscreen/fullscreen.h"
+ #include "third_party/blink/renderer/core/html/media/html_media_element.h"
++#include "third_party/blink/renderer/core/layout/layout_box.h"
++#include "third_party/blink/renderer/core/page/scrolling/top_document_root_scroller_controller.h"
++#include "third_party/blink/renderer/core/paint/paint_layer_scrollable_area.h"
+ #include "third_party/blink/renderer/core/inspector/console_message.h"
+ #include "third_party/blink/renderer/core/inspector/console_message_storage.h"
+ #include "third_party/blink/renderer/core/inspector/inspector_issue_storage.h"
+@@ -1011,6 +1016,24 @@ void Page::SetMaxSafeAreaInsets(LocalFrame* setter, gfx::Insets max_safe_area) {
+   SetSafeAreaMaxEnvVariables(setter, scaled_max_safe_area_insets_);
+ }
+ 
++void Page::SetRootScrollerBottomInset(int bottom_inset_px) {
++  int clamped = std::max(0, bottom_inset_px);
++  if (root_scroller_bottom_inset_px_ == clamped) {
++    return;
++  }
++  root_scroller_bottom_inset_px_ = clamped;
++  if (Node* root_node =
++          GlobalRootScrollerController().GlobalRootScroller()) {
++    if (auto* layout_box =
++            DynamicTo<LayoutBox>(root_node->GetLayoutObject())) {
++      if (PaintLayerScrollableArea* scrollable_area =
++              layout_box->GetScrollableArea()) {
++        scrollable_area->UpdateScrollDimensions();
++      }
++    }
++  }
++}
++
+ void Page::SettingsChanged(ChangeType change_type) {
+   switch (change_type) {
+     case ChangeType::kStyle:
+diff --git a/third_party/blink/renderer/core/page/page.h b/third_party/blink/renderer/core/page/page.h
+index 3a3800fca0..552dd5d43f 100644
+--- a/third_party/blink/renderer/core/page/page.h
++++ b/third_party/blink/renderer/core/page/page.h
+@@ -376,6 +376,11 @@ class CORE_EXPORT Page final : public GarbageCollected<Page>,
+   // as well. The input |insets| is unscaled and in the size of dips.
+   void SetMaxSafeAreaInsets(LocalFrame* setter, gfx::Insets insets);
+ 
++  void SetRootScrollerBottomInset(int bottom_inset_px);
++  int RootScrollerBottomInset() const {
++    return root_scroller_bottom_inset_px_;
++  }
++
+   const RendererPreferences& GetRendererPreferences() const {
+     return renderer_preferences_;
+   }
+@@ -763,6 +768,8 @@ class CORE_EXPORT Page final : public GarbageCollected<Page>,
+   RendererPreferences renderer_preferences_;
+ 
+   Member<CloseTaskHandler> close_task_handler_;
++
++  int root_scroller_bottom_inset_px_ = 0;
+ };
+ 
+ extern template class CORE_EXTERN_TEMPLATE_EXPORT Supplement<Page>;
+diff --git a/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc b/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc
+index a06bccd254..abc32ee36e 100644
+--- a/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc
++++ b/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc
+@@ -44,6 +44,10 @@
+ 
+ #include "third_party/blink/renderer/core/paint/paint_layer_scrollable_area.h"
+ 
++#include "third_party/blink/renderer/core/layout/layout_view.h"
++#include "third_party/blink/renderer/core/layout/physical_box_fragment.h"
++#include "third_party/blink/renderer/core/page/page.h"
++
+ #include <optional>
+ #include <utility>
+ 
+@@ -972,13 +976,62 @@ void PaintLayerScrollableArea::UpdateScrollOrigin() {
+ }
+ 
+ void PaintLayerScrollableArea::UpdateScrollDimensions() {
+-  PhysicalRect new_overflow_rect = GetLayoutBox()->ScrollableOverflowRect();
++  LayoutBox* box = GetLayoutBox();
++  PhysicalRect new_overflow_rect = box->ScrollableOverflowRect();
++  PhysicalSize visible_size = LayoutContentRect(kExcludeScrollbars).size;
++
++  // Measure the true content bottom of the document before uniting with the
++  // viewport rect: LayoutView::ScrollableOverflowRect() includes the ICB
++  // viewport box, so short/one-line pages must measure their child
++  // fragments (including overflowing and position:absolute children, but
++  // excluding position:fixed viewport overlays) to avoid phantom scroll.
++  LayoutUnit content_bottom = new_overflow_rect.Height();
++  if (const auto* layout_view = DynamicTo<LayoutView>(box)) {
++    LayoutUnit max_child_bottom;
++    if (layout_view->PhysicalFragmentCount() > 0) {
++      const PhysicalBoxFragment& view_fragment =
++          *layout_view->GetPhysicalFragment(0);
++      for (const PhysicalFragmentLink& child : view_fragment.Children()) {
++        if (const LayoutObject* child_obj = child.fragment->GetLayoutObject()) {
++          if (child_obj->IsFixedPositioned()) {
++            continue;
++          }
++        }
++        const auto* child_box_fragment =
++            DynamicTo<PhysicalBoxFragment>(child.fragment.Get());
++        PhysicalRect child_overflow =
++            child_box_fragment
++                ? child_box_fragment->ScrollableOverflow()
++                : PhysicalRect(PhysicalOffset(), child.fragment->Size());
++        child_overflow.Move(child.offset);
++        max_child_bottom = std::max(max_child_bottom, child_overflow.Bottom());
++      }
++    }
++    content_bottom = max_child_bottom;
++  }
+ 
+   // The layout viewport can be larger than the document's scrollable overflow
+   // when top controls are hidden.  Expand the overflow here to ensure that our
+   // contents size >= visible size.
+-  new_overflow_rect.Unite(PhysicalRect(
+-      new_overflow_rect.offset, LayoutContentRect(kExcludeScrollbars).size));
++  new_overflow_rect.Unite(PhysicalRect(new_overflow_rect.offset, visible_size));
++
++  if (box->IsGlobalRootScroller() &&
++      box->Style().OverflowY() != EOverflow::kHidden &&
++      box->Style().OverflowY() != EOverflow::kClip) {
++    if (Page* page = box->GetDocument().GetPage()) {
++      int bottom_inset_px = page->RootScrollerBottomInset();
++      if (bottom_inset_px > 0) {
++        float scale = std::max(page->PageScaleFactor(), 0.01f);
++        LayoutUnit scaled_inset = LayoutUnit::FromFloatCeil(
++            static_cast<float>(bottom_inset_px) / scale);
++        LayoutUnit desired_height =
++            std::max(visible_size.height, content_bottom + scaled_inset);
++        if (desired_height > new_overflow_rect.Height()) {
++          new_overflow_rect.size.height = desired_height;
++        }
++      }
++    }
++  }
+ 
+   bool resized = overflow_rect_.size != new_overflow_rect.size;
+   overflow_rect_ = new_overflow_rect;
+@@ -1287,6 +1340,9 @@ void PaintLayerScrollableArea::DidChangeGlobalRootScroller() {
+   Layer()->SetNeedsCompositingInputsUpdate();
+   GetLayoutBox()->SetNeedsPaintPropertyUpdate();
+ 
++  // Update scroll dimensions in case global root scroller status changed.
++  UpdateScrollDimensions();
++
+   // On Android, where the VisualViewport supplies scrollbars, we need to
+   // remove the PLSA's scrollbars if we become the global root scroller.
+   // In general, this would be problematic as that can cause layout but this
+diff --git a/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.h b/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.h
+index 0be971b066..b8119d4162 100644
+--- a/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.h
++++ b/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.h
+@@ -407,6 +407,7 @@ class CORE_EXPORT PaintLayerScrollableArea final
+   void ClampScrollOffsetAfterOverflowChange();
+ 
+   void DidChangeGlobalRootScroller() override;
++  void UpdateScrollDimensions();
+ 
+   void UpdateAfterStyleChange(const ComputedStyle* old_style);
+   void UpdateAfterOverflowRecalc();
+@@ -713,7 +714,6 @@ class CORE_EXPORT PaintLayerScrollableArea final
+ 
+   void ResetScrollOriginChanged() { scroll_origin_changed_ = false; }
+   void UpdateScrollOrigin();
+-  void UpdateScrollDimensions();
+   void UpdateScrollbarEnabledState(bool is_horizontal_scrollbar_frozen = false,
+                                    bool is_vertical_scrollbar_frozen = false);
+ 

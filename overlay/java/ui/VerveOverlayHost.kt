@@ -17,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.WindowCompat
+import org.chromium.chrome.browser.browser_controls.BottomControlsStacker
+import org.chromium.content_public.browser.WebContents
 
 @Stable
 class VerveUiState {
@@ -30,6 +32,13 @@ class VerveUiState {
     var sampledTopColorInt by mutableStateOf<Int?>(null)
     var sampledBottomColorInt by mutableStateOf<Int?>(null)
     var hasFixedBottomBar by mutableStateOf(false)
+    var bottomBarDebugReason by mutableStateOf("init")
+    var isFullscreen by mutableStateOf(false)
+    var isTabSwitcherOpen by mutableStateOf(false)
+    var isWebTextInputFocused by mutableStateOf(false)
+    var toolbarLayerYOffsetPx by mutableIntStateOf(0)
+    var measuredToolbarHeightPx by mutableIntStateOf(0)
+    var navBarBottomInsetPx by mutableIntStateOf(0)
 }
 
 @Stable
@@ -55,7 +64,15 @@ object VerveOverlayHost {
     )
 
     @JvmField val uiState = VerveUiState()
+    private val toolbarLayer = VerveToolbarLayer(uiState)
+    fun interface NtpBottomPaddingListener {
+        fun onBottomPaddingChanged(heightPx: Int)
+    }
+
+    private var ntpBottomPaddingCallback: NtpBottomPaddingListener? = null
     private var attachedActivityRef: java.lang.ref.WeakReference<Activity>? = null
+    private var activeWebContentsRef: java.lang.ref.WeakReference<WebContents>? = null
+    private var lastSentRootScrollerBottomInsetPx: Int = -1
     private var pendingTabState: PendingTabState? = null
     private var firstCompositionLogged = false
     private var firstFrameLogged = false
@@ -166,8 +183,69 @@ object VerveOverlayHost {
         try {
             pendingTabState = snapshot
             applyTabState(snapshot)
+            syncToolbarLayer()
         } finally {
             Trace.endSection()
+        }
+    }
+
+    private var consecutiveNoBarChecks = 0
+    private var lastBottomBarTabUrl = ""
+
+    @JvmStatic
+    fun resetBottomBarDetection(url: String) {
+        if (lastBottomBarTabUrl != url) {
+            lastBottomBarTabUrl = url
+            consecutiveNoBarChecks = 0
+            if (uiState.hasFixedBottomBar) {
+                uiState.hasFixedBottomBar = false
+                uiState.bottomBarDebugReason = "nav-reset"
+                android.util.Log.i("VerveBottomBar", "RESET -> fullscreen for " + url)
+                syncToolbarLayer()
+            }
+        }
+    }
+
+    @JvmStatic
+    fun isPageLiftedForBottomBar(): Boolean =
+        uiState.isWebMode && uiState.hasFixedBottomBar
+
+    @JvmStatic
+    fun getLiftedClearancePx(): Int {
+        if (!isPageLiftedForBottomBar()) return 0
+        val navClearance =
+            if (uiState.toolbarLayerYOffsetPx < 0) -uiState.toolbarLayerYOffsetPx else uiState.navBarBottomInsetPx
+        return uiState.measuredToolbarHeightPx + navClearance
+    }
+
+    @JvmStatic
+    fun reportBottomBarScanResult(detected: Boolean, reason: String): Boolean {
+        if (detected) {
+            consecutiveNoBarChecks = 0
+            uiState.bottomBarDebugReason = reason
+            if (!uiState.hasFixedBottomBar) {
+                uiState.hasFixedBottomBar = true
+                android.util.Log.i("VerveBottomBar", "LIFT: " + reason)
+                syncToolbarLayer()
+            }
+            return false
+        } else {
+            if (!uiState.hasFixedBottomBar) {
+                consecutiveNoBarChecks = 0
+                uiState.bottomBarDebugReason = reason
+                return false
+            }
+            consecutiveNoBarChecks++
+            uiState.bottomBarDebugReason = "miss#" + consecutiveNoBarChecks + ":" + reason
+            android.util.Log.i("VerveBottomBar", "NO-BAR #" + consecutiveNoBarChecks + ": " + reason)
+            if (consecutiveNoBarChecks >= 2) {
+                consecutiveNoBarChecks = 0
+                uiState.hasFixedBottomBar = false
+                android.util.Log.i("VerveBottomBar", "FULLSCREEN: " + reason)
+                syncToolbarLayer()
+                return false
+            }
+            return true
         }
     }
 
@@ -175,7 +253,165 @@ object VerveOverlayHost {
     fun updateEdgeColors(topColorInt: Int?, bottomColorInt: Int?, hasFixedBottomBar: Boolean) {
         uiState.sampledTopColorInt = topColorInt
         uiState.sampledBottomColorInt = bottomColorInt
-        uiState.hasFixedBottomBar = hasFixedBottomBar
+        toolbarLayer.notifyColorChanged()
+    }
+
+    @JvmStatic
+    fun attachBottomControlsStacker(stacker: BottomControlsStacker) {
+        toolbarLayer.attach(stacker)
+        syncToolbarLayer()
+    }
+
+    @JvmStatic
+    fun detachBottomControlsStacker() {
+        toolbarLayer.detach()
+    }
+
+    @JvmStatic
+    fun setFullscreen(fullscreen: Boolean) {
+        if (uiState.isFullscreen == fullscreen) return
+        uiState.isFullscreen = fullscreen
+        syncToolbarLayer()
+    }
+
+    @JvmStatic
+    fun setTabSwitcherOpen(open: Boolean) {
+        if (uiState.isTabSwitcherOpen == open) return
+        uiState.isTabSwitcherOpen = open
+        syncToolbarLayer()
+    }
+
+    @JvmStatic
+    fun setWebTextInputFocused(focused: Boolean) {
+        if (uiState.isWebTextInputFocused == focused) return
+        uiState.isWebTextInputFocused = focused
+        syncToolbarLayer()
+    }
+
+    @JvmStatic
+    fun onMeasuredToolbarHeightChanged(heightPx: Int) {
+        val clamped = heightPx.coerceAtLeast(0)
+        if (uiState.measuredToolbarHeightPx == clamped) return
+        uiState.measuredToolbarHeightPx = clamped
+        syncToolbarLayer()
+        ntpBottomPaddingCallback?.onBottomPaddingChanged(clamped)
+    }
+
+    @JvmStatic
+    fun onNavBarBottomInsetChanged(insetPx: Int) {
+        val clamped = insetPx.coerceAtLeast(0)
+        if (uiState.navBarBottomInsetPx == clamped) return
+        uiState.navBarBottomInsetPx = clamped
+        syncToolbarLayer()
+    }
+
+    @JvmStatic
+    fun setActiveWebContents(webContents: WebContents?) {
+        val current = activeWebContentsRef?.get()
+        if (current === webContents) {
+            syncToolbarLayer()
+            return
+        }
+        if (current != null && !current.isDestroyed && lastSentRootScrollerBottomInsetPx > 0) {
+            current.setRootScrollerBottomInset(0)
+        }
+        activeWebContentsRef = if (webContents != null) {
+            java.lang.ref.WeakReference(webContents)
+        } else {
+            null
+        }
+        lastSentRootScrollerBottomInsetPx = -1
+        syncToolbarLayer()
+    }
+
+    fun interface BottomLayerActiveListener {
+        fun onBottomLayerActiveChanged(active: Boolean)
+    }
+
+    fun interface BottomBarRescanListener {
+        fun onBottomBarRescanRequested()
+    }
+
+    private var bottomBarRescanListener: BottomBarRescanListener? = null
+
+    @JvmStatic
+    fun setBottomBarRescanListener(listener: BottomBarRescanListener?) {
+        bottomBarRescanListener = listener
+    }
+
+    @JvmStatic
+    fun requestBottomBarRescan() {
+        bottomBarRescanListener?.onBottomBarRescanRequested()
+    }
+
+    private var bottomLayerActiveListener: BottomLayerActiveListener? = null
+    private var lastNotifiedBottomLayerActive: Boolean? = null
+
+    @JvmStatic
+    fun setBottomLayerActiveListener(listener: BottomLayerActiveListener?) {
+        bottomLayerActiveListener = listener
+        lastNotifiedBottomLayerActive = null
+        if (listener != null) {
+            val active =
+                uiState.isWebMode &&
+                    !uiState.isFullscreen &&
+                    !uiState.isTabSwitcherOpen &&
+                    !uiState.isWebTextInputFocused &&
+                    uiState.hasFixedBottomBar &&
+                    uiState.measuredToolbarHeightPx > 0
+            lastNotifiedBottomLayerActive = active
+            listener.onBottomLayerActiveChanged(active)
+        }
+    }
+
+    @JvmStatic
+    fun setNtpBottomPaddingCallback(callback: NtpBottomPaddingListener?) {
+        ntpBottomPaddingCallback = callback
+        if (callback != null && uiState.measuredToolbarHeightPx > 0) {
+            callback.onBottomPaddingChanged(uiState.measuredToolbarHeightPx)
+        }
+    }
+
+    @JvmStatic
+    fun clearNtpBottomPaddingCallback(callback: NtpBottomPaddingListener) {
+        if (ntpBottomPaddingCallback === callback) {
+            ntpBottomPaddingCallback = null
+        }
+    }
+
+    private fun syncToolbarLayer() {
+        val isToolbarVisible =
+            !uiState.isFullscreen &&
+                !uiState.isTabSwitcherOpen &&
+                !uiState.isWebTextInputFocused
+        val isLayerVisible =
+            uiState.isWebMode &&
+                isToolbarVisible &&
+                uiState.hasFixedBottomBar &&
+                uiState.measuredToolbarHeightPx > 0
+        if (lastNotifiedBottomLayerActive != isLayerVisible) {
+            lastNotifiedBottomLayerActive = isLayerVisible
+            bottomLayerActiveListener?.onBottomLayerActiveChanged(isLayerVisible)
+        }
+        toolbarLayer.updateState(uiState.measuredToolbarHeightPx, isLayerVisible)
+
+        val activeWc = activeWebContentsRef?.get()
+        if (activeWc == null || activeWc.isDestroyed) {
+            lastSentRootScrollerBottomInsetPx = -1
+            return
+        }
+        val effectiveBottomScrollInsetPx =
+            if (uiState.isWebMode && isToolbarVisible && !isLayerVisible) {
+                val navClearance =
+                    if (uiState.toolbarLayerYOffsetPx < 0) 0 else uiState.navBarBottomInsetPx
+                uiState.measuredToolbarHeightPx + navClearance
+            } else {
+                0
+            }
+        if (effectiveBottomScrollInsetPx != lastSentRootScrollerBottomInsetPx) {
+            lastSentRootScrollerBottomInsetPx = effectiveBottomScrollInsetPx
+            activeWc.setRootScrollerBottomInset(effectiveBottomScrollInsetPx)
+        }
     }
 
     private fun applyTabState(state: PendingTabState) {

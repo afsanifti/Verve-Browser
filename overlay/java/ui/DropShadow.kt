@@ -23,24 +23,20 @@ fun Modifier.DropShadow(
     spread: Dp = 0.dp,
     cornerRadius: Dp? = null
 ): Modifier {
-    val density = LocalDensity.current
-    val frameworkPaint = remember(fillColor, shadowColor, offsetX, offsetY, blurRadius, density) {
-        with(density) {
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = fillColor.toArgb()
-                setShadowLayer(
-                    blurRadius.toPx(),
-                    offsetX.toPx(),
-                    offsetY.toPx(),
-                    shadowColor.toArgb()
-                )
-            }
-        }
-    }
+    val frameworkPaint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
+    val fillArgb = fillColor.toArgb()
+    val shadowArgb = shadowColor.toArgb()
 
     return this.drawBehind {
         val spreadPx = spread.toPx()
         val insetPx = 0.5.dp.toPx()
+        frameworkPaint.color = fillArgb
+        frameworkPaint.setShadowLayer(
+            blurRadius.toPx(),
+            offsetX.toPx(),
+            offsetY.toPx(),
+            shadowArgb
+        )
 
         drawIntoCanvas { canvas ->
             val left = -spreadPx + insetPx

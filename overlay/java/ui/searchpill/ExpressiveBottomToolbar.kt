@@ -134,6 +134,8 @@ fun ExpressiveBottomToolbar(
     // -1f = full swipe left (compresses left button / glides pill left),
     // +1f = full swipe right (compresses right button / glides pill right)
     val swipeProgress = remember { Animatable(0f) }
+    val isDraggingSwipe = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val activeDragSwipe = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
 
     // Master collapse/expand progress: 0f = collapsed, 1f = expanded
     val expandProgress by animateFloatAsState(
@@ -189,7 +191,7 @@ fun ExpressiveBottomToolbar(
     val rightVisibility = (clampedExpand * activeSideFactor).coerceIn(0f, 1f)
     val effectiveLeftReserveFactor = maxOf(leftVisibility, rightVisibility)
 
-    val currentSwipe = swipeProgress.value
+    val currentSwipe = if (isDraggingSwipe.value) activeDragSwipe.floatValue else swipeProgress.value
     val leftCompressDp = SideButtonMaxCompressDp * (-currentSwipe).coerceIn(0f, 1f) * leftVisibility
     val rightCompressDp = SideButtonMaxCompressDp * currentSwipe.coerceIn(0f, 1f) * rightVisibility
 
@@ -246,6 +248,8 @@ fun ExpressiveBottomToolbar(
                         if (abs(totalDx) > touchSlop || abs(totalDy) > touchSlop) {
                             if (abs(totalDx) > abs(totalDy) * 1.15f) {
                                 lockedAxis = 1
+                                activeDragSwipe.floatValue = swipeProgress.value
+                                isDraggingSwipe.value = true
                                 coroutineScope.launch { swipeProgress.stop() }
                                 currentOnSwipeStarted()
                             } else if (currentIsWebMode) {
@@ -287,9 +291,7 @@ fun ExpressiveBottomToolbar(
                             }
                         }
 
-                        coroutineScope.launch {
-                            swipeProgress.snapTo(targetProgress)
-                        }
+                        activeDragSwipe.floatValue = targetProgress
                     } else if (lockedAxis == 2 && currentIsWebMode) {
                         change.consume()
                         verticalDragDelta += delta.y
@@ -336,7 +338,10 @@ fun ExpressiveBottomToolbar(
                         currentOnSwipeCancelled()
                     }
 
+                    val releaseProgress = activeDragSwipe.floatValue
+                    isDraggingSwipe.value = false
                     coroutineScope.launch {
+                        swipeProgress.snapTo(releaseProgress)
                         swipeProgress.animateTo(
                             targetValue = 0f,
                             animationSpec = ExpressiveSwipeSpatialSpring

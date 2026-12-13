@@ -13,7 +13,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
@@ -135,38 +134,39 @@ private fun rememberPillLoadingAnimation(
     return remember(intensity, time) { PillLoadingAnimation(intensity, time) }
 }
 
-@Immutable
-private class PillLoadingColors(
-    val container: Color,
-    val hazyMist: Color,
-    val glow: Color,
-    val glowMid: Color,
-    val rimBottom: Color,
-    val dotLight: Color,
-    val dotDark: Color,
-)
+@Stable
+private class PillLoadingColors {
+    var container: Color = Color.Unspecified
+    var hazyMist: Color = Color.Unspecified
+    var glow: Color = Color.Unspecified
+    var glowMid: Color = Color.Unspecified
+    var rimBottom: Color = Color.Unspecified
+    var dotLight: Color = Color.Unspecified
+    var dotDark: Color = Color.Unspecified
+
+    fun update(container: Color, primary: Color, tertiary: Color): PillLoadingColors {
+        val isLightPrimary = primary.luminance() > 0.45f
+        this.container = container
+        this.hazyMist = if (isLightPrimary) {
+            lerp(primary, Color.White, 0.08f)
+        } else {
+            lerp(primary, Color.White, 0.12f)
+        }
+        this.glow = primary
+        this.glowMid = lerp(primary, tertiary, 0.30f)
+        this.rimBottom = lerp(primary, Color.White, 0.52f)
+        this.dotLight = lerp(primary, Color.White, 0.78f)
+        this.dotDark = lerp(tertiary, Color.Black, 0.18f)
+        return this
+    }
+}
 
 @Composable
 private fun rememberPillLoadingColors(
     container: Color,
     primary: Color,
     tertiary: Color,
-): PillLoadingColors = remember(container, primary, tertiary) {
-    val isLightPrimary = primary.luminance() > 0.45f
-    PillLoadingColors(
-        container = container,
-        hazyMist = if (isLightPrimary) {
-            lerp(primary, Color.White, 0.08f)
-        } else {
-            lerp(primary, Color.White, 0.12f)
-        },
-        glow = primary,
-        glowMid = lerp(primary, tertiary, 0.30f),
-        rimBottom = lerp(primary, Color.White, 0.52f),
-        dotLight = lerp(primary, Color.White, 0.78f),
-        dotDark = lerp(tertiary, Color.Black, 0.18f),
-    )
-}
+): PillLoadingColors = remember { PillLoadingColors() }.update(container, primary, tertiary)
 
 private class PillLoadingDrawCache {
     val blurNode = RenderNode("PillLoadingBlur")
