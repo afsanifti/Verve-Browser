@@ -163,7 +163,14 @@ fun ExpressiveSearchPill(
     }
 
     val effectiveCollapsed = isWebMode && isCollapsed && !isEditingUrl && !isFindInPage
-    val isPillLoading = isWebMode && !effectiveCollapsed && !isEditingUrl && !isFindInPage && (isPageLoading || isThemeLoading)
+    val isPillLoading = !effectiveCollapsed && !isEditingUrl && !isFindInPage &&
+        ((isWebMode && isPageLoading) || isThemeLoading)
+
+    LaunchedEffect(isThemeLoading, effectiveCollapsed, isEditingUrl, isFindInPage) {
+        if (isThemeLoading && (effectiveCollapsed || isEditingUrl || isFindInPage)) {
+            onThemeAnimationCompleted()
+        }
+    }
 
     val containerColor by animateColorAsState(
         targetValue = if (isPillLoading) {

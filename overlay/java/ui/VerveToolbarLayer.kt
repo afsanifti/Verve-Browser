@@ -26,6 +26,7 @@ class VerveToolbarLayer(
     fun detach() {
         val current = stacker ?: return
         stacker = null
+        current.setVerveOverlayActive(false)
         current.removeLayer(this)
         current.requestLayerUpdate(false)
         uiState.toolbarLayerYOffsetPx = 0

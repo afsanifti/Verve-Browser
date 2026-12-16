@@ -3,12 +3,10 @@ package org.chromium.chrome.browser.verve.ui
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
-import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,10 +20,7 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -40,10 +35,17 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsControllerCompat
 import org.chromium.chrome.browser.verve.ui.searchpill.ExpressiveBottomToolbar
+import org.chromium.chrome.browser.verve.ui.theme.AppThemeStyle
+import org.chromium.chrome.browser.verve.ui.theme.VerveThemePreferences
+import org.chromium.chrome.browser.verve.ui.theme.rememberAnimatedColorScheme
+import org.chromium.chrome.browser.verve.ui.theme.rememberChromeIsDarkTheme
+import org.chromium.chrome.browser.verve.ui.theme.rememberVerveColorScheme
+import org.chromium.chrome.browser.verve.ui.theme.rememberWallpaperSeeds
 
 @Composable
 fun VerveBrowserOverlay(
@@ -53,21 +55,30 @@ fun VerveBrowserOverlay(
     val context = LocalContext.current
     val view = LocalView.current
     val density = LocalDensity.current
-    val darkTheme = isSystemInDarkTheme()
-    val colorScheme = remember(darkTheme, state.isIncognito) {
-        when {
-            state.isIncognito -> darkColorScheme()
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && darkTheme -> dynamicDarkColorScheme(context)
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
-            darkTheme -> darkColorScheme()
-            else -> lightColorScheme()
-        }
-    }
+    val themeStyle by VerveThemePreferences.styleFlow(context).collectAsState()
+    val wallpaperSeeds = rememberWallpaperSeeds()
+    val darkTheme = rememberChromeIsDarkTheme()
+    val colorScheme = rememberVerveColorScheme(
+        seed = wallpaperSeeds?.primary,
+        style = themeStyle,
+        dark = darkTheme,
+        tertiarySeed = wallpaperSeeds?.secondary,
+        isIncognito = state.isIncognito,
+    )
 
     var inputText by remember { mutableStateOf("") }
     var isCollapsed by remember { mutableStateOf(false) }
     var isSearchFocused by remember { mutableStateOf(false) }
     var isThemeLoading by remember { mutableStateOf(false) }
+    var hasInitializedTheme by remember { mutableStateOf(false) }
+
+    LaunchedEffect(themeStyle) {
+        if (!hasInitializedTheme) {
+            hasInitializedTheme = true
+        } else {
+            isThemeLoading = true
+        }
+    }
 
     LaunchedEffect(view) {
         val activity = view.context.findActivity() ?: return@LaunchedEffect
@@ -86,6 +97,13 @@ fun VerveBrowserOverlay(
         }
     }
 
+    val keyboardController = LocalSoftwareKeyboardController.current
+    LaunchedEffect(isSearchFocused) {
+        if (isSearchFocused) {
+            keyboardController?.show()
+        }
+    }
+
     LaunchedEffect(isToolbarVisible) {
         if (!isToolbarVisible && isSearchFocused) {
             isSearchFocused = false
@@ -93,15 +111,16 @@ fun VerveBrowserOverlay(
     }
 
     MaterialTheme(colorScheme = colorScheme) {
-        val rawTopColor = if (state.isWebMode && state.sampledTopColorInt != null) {
-            Color(state.sampledTopColorInt!!)
-        } else {
-            colorScheme.surfaceContainerLow
+        val isBlankPage = !state.isWebMode || state.currentUrl.isEmpty()
+        val rawTopColor = when {
+            isBlankPage -> colorScheme.background
+            state.isWebMode && (if (state.isTabSwitcherOpen) null else state.sampledTopColorInt /* hub-guarded */) != null -> Color((if (state.isTabSwitcherOpen) null else state.sampledTopColorInt /* hub-guarded */)!!)
+            else -> colorScheme.surfaceContainerLow
         }
         val targetBottomColor = when {
-            !state.isWebMode -> Color.Transparent
+            !state.isWebMode || isBlankPage -> Color.Transparent
             state.sampledBottomColorInt != null -> Color(state.sampledBottomColorInt!!)
-            state.sampledTopColorInt != null -> Color(state.sampledTopColorInt!!)
+            (if (state.isTabSwitcherOpen) null else state.sampledTopColorInt /* hub-guarded */) != null -> Color((if (state.isTabSwitcherOpen) null else state.sampledTopColorInt /* hub-guarded */)!!)
             else -> colorScheme.surface
         }
 
@@ -138,11 +157,21 @@ fun VerveBrowserOverlay(
         // otherwise use layout-phase WindowInsets.navigationBars.union(WindowInsets.ime) so
         // keyboard animations never trigger recomposition.
         val chinOffsetPx = if (state.toolbarLayerYOffsetPx < 0) -state.toolbarLayerYOffsetPx else 0
-        val chinOffsetDp = with(density) { chinOffsetPx.toDp() }
         val baseBottomOffsetPx = if (chinOffsetPx > 0) chinOffsetPx else state.navBarBottomInsetPx
+        val imeBottomPx = maxOf(WindowInsets.ime.getBottom(density), state.imeBottomInsetPx)
+        val totalBottomClearancePx = maxOf(baseBottomOffsetPx, imeBottomPx)
+        val totalBottomClearanceDp = with(density) { totalBottomClearancePx.toDp() }
         val stripHeightDp = with(density) { (baseBottomOffsetPx + state.measuredToolbarHeightPx).toDp() }
 
         Box(modifier = Modifier.fillMaxSize()) {
+            if (isBlankPage && !state.isTabSwitcherOpen) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(colorScheme.background)
+                )
+            }
+
             // Top safe-area curtain anchored flush to y = 0
             if (!state.isFullscreen) {
                 Box(
@@ -167,19 +196,12 @@ fun VerveBrowserOverlay(
                     )
                 }
 
-                // Floating bottom toolbar positioned above chin/nav bar or IME in layout phase
-                val bottomClearanceModifier = if (chinOffsetPx > 0) {
-                    Modifier
-                        .padding(bottom = chinOffsetDp)
-                        .windowInsetsPadding(WindowInsets.ime)
-                } else {
-                    Modifier.windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                }
+                // Floating bottom toolbar positioned above chin/nav bar or IME
                 Box(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .then(bottomClearanceModifier),
+                        .padding(bottom = totalBottomClearanceDp),
                     contentAlignment = Alignment.BottomCenter
                 ) {
                     Box(
@@ -190,10 +212,37 @@ fun VerveBrowserOverlay(
                                     VerveOverlayHost.onMeasuredToolbarHeightChanged(size.height)
                                 }
                             }
-                            .padding(bottom = 16.dp),
+                            .padding(bottom = 12.dp),
                         contentAlignment = Alignment.BottomCenter
                     ) {
-                        ExpressiveBottomToolbar(
+                        val activePageSeedColor = if (
+                            state.isWebMode &&
+                            !isBlankPage &&
+                            !state.isIncognito &&
+                            themeStyle != AppThemeStyle.SYSTEM
+                        ) {
+                            state.activePageSeedColorInt?.let { Color(it) }
+                        } else {
+                            null
+                        }
+                        val targetToolbarColorScheme = if (activePageSeedColor != null) {
+                            rememberVerveColorScheme(
+                                seed = activePageSeedColor,
+                                style = themeStyle,
+                                dark = darkTheme,
+                                tertiarySeed = activePageSeedColor,
+                                isIncognito = false,
+                            )
+                        } else {
+                            colorScheme
+                        }
+                        val animatedToolbarColorScheme = rememberAnimatedColorScheme(
+                            target = targetToolbarColorScheme,
+                            durationMillis = 300,
+                        )
+
+                        MaterialTheme(colorScheme = animatedToolbarColorScheme) {
+                            ExpressiveBottomToolbar(
                             inputText = inputText,
                             onInputTextChange = { inputText = it },
                             onUrlSubmitted = { query -> actions.onNavigate(query) },
@@ -208,6 +257,7 @@ fun VerveBrowserOverlay(
                             isIncognito = state.isIncognito,
                             canSwipeToLeftTab = state.canSwipeLeft,
                             canSwipeToRightTab = state.canSwipeRight,
+                            bottomWindowInsets = WindowInsets(0, 0, 0, 0),
                             onSearchFocusChanged = { focused -> isSearchFocused = focused },
                             onCollapsedChange = { collapsed ->
                                 isCollapsed = collapsed
@@ -219,7 +269,8 @@ fun VerveBrowserOverlay(
                             onLeftActionClick = { actions.onLeftAction() },
                             onRefreshClick = { actions.onRefresh() },
                             onStopLoadingClick = { actions.onStopLoading() }
-                        )
+                            )
+                        }
                     }
                 }
             }

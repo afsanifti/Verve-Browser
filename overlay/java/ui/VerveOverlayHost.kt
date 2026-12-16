@@ -1,6 +1,9 @@
 package org.chromium.chrome.browser.verve.ui
 
 import android.app.Activity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.Build
 import android.os.Trace
@@ -12,16 +15,20 @@ import android.widget.FrameLayout
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.view.WindowCompat
 import org.chromium.chrome.browser.browser_controls.BottomControlsStacker
+import org.chromium.chrome.browser.verve.ui.theme.VerveCompositorSample
+import org.chromium.chrome.browser.verve.ui.theme.sampleCompositorFrame
 import org.chromium.content_public.browser.WebContents
 
 @Stable
 class VerveUiState {
+    var activeTabId by mutableIntStateOf(-1)
     var currentUrl by mutableStateOf("")
     var isWebMode by mutableStateOf(false)
     var isPageLoading by mutableStateOf(false)
@@ -39,6 +46,11 @@ class VerveUiState {
     var toolbarLayerYOffsetPx by mutableIntStateOf(0)
     var measuredToolbarHeightPx by mutableIntStateOf(0)
     var navBarBottomInsetPx by mutableIntStateOf(0)
+    var imeBottomInsetPx by mutableIntStateOf(0)
+    val tabPageSeedColors = mutableStateMapOf<Int, Int>()
+
+    val activePageSeedColorInt: Int?
+        get() = if (isWebMode && activeTabId != -1) tabPageSeedColors[activeTabId] else null
 }
 
 @Stable
@@ -54,6 +66,7 @@ interface VerveBrowserActions {
 
 object VerveOverlayHost {
     private data class PendingTabState(
+        val tabId: Int,
         val url: String,
         val isWebMode: Boolean,
         val isLoading: Boolean,
@@ -150,6 +163,20 @@ object VerveOverlayHost {
             Trace.beginSection("Verve.addComposeView")
             try {
                 decorRoot.addView(composeView, params)
+            val syncImeInset = {
+                val imeBottom = ViewCompat.getRootWindowInsets(composeView)
+                    ?.getInsets(WindowInsetsCompat.Type.ime())
+                    ?.bottom ?: 0
+                if (uiState.imeBottomInsetPx != imeBottom) {
+                    uiState.imeBottomInsetPx = imeBottom
+                }
+            }
+            ViewCompat.setOnApplyWindowInsetsListener(composeView) { _, insets ->
+                syncImeInset()
+                insets
+            }
+            composeView.viewTreeObserver.addOnGlobalLayoutListener { syncImeInset() }
+            ViewCompat.requestApplyInsets(composeView)
             } finally {
                 Trace.endSection()
             }
@@ -159,6 +186,7 @@ object VerveOverlayHost {
     }
 
     @JvmStatic
+    @JvmOverloads
     fun updateTabState(
         url: String,
         isWebMode: Boolean,
@@ -166,9 +194,11 @@ object VerveOverlayHost {
         isIncognito: Boolean,
         tabCount: Int,
         canSwipeLeft: Boolean,
-        canSwipeRight: Boolean
+        canSwipeRight: Boolean,
+        tabId: Int = -1,
     ) {
         val snapshot = PendingTabState(
+            tabId = tabId,
             url = url,
             isWebMode = isWebMode,
             isLoading = isLoading,
@@ -213,9 +243,7 @@ object VerveOverlayHost {
     @JvmStatic
     fun getLiftedClearancePx(): Int {
         if (!isPageLiftedForBottomBar()) return 0
-        val navClearance =
-            if (uiState.toolbarLayerYOffsetPx < 0) -uiState.toolbarLayerYOffsetPx else uiState.navBarBottomInsetPx
-        return uiState.measuredToolbarHeightPx + navClearance
+        return uiState.measuredToolbarHeightPx + uiState.navBarBottomInsetPx
     }
 
     @JvmStatic
@@ -250,6 +278,59 @@ object VerveOverlayHost {
     }
 
     @JvmStatic
+    fun getTabPageSeedColor(tabId: Int): Int? =
+        if (tabId != -1) uiState.tabPageSeedColors[tabId] else null
+
+    @JvmStatic
+    fun updateTabPageSeedColor(tabId: Int, seedColorInt: Int) {
+        if (tabId == -1) return
+        if (uiState.tabPageSeedColors[tabId] != seedColorInt) {
+            uiState.tabPageSeedColors[tabId] = seedColorInt
+        }
+    }
+
+    @JvmStatic
+    fun clearTabPageSeedColor(tabId: Int) {
+        if (tabId != -1) {
+            uiState.tabPageSeedColors.remove(tabId)
+        }
+    }
+
+    @JvmStatic
+    fun sampleCompositorBitmap(bitmap: Bitmap?): VerveCompositorSample? {
+        if (bitmap == null || bitmap.isRecycled || bitmap.width < 8 || bitmap.height < 8) {
+            return null
+        }
+        return sampleCompositorFrame(bitmap)
+    }
+
+    @JvmStatic
+    fun applyCompositorEdgeColors(topColorInt: Int?, bottomColorInt: Int?) {
+        val nextTop = topColorInt ?: uiState.sampledTopColorInt
+        val nextBottom = bottomColorInt ?: uiState.sampledBottomColorInt
+        val topChanged = nextTop != uiState.sampledTopColorInt &&
+            (nextTop == null || uiState.sampledTopColorInt == null ||
+                colorDistanceSq(nextTop, uiState.sampledTopColorInt!!) >= 324)
+        val bottomChanged = nextBottom != uiState.sampledBottomColorInt &&
+            (nextBottom == null || uiState.sampledBottomColorInt == null ||
+                colorDistanceSq(nextBottom, uiState.sampledBottomColorInt!!) >= 324)
+        if (topChanged || bottomChanged) {
+            updateEdgeColors(
+                if (topChanged) nextTop else uiState.sampledTopColorInt,
+                if (bottomChanged) nextBottom else uiState.sampledBottomColorInt,
+                uiState.hasFixedBottomBar,
+            )
+        }
+    }
+
+    private fun colorDistanceSq(c1: Int, c2: Int): Int {
+        val dr = Color.red(c1) - Color.red(c2)
+        val dg = Color.green(c1) - Color.green(c2)
+        val db = Color.blue(c1) - Color.blue(c2)
+        return dr * dr + dg * dg + db * db
+    }
+
+    @JvmStatic
     fun updateEdgeColors(topColorInt: Int?, bottomColorInt: Int?, hasFixedBottomBar: Boolean) {
         uiState.sampledTopColorInt = topColorInt
         uiState.sampledBottomColorInt = bottomColorInt
@@ -258,6 +339,7 @@ object VerveOverlayHost {
 
     @JvmStatic
     fun attachBottomControlsStacker(stacker: BottomControlsStacker) {
+        stacker.setVerveOverlayActive(true)
         toolbarLayer.attach(stacker)
         syncToolbarLayer()
     }
@@ -324,10 +406,6 @@ object VerveOverlayHost {
         syncToolbarLayer()
     }
 
-    fun interface BottomLayerActiveListener {
-        fun onBottomLayerActiveChanged(active: Boolean)
-    }
-
     fun interface BottomBarRescanListener {
         fun onBottomBarRescanRequested()
     }
@@ -342,26 +420,6 @@ object VerveOverlayHost {
     @JvmStatic
     fun requestBottomBarRescan() {
         bottomBarRescanListener?.onBottomBarRescanRequested()
-    }
-
-    private var bottomLayerActiveListener: BottomLayerActiveListener? = null
-    private var lastNotifiedBottomLayerActive: Boolean? = null
-
-    @JvmStatic
-    fun setBottomLayerActiveListener(listener: BottomLayerActiveListener?) {
-        bottomLayerActiveListener = listener
-        lastNotifiedBottomLayerActive = null
-        if (listener != null) {
-            val active =
-                uiState.isWebMode &&
-                    !uiState.isFullscreen &&
-                    !uiState.isTabSwitcherOpen &&
-                    !uiState.isWebTextInputFocused &&
-                    uiState.hasFixedBottomBar &&
-                    uiState.measuredToolbarHeightPx > 0
-            lastNotifiedBottomLayerActive = active
-            listener.onBottomLayerActiveChanged(active)
-        }
     }
 
     @JvmStatic
@@ -384,16 +442,13 @@ object VerveOverlayHost {
             !uiState.isFullscreen &&
                 !uiState.isTabSwitcherOpen &&
                 !uiState.isWebTextInputFocused
+        val totalBarHeightPx = uiState.measuredToolbarHeightPx + uiState.navBarBottomInsetPx
         val isLayerVisible =
             uiState.isWebMode &&
                 isToolbarVisible &&
                 uiState.hasFixedBottomBar &&
                 uiState.measuredToolbarHeightPx > 0
-        if (lastNotifiedBottomLayerActive != isLayerVisible) {
-            lastNotifiedBottomLayerActive = isLayerVisible
-            bottomLayerActiveListener?.onBottomLayerActiveChanged(isLayerVisible)
-        }
-        toolbarLayer.updateState(uiState.measuredToolbarHeightPx, isLayerVisible)
+        toolbarLayer.updateState(totalBarHeightPx, isLayerVisible)
 
         val activeWc = activeWebContentsRef?.get()
         if (activeWc == null || activeWc.isDestroyed) {
@@ -402,9 +457,7 @@ object VerveOverlayHost {
         }
         val effectiveBottomScrollInsetPx =
             if (uiState.isWebMode && isToolbarVisible && !isLayerVisible) {
-                val navClearance =
-                    if (uiState.toolbarLayerYOffsetPx < 0) 0 else uiState.navBarBottomInsetPx
-                uiState.measuredToolbarHeightPx + navClearance
+                totalBarHeightPx
             } else {
                 0
             }
@@ -415,6 +468,7 @@ object VerveOverlayHost {
     }
 
     private fun applyTabState(state: PendingTabState) {
+        uiState.activeTabId = state.tabId
         uiState.currentUrl = state.url
         uiState.isWebMode = state.isWebMode
         uiState.isPageLoading = state.isLoading

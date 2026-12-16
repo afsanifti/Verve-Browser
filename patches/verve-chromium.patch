@@ -11,7 +11,7 @@ index 0cd06342d6..8746103059 100644
            "//third_party/jni_zero/test/*",
          ]
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
-index 48831152df..3145bc3486 100644
+index 48831152df..4e168f5443 100644
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
 @@ -273,6 +273,7 @@ if (_is_default_toolchain) {
@@ -22,7 +22,7 @@ index 48831152df..3145bc3486 100644
        "//url:url_java",
      ]
    }
-@@ -289,8 +290,61 @@ if (_is_default_toolchain) {
+@@ -289,8 +290,67 @@ if (_is_default_toolchain) {
      ]
    }
  
@@ -51,8 +51,12 @@ index 48831152df..3145bc3486 100644
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/ExpressiveTabButton.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/FindInPageBottomBar.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/SearchPillSymbols.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/theme/VerveColorScheme.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/theme/VerveThemePreferences.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/theme/VerveThemeSettingsScreen.kt",
 +    ]
 +    deps = [
++      "//components/browser_ui/styles/android:java",
 +      "//content/public/android:content_full_java",
 +      "//chrome/browser/browser_controls/android:java",
 +      "//third_party/androidx:androidx_core_core_java",
@@ -73,7 +77,9 @@ index 48831152df..3145bc3486 100644
 +      "//third_party/androidx:androidx_compose_ui_ui_text_java",
 +      "//third_party/androidx:androidx_compose_ui_ui_unit_java",
 +      "//third_party/androidx:androidx_lifecycle_lifecycle_common_java",
++      "//chrome/browser/ui/android/night_mode:java",
 +      "//third_party/androidx:androidx_lifecycle_lifecycle_runtime_compose_java",
++      "//third_party/verve_materialkolor:verve_materialkolor_java",
 +    ]
 +    enable_compose = true
 +  }
@@ -84,21 +90,131 @@ index 48831152df..3145bc3486 100644
        ":base_module_java",
        ":chrome_app_java_resources",
        ":chrome_public_apk_template_resources",
+@@ -2779,6 +2839,7 @@ if (_is_default_toolchain) {
+ 
+   generate_jni("chrome_jni_headers") {
+     sources = [
++    "java/src/org/chromium/chrome/browser/verve/VerveSurfaceProbe.java",
+       "../browser/share/android/java/src/org/chromium/chrome/browser/share/BitmapDownloadRequest.java",
+       "../browser/share/android/java/src/org/chromium/chrome/browser/share/link_to_text/LinkToTextBridge.java",
+       "../browser/share/android/java/src/org/chromium/chrome/browser/share/qrcode/QRCodeGenerator.java",
+diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
+index 848f0d7244..b5ea24762c 100644
+--- a/chrome/android/chrome_java_sources.gni
++++ b/chrome/android/chrome_java_sources.gni
+@@ -5,6 +5,7 @@
+ import("//content/public/common/features.gni")
+ 
+ chrome_java_sources = [
++  "java/src/org/chromium/chrome/browser/verve/VerveSurfaceProbe.java",
+   "java/src/com/google/android/apps/chrome/appwidget/bookmarks/BookmarkThumbnailWidgetProvider.java",
+   "java/src/org/chromium/chrome/browser/ActivityTabProvider.java",
+   "java/src/org/chromium/chrome/browser/ActivityUtils.java",
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorMediator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorMediator.java
+index 79e19e27a8..56e5d1c8de 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorMediator.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorMediator.java
+@@ -354,6 +354,7 @@ class TabListEditorMediator
+         mTabListEditorLayout.hideLoadingUi();
+ 
+         mModel.set(TabListEditorProperties.IS_VISIBLE, true);
++        org.chromium.chrome.browser.hub.HubBottomToolbarState.setSelectionModeVisible(true);
+         mModel.set(
+                 TabListEditorProperties.DONE_BUTTON_VISIBILITY,
+                 mCreationMode == CreationMode.ITEM_PICKER);
+@@ -454,6 +455,7 @@ class TabListEditorMediator
+                     /* recyclerViewPosition= */ null,
+                     /* quickMode= */ false);
+             mModel.set(TabListEditorProperties.IS_VISIBLE, false);
++        org.chromium.chrome.browser.hub.HubBottomToolbarState.setSelectionModeVisible(false);
+             mResetHandler.postHiding();
+         }
+         if (mLifecycleObserver != null) mLifecycleObserver.didHide();
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
+index 06e7a3d3f1..739d532c7d 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
+@@ -267,6 +267,8 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+     private @Nullable DragObserver mDragObserver;
+     private @Nullable TabSwitcherGroupSuggestionService mTabSwitcherGroupSuggestionService;
+     private int mEdgeToEdgeBottomInsets;
++    private final Callback<Boolean> mHubBottomBarVisibilityObserver =
++            (ignored) -> updateBottomPadding();
+ 
+     /**
+      * @param activity The {@link Activity} that hosts the pane.
+@@ -349,6 +351,9 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+             mShareDelegateSupplier = shareDelegateSupplier;
+             mTabBookmarkerSupplier = tabBookmarkerSupplier;
+             mHubSearchBoxVisibilitySupplier = hubSearchBoxVisibilitySupplier;
++            org.chromium.chrome.browser.hub.HubBottomToolbarState
++                    .getBottomBarCurrentlyVisibleSupplier()
++                    .addSyncObserverAndPostIfNonNull(mHubBottomBarVisibilityObserver);
+ 
+             assert mode != TabListMode.BOTTOM_STRIP : "TabListMode.BOTTOM_STRIP not supported.";
+ 
+@@ -615,7 +620,10 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+                         public void overrideTopInset(@Px int inset) {}
+ 
+                         @Override
+-                        public void destroy() {}
++                        public void destroy() {
++        org.chromium.chrome.browser.hub.HubBottomToolbarState
++                .getBottomBarCurrentlyVisibleSupplier()
++                .removeObserver(mHubBottomBarVisibilityObserver);}
+                     };
+             mEdgeToEdgeSupplier.addSyncObserverAndPostIfNonNull(
+                     mOnEdgeToEdgeControllerChangedCallback);
+@@ -1199,8 +1207,8 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+ 
+     private void updateBottomPadding() {
+         mContainerViewModel.set(
+-                TabListContainerProperties.IS_CLIP_TO_PADDING, mEdgeToEdgeBottomInsets == 0);
+-        mContainerViewModel.set(TabListContainerProperties.BOTTOM_PADDING, mEdgeToEdgeBottomInsets);
++                TabListContainerProperties.IS_CLIP_TO_PADDING, (org.chromium.chrome.browser.hub.HubBottomToolbarState.isBottomBarCurrentlyVisible() ? 0 : mEdgeToEdgeBottomInsets) == 0);
++        mContainerViewModel.set(TabListContainerProperties.BOTTOM_PADDING, (org.chromium.chrome.browser.hub.HubBottomToolbarState.isBottomBarCurrentlyVisible() ? 0 : mEdgeToEdgeBottomInsets));
+     }
+ 
+     private void onTabModelChange(TabModel tabModel) {
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java
+index 813c06d88c..9bd90fe83c 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java
+@@ -25,6 +25,8 @@ import org.chromium.chrome.browser.customtabs.PopupCreatorFactory;
+ import org.chromium.chrome.browser.flags.ChromeFeatureList;
+ import org.chromium.chrome.browser.fonts.FontPreloader;
+ import org.chromium.chrome.browser.night_mode.SystemNightModeMonitor;
++import org.chromium.chrome.browser.night_mode.settings.ThemeSettingsFragment;
++import org.chromium.chrome.browser.verve.ui.theme.VerveThemeSettingsScreenKt;
+ import org.chromium.chrome.browser.notifications.chime.ChimeDelegate;
+ import org.chromium.chrome.browser.tips.TipsNotificationPermissionObserver;
+ import org.chromium.components.browser_ui.util.BrowserUiUtilsCachedFlags;
+@@ -51,6 +53,9 @@ public class ChromeApplicationImpl extends SplitCompatApplication.Impl {
+         // base Impl for all other processes so that the chrome split is never loaded there.
+         assert SplitCompatApplication.isBrowserProcess();
+ 
++        ThemeSettingsFragment.setThemeScreenFactory(
++                VerveThemeSettingsScreenKt::createThemeSettingsView);
++
+         // Popup creation can be requested before the first ChromeActivity starts.
+         PopupCreatorFactory.setInstance(new PopupCreatorImpl());
+ 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 911a9ad0f8..8705e6e773 100644
+index 911a9ad0f8..58aeae5d08 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-@@ -4,6 +4,9 @@
+@@ -4,6 +4,10 @@
  
  package org.chromium.chrome.browser;
  
 +import org.chromium.chrome.browser.verve.ui.VerveBrowserActions;
++import org.chromium.chrome.browser.verve.VerveSurfaceProbe;
 +import org.chromium.chrome.browser.verve.ui.VerveOverlayHost;
 +
  import static org.chromium.build.NullUtil.assertNonNull;
  import static org.chromium.build.NullUtil.assumeNonNull;
  import static org.chromium.chrome.browser.incognito.reauth.IncognitoReauthControllerImpl.KEY_IS_INCOGNITO_REAUTH_PENDING;
-@@ -1731,6 +1734,418 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1731,6 +1735,580 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          }
      }
  
@@ -144,6 +260,8 @@ index 911a9ad0f8..8705e6e773 100644
 +                            if (layoutType
 +                                    == org.chromium.chrome.browser.layouts.LayoutType.HUB) {
 +                                VerveOverlayHost.setTabSwitcherOpen(true);
++                                org.chromium.chrome.browser.ui.system.StatusBarColorController
++                                        .setVerveSampledTopColor(null);
 +                            }
 +                        }
 +
@@ -153,6 +271,7 @@ index 911a9ad0f8..8705e6e773 100644
 +                            if (layoutType
 +                                    == org.chromium.chrome.browser.layouts.LayoutType.HUB) {
 +                                VerveOverlayHost.setTabSwitcherOpen(false);
++                                probeVerveEdgeColors(true);
 +                            }
 +                        }
 +                    };
@@ -192,11 +311,17 @@ index 911a9ad0f8..8705e6e773 100644
 +            mVerveLayoutStateProvider.removeObserver(mVerveLayoutStateObserver);
 +            mVerveLayoutStateProvider = null;
 +        }
-+        VerveOverlayHost.setBottomLayerActiveListener(null);
 +        VerveOverlayHost.setBottomBarRescanListener(null);
 +        VerveOverlayHost.detachBottomControlsStacker();
 +    }
 +    private long mVerveLastBottomBarScanMs;
++    private final android.util.SparseArray<String> mVerveLastTabHost = new android.util.SparseArray<>();
++    private final android.util.SparseArray<String> mVerveLastTabMetaHex = new android.util.SparseArray<>();
++    // 0 = waiting for page load finish, 1 = ready for post-load seed, 2 = initial seed done (meta-change only)
++    private final android.util.SparseIntArray mVerveTabLoadSeedState = new android.util.SparseIntArray();
++    private final android.util.SparseBooleanArray mVerveTabScrolled = new android.util.SparseBooleanArray();
++    private @org.chromium.build.annotations.Nullable Runnable mVerveLoadSeedRunner;
++    private @org.chromium.build.annotations.Nullable Runnable mVerveLoadSeedFallbackRunner;
 +    private final Runnable mVerveForcedProbeRunner = () -> probeVerveEdgeColors(true);
 +    private final Runnable mVerveSettledBottomBarScanRunner =
 +            () -> {
@@ -222,6 +347,12 @@ index 911a9ad0f8..8705e6e773 100644
 +    private final android.view.View.OnTouchListener mVerveTabTouchListener =
 +            (v, event) -> {
 +                int action = event.getActionMasked();
++                if (action == android.view.MotionEvent.ACTION_MOVE) {
++                    Tab activeTab = getActivityTab();
++                    if (activeTab != null) {
++                        mVerveTabScrolled.put(activeTab.getId(), true);
++                    }
++                }
 +                if (action == android.view.MotionEvent.ACTION_DOWN
 +                        || action == android.view.MotionEvent.ACTION_MOVE
 +                        || action == android.view.MotionEvent.ACTION_UP
@@ -387,8 +518,70 @@ index 911a9ad0f8..8705e6e773 100644
 +        });
 +    }
 +
++    private static String normalizeVerveHost(@org.chromium.build.annotations.Nullable String host) {
++        if (host == null) return "";
++        String lower = host.toLowerCase(java.util.Locale.ROOT);
++        return lower.startsWith("www.") ? lower.substring(4) : lower;
++    }
++
++    private void handleVerveCommittedHost(int tabId, String rawHost) {
++        String normHost = normalizeVerveHost(rawHost);
++        if (tabId == -1 || normHost.isEmpty()) return;
++        String prevHost = mVerveLastTabHost.get(tabId);
++        if (prevHost != null && !prevHost.equals(normHost)) {
++            VerveOverlayHost.clearTabPageSeedColor(tabId);
++            mVerveLastTabMetaHex.remove(tabId);
++            mVerveTabLoadSeedState.put(tabId, 0);
++            mVerveTabScrolled.put(tabId, false);
++            org.chromium.base.Log.i(
++                    "VerveSeed",
++                    "tab=" + tabId + " host=" + normHost + " meta=null top=null bottom=null body=null viewport=null chosen=null source=clear-host-change");
++        }
++        mVerveLastTabHost.put(tabId, normHost);
++    }
++
++    private void scheduleVerveLoadSeedFallback(Tab tab) {
++        if (tab == null || tab.isDestroyed() || tab.isNativePage()) return;
++        final int targetTabId = tab.getId();
++        if (mVerveLoadSeedFallbackRunner != null) {
++            mVerveProbeHandler.removeCallbacks(mVerveLoadSeedFallbackRunner);
++        }
++        mVerveLoadSeedFallbackRunner = () -> {
++            Tab current = getActivityTab();
++            if (current == null || current.isDestroyed() || current.getId() != targetTabId) return;
++            if (mVerveTabLoadSeedState.get(targetTabId, 0) == 0) {
++                scheduleVerveLoadSeed(current);
++            }
++        };
++        mVerveProbeHandler.postDelayed(mVerveLoadSeedFallbackRunner, 3500L);
++    }
++
++    private void scheduleVerveLoadSeed(Tab tab) {
++        if (tab == null || tab.isDestroyed() || tab.isNativePage()) return;
++        String scheme = tab.getUrl().getScheme();
++        if (!"http".equals(scheme) && !"https".equals(scheme)) return;
++        final int targetTabId = tab.getId();
++        if (mVerveLoadSeedRunner != null) {
++            mVerveProbeHandler.removeCallbacks(mVerveLoadSeedRunner);
++        }
++        mVerveLoadSeedRunner = () -> {
++            Tab current = getActivityTab();
++            if (current == null || current.isDestroyed() || current.getId() != targetTabId) return;
++            if (mVerveTabLoadSeedState.get(targetTabId, 0) != 0) return;
++            mVerveTabLoadSeedState.put(targetTabId, 1);
++            probeVerveEdgeColors(true);
++        };
++        mVerveProbeHandler.postDelayed(mVerveLoadSeedRunner, 350L);
++    }
++
 +    private void probeVerveEdgeColors(boolean force) {
 +        if (isActivityFinishingOrDestroyed()) return;
++        if (mVerveLayoutStateProvider != null
++                && mVerveLayoutStateProvider.isLayoutVisible(
++                        org.chromium.chrome.browser.layouts.LayoutType.HUB)) {
++            org.chromium.chrome.browser.ui.system.StatusBarColorController.setVerveSampledTopColor(null);
++            return;
++        }
 +        mVerveLastProbeMs = android.os.SystemClock.uptimeMillis();
 +        Tab activeTab = getActivityTab();
 +        if (activeTab != null && !activeTab.isDestroyed()) {
@@ -427,42 +620,100 @@ index 911a9ad0f8..8705e6e773 100644
 +        if (!"http".equals(committedScheme) && !"https".equals(committedScheme)) {
 +            return;
 +        }
-+        String edgeProbeJs = "(function(force){"
-+                + "var sy=Math.round(window.scrollY||0),href=location.href;"
-+                + "if(!force&&window.__verveLastHref===href&&window.__verveLastY===sy)return '';"
-+                + "window.__verveLastHref=href;window.__verveLastY=sy;"
-+                + "function parseRgba(c){if(!c||c==='transparent'||c.indexOf('rgb')!==0)return null;var i1=c.indexOf('('),i2=c.indexOf(')');if(i1<0||i2<0)return null;var p=c.slice(i1+1,i2).split(',').map(Number);return{r:p[0]||0,g:p[1]||0,b:p[2]||0,a:p.length>3?p[3]:1};}"
-+                + "function blend(fg,bg){if(!fg)return bg;if(!bg)return fg;var a=fg.a+bg.a*(1-fg.a);if(a<=0)return{r:0,g:0,b:0,a:0};return{r:Math.round((fg.r*fg.a+bg.r*bg.a*(1-fg.a))/a),g:Math.round((fg.g*fg.a+bg.g*bg.a*(1-fg.a))/a),b:Math.round((fg.b*fg.a+bg.b*bg.a*(1-fg.a))/a),a:a};}"
-+                + "function toHex(c){if(!c||c.a<0.15)return null;return '#'+[c.r,c.g,c.b].map(function(v){return Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0');}).join('');}"
-+                + "function sampleY(y){var xs=[0.1,0.3,0.5,0.7,0.9],w=window.innerWidth||360,counts={},best=null,bestN=0;"
-+                + "for(var i=0;i<xs.length;i++){var els=document.elementsFromPoint(Math.floor(w*xs[i]),y),acc=null;"
-+                + "for(var j=0;j<els.length;j++){var bg=parseRgba(getComputedStyle(els[j]).backgroundColor);if(bg&&bg.a>0.02){acc=blend(acc,bg);if(acc.a>=0.96)break;}}"
-+                + "var h=toHex(acc);if(h){counts[h]=(counts[h]||0)+1;if(counts[h]>bestN){bestN=counts[h];best=h;}}}"
-+                + "return best;}"
-+                + "var meta=document.querySelector('meta[name=theme-color]');"
-+                + "var metaHex=null;if(meta&&meta.content){var d=document.createElement('div');d.style.color=meta.content;document.body.appendChild(d);metaHex=toHex(parseRgba(getComputedStyle(d).color));d.remove();}"
-+                + "var bodyBg=toHex(parseRgba(getComputedStyle(document.body).backgroundColor))||toHex(parseRgba(getComputedStyle(document.documentElement).backgroundColor));"
-+                + "var topHex=sampleY(4)||metaHex||bodyBg;"
-+                + "var h=window.innerHeight||800;"
-+                + "var bottomHex=sampleY(Math.max(0,h-4))||bodyBg||topHex;"
-+                + "return JSON.stringify({top:topHex,bottom:bottomHex});"
-+                + "})(" + (force ? "true" : "false") + ")";
-+        webContents.evaluateJavaScript(edgeProbeJs, json -> {
++        final int probedTabId = activeTab.getId();
++        final String probedHost = activeTab.getUrl().getHost() != null ? activeTab.getUrl().getHost() : "";
++        String metaScrollJs = "(function(){"
++                + "var sy=Math.round(window.scrollY||0);"
++                + "var metas=document.querySelectorAll('meta[name=theme-color i]');"
++                + "var metaHex=null;"
++                + "for(var mi=0;mi<metas.length;mi++){var m=metas[mi];if(!m.content)continue;if(m.media&&window.matchMedia&&!window.matchMedia(m.media).matches)continue;var d=document.createElement('div');d.style.color=m.content;document.body.appendChild(d);var c=getComputedStyle(d).color;d.remove();if(c&&c.indexOf('rgb')===0){var p=c.slice(c.indexOf('(')+1,c.indexOf(')')).split(',').map(Number);if((p.length<=3||p[3]>=0.2)){metaHex='#'+[p[0]||0,p[1]||0,p[2]||0].map(function(v){return Math.max(0,Math.min(255,v)).toString(16).padStart(2,'0');}).join('');break;}}}"
++                + "return JSON.stringify({meta:metaHex,sy:sy});"
++                + "})()";
++
++        webContents.evaluateJavaScript(metaScrollJs, json -> {
 +            if (json == null || json.length() < 4 || activeTab.isDestroyed() || activeTab != getActivityTab()) return;
 +            try {
 +                String unquoted = json.charAt(0) == 34 ? new org.json.JSONTokener(json).nextValue().toString() : json;
 +                org.json.JSONObject obj = new org.json.JSONObject(unquoted);
-+                String topStr = obj.optString("top", "");
-+                String botStr = obj.optString("bottom", "");
-+                boolean fixedBot = obj.optBoolean("fixedBottom", false);
-+                Integer topInt = (!topStr.isEmpty() && !topStr.equals("null")) ? android.graphics.Color.parseColor(topStr) : null;
-+                Integer botInt = (!botStr.isEmpty() && !botStr.equals("null")) ? android.graphics.Color.parseColor(botStr) : null;
++                String metaStr = obj.optString("meta", "");
++                int scrollY = obj.optInt("sy", 0);
++                Integer metaInt = (!metaStr.isEmpty() && !metaStr.equals("null")) ? android.graphics.Color.parseColor(metaStr) : null;
 +                mVerveProbeHandler.post(() -> {
-+                    org.chromium.chrome.browser.ui.system.StatusBarColorController.setVerveSampledTopColor(topInt);
-+                    VerveOverlayHost.updateEdgeColors(topInt, botInt, fixedBot);
++                    if (scrollY > 0) {
++                        mVerveTabScrolled.put(probedTabId, true);
++                    }
++                    int seedState = mVerveTabLoadSeedState.get(probedTabId, 0);
++                    if (seedState == 0) return;
++
++                    String metaNorm = (metaStr != null && !metaStr.equals("null")) ? metaStr.toLowerCase(java.util.Locale.ROOT) : "";
++                    String prevMeta = mVerveLastTabMetaHex.get(probedTabId);
++                    boolean metaChanged = prevMeta == null ? !metaNorm.isEmpty() : !prevMeta.equals(metaNorm);
++                    mVerveLastTabMetaHex.put(probedTabId, metaNorm);
++
++                    if (metaInt != null
++                            && org.chromium.chrome.browser.verve.ui.theme.VerveColorSchemeKt
++                                    .isUsablePageSeedColor(metaInt)
++                            && (seedState == 1 || metaChanged)) {
++                        mVerveTabLoadSeedState.put(probedTabId, 2);
++                        VerveOverlayHost.updateTabPageSeedColor(probedTabId, metaInt);
++                        String chosenHex = String.format(java.util.Locale.ROOT, "#%06x", (0xFFFFFF & metaInt));
++                        org.chromium.base.Log.i(
++                                "VerveSeed",
++                                "tab=" + probedTabId
++                                        + " host=" + (probedHost.isEmpty() ? "-" : probedHost)
++                                        + " meta=" + metaNorm
++                                        + " chosen=" + chosenHex
++                                        + " source=" + (seedState == 1 ? "meta" : "meta-changed"));
++                    }
 +                });
-+            } catch (Exception verveProbeEx) {}
++            } catch (Exception ignored) {}
 +        });
++
++        VerveSurfaceProbe.captureWebContents(
++                webContents,
++                220,
++                440,
++                bitmap -> {
++                    if (bitmap == null) return;
++                    try {
++                        if (activeTab.isDestroyed() || activeTab != getActivityTab()) return;
++                        org.chromium.chrome.browser.verve.ui.theme.VerveCompositorSample sample =
++                                VerveOverlayHost.sampleCompositorBitmap(bitmap);
++                        if (sample == null) return;
++                        Integer topInt = sample.getTopEdgeColorInt();
++                        Integer botInt = sample.getBottomEdgeColorInt();
++                        Integer seedInt = sample.getPageSeedColorInt();
++
++                        if (topInt != null) {
++                            org.chromium.chrome.browser.ui.system.StatusBarColorController
++                                    .setVerveSampledTopColor(topInt);
++                        }
++                        VerveOverlayHost.applyCompositorEdgeColors(topInt, botInt);
++
++                        int seedState = mVerveTabLoadSeedState.get(probedTabId, 0);
++                        boolean userScrolled = mVerveTabScrolled.get(probedTabId, false);
++                        if (seedState == 1) {
++                            mVerveTabLoadSeedState.put(probedTabId, 2);
++                            if (!userScrolled && seedInt != null) {
++                                VerveOverlayHost.updateTabPageSeedColor(probedTabId, seedInt);
++                                String chosenHex = String.format(
++                                        java.util.Locale.ROOT, "#%06x", (0xFFFFFF & seedInt));
++                                org.chromium.base.Log.i(
++                                        "VerveSeed",
++                                        "tab=" + probedTabId
++                                                + " host=" + (probedHost.isEmpty() ? "-" : probedHost)
++                                                + " top=" + (topInt != null ? String.format(java.util.Locale.ROOT, "#%06x", 0xFFFFFF & topInt) : "null")
++                                                + " bottom=" + (botInt != null ? String.format(java.util.Locale.ROOT, "#%06x", 0xFFFFFF & botInt) : "null")
++                                                + " chosen=" + chosenHex
++                                                + " source=compositor-frame");
++                            }
++                        }
++                    } finally {
++                        if (!bitmap.isRecycled()) {
++                            bitmap.recycle();
++                        }
++                    }
++                });
 +    }
 +
 +    private void syncVerveState() {
@@ -473,12 +724,38 @@ index 911a9ad0f8..8705e6e773 100644
 +            int count = model != null ? model.getCount() : 1;
 +            int index = (model != null && tab != null) ? model.indexOf(tab) : 0;
 +            String spec = (tab != null) ? tab.getUrl().getSpec() : "";
++            boolean isBlank = "about:blank".equals(spec);
 +            boolean isNtp = spec.startsWith("chrome://newtab") || spec.startsWith("chrome-native://newtab");
-+            boolean isWeb = tab != null && !spec.isEmpty() && !isNtp;
++            boolean isWeb = tab != null && !spec.isEmpty() && !isNtp && !isBlank;
 +            syncVerveWebInputObserver(tab);
 +            org.chromium.content_public.browser.WebContents activeWc =
 +                    (tab != null && !tab.isDestroyed()) ? tab.getWebContents() : null;
 +            VerveOverlayHost.setActiveWebContents(activeWc);
++            int tabId = tab != null ? tab.getId() : -1;
++            if (tab != null && tabId != -1) {
++                if (!isWeb) {
++                    boolean hadState = mVerveLastTabHost.get(tabId) != null
++                            || VerveOverlayHost.getTabPageSeedColor(tabId) != null;
++                    VerveOverlayHost.clearTabPageSeedColor(tabId);
++                    mVerveLastTabHost.remove(tabId);
++                    mVerveLastTabMetaHex.remove(tabId);
++                    mVerveTabLoadSeedState.delete(tabId);
++                    mVerveTabScrolled.delete(tabId);
++                    if (hadState) {
++                        org.chromium.base.Log.i(
++                                "VerveSeed",
++                                "tab=" + tabId + " host=- meta=null top=null bottom=null body=null viewport=null chosen=null source=clear-non-web");
++                    }
++                } else {
++                    String rawHost = tab.getUrl().getHost();
++                    if (rawHost != null && !rawHost.isEmpty()) {
++                        handleVerveCommittedHost(tabId, rawHost);
++                    }
++                    if (!tab.isLoading() && mVerveTabLoadSeedState.get(tabId, 0) == 0) {
++                        scheduleVerveLoadSeed(tab);
++                    }
++                }
++            }
 +            VerveOverlayHost.updateTabState(
 +                    isWeb ? spec : "",
 +                    isWeb,
@@ -486,7 +763,8 @@ index 911a9ad0f8..8705e6e773 100644
 +                    model != null && model.isIncognito(),
 +                    count,
 +                    index > 0,
-+                    index >= 0 && index < count - 1
++                    index >= 0 && index < count - 1,
++                    tabId
 +            );
 +            if (tab != null && tab.getView() != null) {
 +                android.view.View tabView = tab.getView();
@@ -517,7 +795,7 @@ index 911a9ad0f8..8705e6e773 100644
      @Override
      public void finishNativeInitialization() {
          try (TraceEvent te = TraceEvent.scoped("ChromeTabbedActivity.finishNativeInitialization")) {
-@@ -1749,6 +2164,27 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1749,6 +2327,93 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
              super.finishNativeInitialization();
  
@@ -525,12 +803,78 @@ index 911a9ad0f8..8705e6e773 100644
 +                new org.chromium.chrome.browser.tabmodel.TabModelSelectorTabObserver(getTabModelSelector()) {
 +                    @Override
 +                    public void onPageLoadStarted(Tab tab, org.chromium.url.GURL url) {
++                        if (tab != null && url != null) {
++                            int tabId = tab.getId();
++                            String scheme = url.getScheme();
++                            if ("http".equals(scheme) || "https".equals(scheme)) {
++                                String normNewHost = normalizeVerveHost(url.getHost());
++                                String prevHost = mVerveLastTabHost.get(tabId);
++                                if (!normNewHost.isEmpty() && prevHost != null && !prevHost.equals(normNewHost)) {
++                                    mVerveTabLoadSeedState.put(tabId, 0);
++                                    mVerveTabScrolled.put(tabId, false);
++                                    if (tab == getActivityTab() && mVerveLoadSeedRunner != null) {
++                                        mVerveProbeHandler.removeCallbacks(mVerveLoadSeedRunner);
++                                    }
++                                }
++                            }
++                            if (tab == getActivityTab()) {
++                                scheduleVerveLoadSeedFallback(tab);
++                            }
++                        }
 +                        if (tab == getActivityTab()) syncVerveState();
 +                    }
 +
 +                    @Override
++                    public void didFirstVisuallyNonEmptyPaint(Tab tab) {
++                        if (tab == getActivityTab()) {
++                            syncVerveState();
++                            if (mVerveTabLoadSeedState.get(tab.getId(), 0) == 0) {
++                                mVerveTabLoadSeedState.put(tab.getId(), 1);
++                            }
++                            probeVerveEdgeColors(true);
++                        }
++                    }
++
++                    @Override
++                    public void onLoadStopped(Tab tab, boolean toDifferentDocument) {
++                        if (tab == getActivityTab()) {
++                            syncVerveState();
++                            if (!toDifferentDocument) {
++                                mVerveProbeHandler.postDelayed(() -> probeVerveEdgeColors(true), 250L);
++                            }
++                        }
++                    }
++
++                    @Override
++                    public void onPageLoadFailed(Tab tab, int errorCode) {
++                        if (tab == getActivityTab()) {
++                            syncVerveState();
++                        }
++                    }
++
++                    @Override
 +                    public void onPageLoadFinished(Tab tab, org.chromium.url.GURL url) {
-+                        if (tab == getActivityTab()) syncVerveState();
++                        if (tab == getActivityTab()) {
++                            if (mVerveLoadSeedFallbackRunner != null) {
++                                mVerveProbeHandler.removeCallbacks(mVerveLoadSeedFallbackRunner);
++                            }
++                            syncVerveState();
++                            if (mVerveTabLoadSeedState.get(tab.getId(), 0) == 0) {
++                                scheduleVerveLoadSeed(tab);
++                            }
++                        }
++                    }
++
++                    @Override
++                    public void onDestroyed(Tab tab) {
++                        if (tab != null) {
++                            int tabId = tab.getId();
++                            mVerveLastTabHost.remove(tabId);
++                            mVerveLastTabMetaHex.remove(tabId);
++                            mVerveTabLoadSeedState.delete(tabId);
++                            mVerveTabScrolled.delete(tabId);
++                            VerveOverlayHost.clearTabPageSeedColor(tabId);
++                        }
 +                    }
 +
 +                    @Override
@@ -545,7 +889,7 @@ index 911a9ad0f8..8705e6e773 100644
              TabbedStartupCoordinator.onNativeInitialized(originalProfile);
  
              // Observe BOTTOM_BAR_ENABLED when the Settings toggle or the education flow (where
-@@ -3722,6 +4158,98 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3722,6 +4387,97 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
          mContentContainer = findViewById(android.R.id.content);
          mControlContainer = findViewById(R.id.control_container);
@@ -553,7 +897,6 @@ index 911a9ad0f8..8705e6e773 100644
 +            mControlContainer.setSuppressForVerve(true);
 +        }
 +        if (mRootUiCoordinator != null && mRootUiCoordinator.getBottomControlsStacker() != null) {
-+            VerveOverlayHost.setBottomLayerActiveListener(active -> org.chromium.chrome.browser.fullscreen.BrowserControlsManager.sVerveAllowBottomControls = active);
 +            VerveOverlayHost.setBottomBarRescanListener(() -> {
 +                mVerveProbeHandler.removeCallbacks(mVerveSettledBottomBarScanRunner);
 +                mVerveProbeHandler.postDelayed(mVerveSettledBottomBarScanRunner, 280L);
@@ -644,7 +987,7 @@ index 911a9ad0f8..8705e6e773 100644
          if (mControlContainer != null) {
              mControlContainer.setXrSpaceModeObservableSupplierMaybe(
                      getXrSpaceModeObservableSupplier());
-@@ -5723,6 +6251,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -5723,6 +6479,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
      @Override
      @SuppressWarnings("NullAway")
      public void onDestroyInternal() {
@@ -706,36 +1049,19 @@ index 3e21681f31..dd107c18c3 100644
              };
  }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
-index a4ff98b72f..fe162ac648 100644
+index a4ff98b72f..9dcf2d4715 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
-@@ -107,6 +107,9 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -107,6 +107,8 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      private @Nullable TabModelSelectorTabObserver mTabControlsObserver;
      private @Nullable ControlContainer mControlContainer;
 +    public static boolean sVerveHideNativeControls = true;
-+    public static boolean sVerveAllowBottomControls;
 +
      private int mTopControlsHeight;
      private int mTopControlsMinHeight;
      private int mBottomControlsHeight;
-@@ -514,6 +517,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
- 
-     @Override
-     public void setBottomControlsHeight(int bottomControlsHeight, int bottomControlsMinHeight) {
-+        if (sVerveHideNativeControls && !sVerveAllowBottomControls) { bottomControlsHeight = 0; bottomControlsMinHeight = 0; }
-         if (mBottomControlsHeight == bottomControlsHeight
-                 && mBottomControlsMinHeight == bottomControlsMinHeight) {
-             return;
-@@ -556,6 +560,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
- 
-     @Override
-     public void setBottomControlsAdditionalHeight(int height) {
-+        if (sVerveHideNativeControls && !sVerveAllowBottomControls) { height = 0; }
-         mBottomControlsAdditionalHeight = height;
-     }
- 
-@@ -583,6 +588,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -583,6 +585,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public void setTopControlsHeight(int topControlsHeight, int topControlsMinHeight) {
@@ -743,7 +1069,7 @@ index a4ff98b72f..fe162ac648 100644
          if (mTopControlsHeight == topControlsHeight
                  && mTopControlsMinHeight == topControlsMinHeight) {
              return;
-@@ -622,11 +628,13 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -622,11 +625,13 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public int getTopControlsHeight() {
@@ -757,7 +1083,7 @@ index a4ff98b72f..fe162ac648 100644
          if (mControlContainer == null) {
              return 0;
          } else {
-@@ -636,16 +644,19 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
+@@ -636,6 +641,7 @@ public class BrowserControlsManager implements ActivityStateListener, BrowserCon
  
      @Override
      public int getTopControlsMinHeight() {
@@ -765,18 +1091,36 @@ index a4ff98b72f..fe162ac648 100644
          return mTopControlsMinHeight;
      }
  
-     @Override
-     public int getBottomControlsHeight() {
-+        if (sVerveHideNativeControls && !sVerveAllowBottomControls) return 0;
-         return mBottomControlsHeight;
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java b/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
+index 61ab6004c8..6da7cadd1b 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/homepage/HomepageManager.java
+@@ -180,10 +180,10 @@ public class HomepageManager
+      * @return Whether to close the app when the user has zero tabs.
+      */
+     public boolean shouldCloseAppWithZeroTabs() {
+-        // If the current homepage is the NTP, this will return true, regardless of the value of
+-        // isIncognito.
++        GURL zeroTabUrl = getHomepageGurlForZeroTabs(/* isIncognito= */ false);
+         return isHomepageEnabled()
+-                && !UrlUtilities.isNtpUrl(getHomepageGurlForZeroTabs(/* isIncognito= */ false));
++                && !UrlUtilities.isNtpUrl(zeroTabUrl)
++                && !"about:blank".equals(zeroTabUrl.getSpec());
      }
  
-     @Override
-     public int getBottomControlsMinHeight() {
-+        if (sVerveHideNativeControls && !sVerveAllowBottomControls) return 0;
-         return mBottomControlsMinHeight;
+     /**
+@@ -599,9 +599,9 @@ public class HomepageManager
+     /**
+      * Returns a GURL representing the NTP. This GURL can be used prior to native initialization.
+      */
++    @SuppressWarnings("UnusedVariable")
+     private static GURL getNtpUrl(boolean isIncognito) {
+-        UrlConstantResolver resolver = isIncognito ? getIncognitoResolver() : getOriginalResolver();
+-        return resolver.getNtpGurl();
++        return new GURL("about:blank");
      }
  
+     /**
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageLayout.java b/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageLayout.java
 index f695bef7c2..b749279bfb 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ntp/NewTabPageLayout.java
@@ -888,6 +1232,19 @@ index 1277222724..09a6d69a73 100644
          // Similar to ToolbarPositionController#isToolbarPositionCustomizationEnabled(), except
          // - no CCT checks (settings are not accessible from CCTs),
          // - showing on Foldables in unfolded (open) state.
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java
+index e96ddeef1d..c857080e83 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java
+@@ -99,7 +99,7 @@ public class ChromeTabCreator implements TabCreator, NeedsTabModel, NeedsTabMode
+ 
+     @Override
+     public void launchNtp(@TabLaunchType int type) {
+-        TabCreatorUtil.launchNtp(this, getProfile(), type);
++        launchUrl("about:blank", type);
+     }
+ 
+     private Profile getProfile() {
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
 index 043a7da9fb..8273b2d069 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
@@ -904,7 +1261,7 @@ index 043a7da9fb..8273b2d069 100644
          return mBottomControlsStacker;
      }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
-index 34fbb621f5..2a5e6e95b5 100644
+index 34fbb621f5..dbac25a306 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ui/system/StatusBarColorController.java
 @@ -132,6 +132,18 @@ public class StatusBarColorController
@@ -926,7 +1283,37 @@ index 34fbb621f5..2a5e6e95b5 100644
      private final @ColorInt int mIncognitoDefaultThemeColor;
      private final @ColorInt int mActiveOmniboxDefaultColor;
      private final @ColorInt int mIncognitoActiveOmniboxColor;
-@@ -220,6 +232,7 @@ public class StatusBarColorController
+@@ -155,6 +167,7 @@ public class StatusBarColorController
+     private CallbackController mCallbackController = new CallbackController();
+     private @Nullable Tab mCurrentTab;
+     private boolean mIsIncognitoBranded;
++    private boolean mIsInOverviewMode;
+     private boolean mIsOmniboxFocused;
+     private boolean mAreSuggestionsScrolled;
+ 
+@@ -177,11 +190,21 @@ public class StatusBarColorController
+ 
+     private final LayoutStateObserver mLayoutStateObserver =
+             new LayoutStateObserver() {
++                @Override
++                public void onStartedShowing(@LayoutType int layoutType) {
++                    if (layoutType != LayoutType.HUB) {
++                        return;
++                    }
++                    mIsInOverviewMode = true;
++                    updateStatusBarColor();
++                }
++
+                 @Override
+                 public void onFinishedHiding(@LayoutType int layoutType) {
+                     if (layoutType != LayoutType.HUB) {
+                         return;
+                     }
++                    mIsInOverviewMode = false;
+                     updateStatusBarColor();
+                 }
+             };
+@@ -220,6 +243,7 @@ public class StatusBarColorController
          mAllowToolbarColorOnTablets = false;
          mOverviewColorSupplier = overviewColorSupplier;
          mBrowserControlsStateProvider = browserControlsStateProvider;
@@ -934,18 +1321,18 @@ index 34fbb621f5..2a5e6e95b5 100644
  
          mStandardDefaultThemeColor =
                  ChromeColors.getDefaultThemeColor(activity, /* isIncognito= */ false);
-@@ -639,6 +652,10 @@ public class StatusBarColorController
+@@ -639,6 +663,10 @@ public class StatusBarColorController
              return mBackgroundColorForNtp;
          }
  
-+        if (sVerveSampledTopColor != null) {
++        if (sVerveSampledTopColor != null && !mIsInOverviewMode) {
 +            return (sVerveSampledTopColor & 0x00FFFFFF) | 0xFF000000;
 +        }
 +
          // Return status bar color to match the toolbar.
          // If the flag is enabled, we will use the toolbar color.
          if (mToolbarColorChanged && !isBottomBarEnabledAndBottomControls()) return mToolbarColor;
-@@ -704,6 +721,9 @@ public class StatusBarColorController
+@@ -704,6 +732,9 @@ public class StatusBarColorController
              @ColorInt int color,
              boolean forceLightIconColor,
              @ColorInt int taskDescriptionBackgroundColor) {
@@ -956,7 +1343,7 @@ index 34fbb621f5..2a5e6e95b5 100644
          final View root = window.getDecorView().getRootView();
          boolean needsDarkStatusBarIcons = !ColorUtils.shouldUseLightForegroundOnBackground(color);
 diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
-index 5efaff6189..73975924c5 100644
+index 5efaff6189..014cab4c67 100644
 --- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
 +++ b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStacker.java
 @@ -54,6 +54,7 @@ public class BottomControlsStacker implements BrowserControlsStateProvider.Obser
@@ -983,6 +1370,26 @@ index 5efaff6189..73975924c5 100644
                  LayerType.BOTTOM_CHIN,
                  LayerType.TEST_BOTTOM_LAYER
              };
+@@ -154,6 +157,19 @@ public class BottomControlsStacker implements BrowserControlsStateProvider.Obser
+     // Whether #requestLayerUpdate should only recompute layer sizes without pushing them to the
+     // sizer. See #runWithDeferredHeightUpdates.
+     private boolean mDeferHeightUpdates;
++    private boolean mVerveOverlayActive;
++
++    /** Sets whether the Verve floating toolbar overlay is active in this stacker. */
++    public void setVerveOverlayActive(boolean active) {
++        if (mVerveOverlayActive == active) return;
++        mVerveOverlayActive = active;
++        requestLayerUpdate(false);
++    }
++
++    /** Returns whether the Verve floating toolbar overlay is active in this stacker. */
++    public boolean isVerveOverlayActive() {
++        return mVerveOverlayActive;
++    }
+ 
+     // The heights of each layer at their fully shown positions.
+     private final SparseIntArray mLayerRestingOffsets = new SparseIntArray(STACK_ORDER.length);
 diff --git a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStackerUnitTest.java b/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStackerUnitTest.java
 index 761c9ade12..1fbcf927df 100644
 --- a/chrome/browser/browser_controls/android/java/src/org/chromium/chrome/browser/browser_controls/BottomControlsStackerUnitTest.java
@@ -1032,6 +1439,803 @@ index 761c9ade12..1fbcf927df 100644
 +        assertLayerYOffset(verveToolbar, 160);
 +    }
  }
+diff --git a/chrome/browser/hub/BUILD.gn b/chrome/browser/hub/BUILD.gn
+index 9488fe2924..bdaf6672f1 100644
+--- a/chrome/browser/hub/BUILD.gn
++++ b/chrome/browser/hub/BUILD.gn
+@@ -69,6 +69,7 @@ android_library("java") {
+     "android/java/src/org/chromium/chrome/browser/hub/Pane.java",
+     "android/java/src/org/chromium/chrome/browser/hub/PaneHubController.java",
+     "android/java/src/org/chromium/chrome/browser/hub/PaneId.java",
++    "android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarState.java",
+     "android/java/src/org/chromium/chrome/browser/hub/PaneListBuilder.java",
+     "android/java/src/org/chromium/chrome/browser/hub/PaneLookup.java",
+     "android/java/src/org/chromium/chrome/browser/hub/PaneManager.java",
+diff --git a/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarState.java b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarState.java
+new file mode 100644
+index 0000000000..254b013ea1
+--- /dev/null
++++ b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarState.java
+@@ -0,0 +1,51 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++package org.chromium.chrome.browser.hub;
++
++import org.chromium.base.supplier.NonNullObservableSupplier;
++import org.chromium.base.supplier.ObservableSuppliers;
++import org.chromium.base.supplier.SettableNonNullObservableSupplier;
++import org.chromium.build.annotations.NullMarked;
++
++/** Shared visibility and mode suppliers for the Hub bottom toolbar across public Hub callers. */
++@NullMarked
++public final class HubBottomToolbarState {
++    private static final SettableNonNullObservableSupplier<Boolean> sSelectionModeVisibleSupplier =
++            ObservableSuppliers.createNonNull(false);
++    private static final SettableNonNullObservableSupplier<Boolean> sSearchActiveSupplier =
++            ObservableSuppliers.createNonNull(false);
++    private static final SettableNonNullObservableSupplier<Boolean>
++            sBottomBarCurrentlyVisibleSupplier = ObservableSuppliers.createNonNull(false);
++
++    private HubBottomToolbarState() {}
++
++    public static void setSelectionModeVisible(boolean visible) {
++        sSelectionModeVisibleSupplier.set(visible);
++    }
++
++    public static NonNullObservableSupplier<Boolean> getSelectionModeVisibleSupplier() {
++        return sSelectionModeVisibleSupplier;
++    }
++
++    public static void setSearchActive(boolean active) {
++        sSearchActiveSupplier.set(active);
++    }
++
++    public static NonNullObservableSupplier<Boolean> getSearchActiveSupplier() {
++        return sSearchActiveSupplier;
++    }
++
++    public static void setBottomBarCurrentlyVisible(boolean visible) {
++        sBottomBarCurrentlyVisibleSupplier.set(visible);
++    }
++
++    public static boolean isBottomBarCurrentlyVisible() {
++        return Boolean.TRUE.equals(sBottomBarCurrentlyVisibleSupplier.get());
++    }
++
++    public static NonNullObservableSupplier<Boolean> getBottomBarCurrentlyVisibleSupplier() {
++        return sBottomBarCurrentlyVisibleSupplier;
++    }
++}
+diff --git a/chrome/browser/hub/internal/BUILD.gn b/chrome/browser/hub/internal/BUILD.gn
+index acf9ecc698..2035b810c1 100644
+--- a/chrome/browser/hub/internal/BUILD.gn
++++ b/chrome/browser/hub/internal/BUILD.gn
+@@ -36,6 +36,7 @@ android_library("java") {
+     "android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarProperties.java",
+     "android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarView.java",
+     "android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarViewBinder.java",
++    "android/java/src/org/chromium/chrome/browser/hub/VerveHubBottomToolbarDelegate.java",
+     "android/java/src/org/chromium/chrome/browser/hub/HubColorBlendAnimatorSetHelper.java",
+     "android/java/src/org/chromium/chrome/browser/hub/HubColorMixerImpl.java",
+     "android/java/src/org/chromium/chrome/browser/hub/HubColorSchemeUpdate.java",
+@@ -86,6 +87,9 @@ android_library("java") {
+     "//chrome/browser/ui/android/actions:java",
+     "//chrome/browser/ui/android/bars_common:java",
+     "//chrome/browser/ui/android/bottombar:java",
++    "//third_party/androidx:androidx_appcompat_appcompat_java",
++    "//chrome/browser/settings:java",
++    "//components/browser_ui/settings/android:java",
+     "//chrome/browser/ui/android/edge_to_edge:factory_java",
+     "//chrome/browser/ui/android/edge_to_edge:java",
+     "//chrome/browser/ui/android/layouts:java",
+@@ -117,6 +121,7 @@ android_library("java") {
+ 
+ android_resources("java_resources") {
+   sources = [
++    "android/res/drawable/ic_layers_24dp.xml",
+     "android/res/color-night/hub_search_box_bg_color.xml",
+     "android/res/color/hub_action_button_disabled_background_color.xml",
+     "android/res/color/hub_action_button_disabled_icon_color.xml",
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubActionButtonHelper.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubActionButtonHelper.java
+index d18c476ac9..70654e9940 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubActionButtonHelper.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubActionButtonHelper.java
+@@ -43,8 +43,70 @@ public class HubActionButtonHelper {
+                     resources.getDimensionPixelSize(R.dimen.hub_toolbar_action_button_size);
+ 
+             ViewGroup.LayoutParams params = (ViewGroup.LayoutParams) button.getLayoutParams();
+-            params.width = buttonSize;
+-            params.height = buttonSize;
++            if (button.getId() == R.id.hub_bottom_action_button) {
++                android.util.DisplayMetrics dm = button.getResources().getDisplayMetrics();
++                params.width = Math.round(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, 80, dm));
++                params.height = Math.round(android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, 64, dm));
++                if (button instanceof com.google.android.material.button.MaterialButton) {
++                    com.google.android.material.button.MaterialButton mb =
++                            (com.google.android.material.button.MaterialButton) button;
++                    final int unpressedRadiusPx = Math.round(
++                            android.util.TypedValue.applyDimension(
++                                    android.util.TypedValue.COMPLEX_UNIT_DIP, 100, dm));
++                    final int pressedRadiusPx = Math.round(
++                            android.util.TypedValue.applyDimension(
++                                    android.util.TypedValue.COMPLEX_UNIT_DIP, 16, dm));
++                    mb.setCornerRadius(unpressedRadiusPx);
++                    mb.setGravity(android.view.Gravity.CENTER);
++                    android.graphics.drawable.Drawable startDrawable =
++                            mb.getCompoundDrawablesRelative()[0];
++                    if (startDrawable != null) {
++                        int iconW = startDrawable.getIntrinsicWidth();
++                        if (iconW <= 0) {
++                            iconW = Math.round(
++                                    android.util.TypedValue.applyDimension(
++                                            android.util.TypedValue.COMPLEX_UNIT_DIP, 24, dm));
++                        }
++                        int padH = Math.max(0, (params.width - iconW) / 2);
++                        mb.setPaddingRelative(padH, 0, padH, 0);
++                    } else {
++                        mb.setPaddingRelative(0, 0, 0, 0);
++                        mb.setIconGravity(
++                                com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START);
++                        mb.setIconPadding(0);
++                    }
++                    if (mb.getTag(R.id.hub_bottom_action_button) == null) {
++                        mb.setTag(R.id.hub_bottom_action_button, true);
++                        mb.setOnTouchListener((v, event) -> {
++                            int action = event.getActionMasked();
++                            if (action == android.view.MotionEvent.ACTION_DOWN
++                                    || action == android.view.MotionEvent.ACTION_UP
++                                    || action == android.view.MotionEvent.ACTION_CANCEL) {
++                                Object prev = mb.getTag(R.id.hub_bottom_action_button);
++                                if (prev instanceof android.animation.ValueAnimator) {
++                                    ((android.animation.ValueAnimator) prev).cancel();
++                                }
++                                boolean down = action == android.view.MotionEvent.ACTION_DOWN;
++                                android.animation.ValueAnimator anim =
++                                        android.animation.ValueAnimator.ofInt(
++                                                mb.getCornerRadius(),
++                                                down ? pressedRadiusPx : unpressedRadiusPx);
++                                anim.setDuration(down ? 120 : 160);
++                                anim.setInterpolator(
++                                        new android.view.animation.PathInterpolator(0.2f, 0f, 0f, 1f));
++                                anim.addUpdateListener(
++                                        a -> mb.setCornerRadius((Integer) a.getAnimatedValue()));
++                                mb.setTag(R.id.hub_bottom_action_button, anim);
++                                anim.start();
++                            }
++                            return false;
++                        });
++                    }
++                }
++            } else {
++                params.width = buttonSize;
++                params.height = buttonSize;
++            }
+ 
+             button.setLayoutParams(params);
+         }
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarDelegateFactory.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarDelegateFactory.java
+index b1895fe90c..fb91bca620 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarDelegateFactory.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarDelegateFactory.java
+@@ -10,6 +10,7 @@ import org.chromium.base.ResettersForTesting;
+ import org.chromium.base.supplier.NonNullObservableSupplier;
+ import org.chromium.base.supplier.NullableObservableSupplier;
+ import org.chromium.base.supplier.ObservableSuppliers;
++import org.chromium.base.supplier.SettableNonNullObservableSupplier;
+ import org.chromium.build.annotations.NullMarked;
+ import org.chromium.build.annotations.Nullable;
+ import org.chromium.chrome.browser.tab.Tab;
+@@ -30,6 +31,50 @@ public class HubBottomToolbarDelegateFactory {
+     /** Test-only override for the delegate instance. */
+     private static @Nullable HubBottomToolbarDelegate sDelegateForTesting;
+ 
++    private static boolean sBottomBarEnabledForSession;
++    private static final SettableNonNullObservableSupplier<Boolean> sSelectionModeVisibleSupplier =
++            ObservableSuppliers.createNonNull(false);
++    private static final SettableNonNullObservableSupplier<Boolean> sSearchActiveSupplier =
++            ObservableSuppliers.createNonNull(false);
++    private static final SettableNonNullObservableSupplier<Boolean> sBottomBarCurrentlyVisibleSupplier =
++            ObservableSuppliers.createNonNull(false);
++
++    public static void setBottomBarEnabledForSession(boolean enabled) {
++        sBottomBarEnabledForSession = enabled;
++    }
++
++    public static boolean isBottomBarEnabledForSession() {
++        return sBottomBarEnabledForSession;
++    }
++
++    public static void setSelectionModeVisible(boolean visible) {
++        sSelectionModeVisibleSupplier.set(visible);
++    }
++
++    public static NonNullObservableSupplier<Boolean> getSelectionModeVisibleSupplier() {
++        return sSelectionModeVisibleSupplier;
++    }
++
++    public static void setSearchActive(boolean active) {
++        sSearchActiveSupplier.set(active);
++    }
++
++    public static NonNullObservableSupplier<Boolean> getSearchActiveSupplier() {
++        return sSearchActiveSupplier;
++    }
++
++    public static void setBottomBarCurrentlyVisible(boolean visible) {
++        sBottomBarCurrentlyVisibleSupplier.set(visible);
++    }
++
++    public static boolean isBottomBarCurrentlyVisible() {
++        return Boolean.TRUE.equals(sBottomBarCurrentlyVisibleSupplier.get());
++    }
++
++    public static NonNullObservableSupplier<Boolean> getBottomBarCurrentlyVisibleSupplier() {
++        return sBottomBarCurrentlyVisibleSupplier;
++    }
++
+     /**
+      * Creates a HubBottomToolbarDelegate instance.
+      *
+@@ -57,8 +102,8 @@ public class HubBottomToolbarDelegateFactory {
+             return new HubBottomBarBottomToolbarDelegateImpl(currentTabSupplier, isHidingSupplier);
+         }
+ 
+-        // Downstream implementations can override this method to return their delegate
+-        return null;
++        // Provide the native Hub bottom toolbar delegate on supported form factors.
++        return new VerveHubBottomToolbarDelegate(context);
+     }
+ 
+     /**
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java
+index 39c3fc6d35..77f3f8682f 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java
+@@ -139,7 +139,9 @@ public class HubToolbarCoordinator {
+     }
+ 
+     private void onBottomToolbarVisibilityChange(boolean isVisible) {
+-        mActionButtonCoordinator.onActionButtonVisibilityChange(!isVisible);
++        boolean hideTopActionButton =
++                isVisible || HubBottomToolbarDelegateFactory.isBottomBarEnabledForSession();
++        mActionButtonCoordinator.onActionButtonVisibilityChange(!hideTopActionButton);
+     }
+ 
+     /** Returns the button view for a given pane if present. */
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java
+index 701363cc9d..b4ab23eb19 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java
+@@ -257,6 +257,7 @@ public class HubToolbarMediator {
+ 
+     /** Cleans up observers. */
+     public void destroy() {
++        HubBottomToolbarState.setSearchActive(false);
+         mRemoveReferenceButtonObservers.forEach(Runnable::run);
+         mRemoveReferenceButtonObservers.clear();
+         mPaneManager.getFocusedPaneSupplier().removeObserver(mOnFocusedPaneChange);
+@@ -438,6 +439,7 @@ public class HubToolbarMediator {
+     }
+ 
+     boolean openSearch(boolean fromKeyboardShortcut) {
++        HubBottomToolbarState.setSearchActive(true);
+         if (mIgnoreSearchBoxClicks) return false;
+ 
+         Pane focusedPane = mPaneManager.getFocusedPaneSupplier().get();
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/VerveHubBottomToolbarDelegate.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/VerveHubBottomToolbarDelegate.java
+new file mode 100644
+index 0000000000..a89be8c93f
+--- /dev/null
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/VerveHubBottomToolbarDelegate.java
+@@ -0,0 +1,289 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++package org.chromium.chrome.browser.hub;
++
++import static org.chromium.chrome.browser.hub.HubAnimationConstants.PANE_COLOR_BLEND_ANIMATION_DURATION_MS;
++
++import android.content.Context;
++import android.content.res.ColorStateList;
++import android.graphics.Color;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.Button;
++
++import androidx.appcompat.widget.TooltipCompat;
++import androidx.core.graphics.ColorUtils;
++import androidx.core.graphics.Insets;
++import androidx.core.view.ViewCompat;
++import androidx.core.view.WindowInsetsCompat;
++import androidx.core.widget.ImageViewCompat;
++
++import org.chromium.base.Callback;
++import org.chromium.base.supplier.NonNullObservableSupplier;
++import org.chromium.base.supplier.NullableObservableSupplier;
++import org.chromium.base.supplier.ObservableSuppliers;
++import org.chromium.base.supplier.SettableNonNullObservableSupplier;
++import org.chromium.build.annotations.NullMarked;
++import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
++import org.chromium.chrome.browser.ui.actions.button.DisplayButtonData;
++import org.chromium.ui.base.DeviceFormFactor;
++import org.chromium.ui.widget.ChromeImageButton;
++
++/**
++ * Hub bottom toolbar delegate providing Tab Groups (left), the native Material 3 Expressive
++ * primary action button (center), and Settings (right).
++ */
++@NullMarked
++public class VerveHubBottomToolbarDelegate implements HubBottomToolbarDelegate {
++    private static final int LIGHT_THEME_ICON_COLOR = 0xFF1F1F1F;
++
++    private final boolean mEnabled;
++    private final SettableNonNullObservableSupplier<Boolean> mVisibilitySupplier;
++    private final HubColorMixerRegistrationHelper mColorMixerHelper =
++            new HubColorMixerRegistrationHelper();
++
++    private final Callback<@Nullable Pane> mFocusedPaneObserver = this::onFocusedPaneChanged;
++    private final Callback<@Nullable View> mOverlayViewObserver = this::onOverlayViewChanged;
++    private final Callback<Boolean> mSelectionModeObserver = this::onSelectionModeChanged;
++    private final Callback<Boolean> mSearchActiveObserver = this::onSearchActiveChanged;
++
++    private @Nullable HubBottomToolbarView mBottomToolbarView;
++    private @Nullable HubActionButtonCoordinator mActionButtonCoordinator;
++    private @Nullable PaneManager mPaneManager;
++    private @Nullable NullableObservableSupplier<View> mOverlayViewSupplier;
++    private @Nullable ChromeImageButton mTabGroupsButton;
++    private @Nullable ChromeImageButton mSettingsButton;
++
++    private boolean mOverlayVisible;
++    private boolean mSelectionModeVisible;
++    private boolean mSearchActive;
++    private boolean mImeVisible;
++
++    public VerveHubBottomToolbarDelegate(Context context) {
++        mEnabled = !DeviceFormFactor.isNonMultiDisplayContextOnTablet(context);
++        mVisibilitySupplier = ObservableSuppliers.createNonNull(mEnabled);
++        HubBottomToolbarDelegateFactory.setBottomBarEnabledForSession(mEnabled);
++        HubBottomToolbarState.setBottomBarCurrentlyVisible(mEnabled);
++    }
++
++    @Override
++    public @Nullable HubBottomToolbarView initializeBottomToolbarView(
++            Context context,
++            ViewGroup container,
++            PaneManager paneManager,
++            HubColorMixer hubColorMixer) {
++        if (!mEnabled) {
++            return null;
++        }
++
++        mPaneManager = paneManager;
++        mBottomToolbarView =
++                (HubBottomToolbarView)
++                        LayoutInflater.from(context)
++                                .inflate(R.layout.hub_bottom_toolbar_layout, container, false);
++        container.addView(mBottomToolbarView);
++
++        View row = mBottomToolbarView.findViewById(R.id.hub_bottom_toolbar_row);
++        if (row != null) {
++            row.setVisibility(View.VISIBLE);
++            final int baseStartPadding = row.getPaddingStart();
++            final int baseEndPadding = row.getPaddingEnd();
++            final int topPadding = row.getPaddingTop();
++            final int bottomPadding = row.getPaddingBottom();
++
++            ViewCompat.setOnApplyWindowInsetsListener(
++                    mBottomToolbarView,
++                    (v, insets) -> {
++                        Insets sysBars =
++                                insets.getInsets(
++                                        WindowInsetsCompat.Type.systemBars()
++                                                | WindowInsetsCompat.Type.displayCutout());
++                        row.setPaddingRelative(
++                                baseStartPadding + sysBars.left,
++                                topPadding,
++                                baseEndPadding + sysBars.right,
++                                bottomPadding);
++
++                        boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
++                        if (mImeVisible != imeVisible) {
++                            mImeVisible = imeVisible;
++                            updateVisibility();
++                        }
++                        return insets;
++                    });
++            ViewCompat.requestApplyInsets(mBottomToolbarView);
++            mBottomToolbarView
++                    .getViewTreeObserver()
++                    .addOnWindowFocusChangeListener(
++                            hasFocus -> {
++                                if (hasFocus) {
++                                    HubBottomToolbarState.setSearchActive(false);
++                                }
++                            });
++        }
++
++        // Center: exact native Material 3 Expressive "+" action button coordinator.
++        Button actionButton = mBottomToolbarView.findViewById(R.id.hub_bottom_action_button);
++        if (actionButton != null) {
++            mActionButtonCoordinator =
++                    new HubActionButtonCoordinator(
++                            actionButton, mBottomToolbarView, paneManager, hubColorMixer);
++        }
++
++        // Left: Tab Groups pane toggle.
++        mTabGroupsButton = mBottomToolbarView.findViewById(R.id.hub_bottom_tab_groups_button);
++        if (mTabGroupsButton != null) {
++            CharSequence tabGroupsLabel = resolveTabGroupsContentDescription(context, paneManager);
++            mTabGroupsButton.setContentDescription(tabGroupsLabel);
++            TooltipCompat.setTooltipText(mTabGroupsButton, tabGroupsLabel);
++            mTabGroupsButton.setOnClickListener(
++                    v -> {
++                        Pane focused = paneManager.getFocusedPaneSupplier().get();
++                        if (focused != null && focused.getPaneId() == PaneId.TAB_GROUPS) {
++                            paneManager.focusPane(PaneId.TAB_SWITCHER);
++                        } else {
++                            paneManager.focusPane(PaneId.TAB_GROUPS);
++                        }
++                    });
++        }
++
++        // Right: Settings entry point.
++        mSettingsButton = mBottomToolbarView.findViewById(R.id.hub_bottom_settings_button);
++        if (mSettingsButton != null) {
++            mSettingsButton.setOnClickListener(
++                    v ->
++                            SettingsNavigationFactory.createSettingsNavigation(context)
++                                    .startSettings(context));
++        }
++
++        // Keep side icons high-contrast across Normal and Incognito Hub color schemes.
++        HubViewColorBlend iconBlend =
++                new SingleHubViewColorBlend(
++                        PANE_COLOR_BLEND_ANIMATION_DURATION_MS,
++                        colorScheme -> HubColors.getHubBottomToolbarColor(context, colorScheme),
++                        this::applySideButtonTintForBackground);
++        mColorMixerHelper.registerBlend(iconBlend);
++        mColorMixerHelper.setColorMixer(hubColorMixer);
++
++        paneManager.getFocusedPaneSupplier().addSyncObserverAndPostIfNonNull(mFocusedPaneObserver);
++
++        mOverlayViewSupplier =
++                paneManager
++                        .getFocusedPaneSupplier()
++                        .createTransitiveNullable(Pane::getHubOverlayViewSupplier);
++        mOverlayViewSupplier.addSyncObserverAndPostIfNonNull(mOverlayViewObserver);
++
++        HubBottomToolbarState.getSelectionModeVisibleSupplier()
++                .addSyncObserverAndPostIfNonNull(mSelectionModeObserver);
++        HubBottomToolbarState.getSearchActiveSupplier()
++                .addSyncObserverAndPostIfNonNull(mSearchActiveObserver);
++
++        updateVisibility();
++        return mBottomToolbarView;
++    }
++
++    @Override
++    public boolean isBottomToolbarEnabled() {
++        return mEnabled;
++    }
++
++    @Override
++    public NonNullObservableSupplier<Boolean> getBottomToolbarVisibilitySupplier() {
++        return mVisibilitySupplier;
++    }
++
++    @Override
++    public void attachBottomBarView(View view) {}
++
++    @Override
++    public void destroy() {
++        HubBottomToolbarDelegateFactory.setBottomBarEnabledForSession(false);
++        HubBottomToolbarState.setBottomBarCurrentlyVisible(false);
++        HubBottomToolbarState.getSelectionModeVisibleSupplier()
++                .removeObserver(mSelectionModeObserver);
++        HubBottomToolbarState.getSearchActiveSupplier()
++                .removeObserver(mSearchActiveObserver);
++
++        if (mOverlayViewSupplier != null) {
++            mOverlayViewSupplier.removeObserver(mOverlayViewObserver);
++            mOverlayViewSupplier = null;
++        }
++        if (mPaneManager != null) {
++            mPaneManager.getFocusedPaneSupplier().removeObserver(mFocusedPaneObserver);
++            mPaneManager = null;
++        }
++        if (mActionButtonCoordinator != null) {
++            mActionButtonCoordinator.destroy();
++            mActionButtonCoordinator = null;
++        }
++        mColorMixerHelper.setColorMixer(null);
++        mBottomToolbarView = null;
++        mTabGroupsButton = null;
++        mSettingsButton = null;
++    }
++
++    private void onFocusedPaneChanged(@Nullable Pane focusedPane) {
++        if (mTabGroupsButton != null) {
++            boolean isTabGroups =
++                    focusedPane != null && focusedPane.getPaneId() == PaneId.TAB_GROUPS;
++            mTabGroupsButton.setSelected(isTabGroups);
++            mTabGroupsButton.setAlpha(isTabGroups ? 1.0f : 0.85f);
++        }
++    }
++
++    private void onOverlayViewChanged(@Nullable View overlayView) {
++        mOverlayVisible = overlayView != null;
++        updateVisibility();
++    }
++
++    private void onSelectionModeChanged(Boolean isSelectionModeVisible) {
++        mSelectionModeVisible = Boolean.TRUE.equals(isSelectionModeVisible);
++        updateVisibility();
++    }
++
++    private void onSearchActiveChanged(Boolean isSearchActive) {
++        mSearchActive = Boolean.TRUE.equals(isSearchActive);
++        updateVisibility();
++    }
++
++    private void updateVisibility() {
++        boolean visible =
++                mEnabled
++                        && !mOverlayVisible
++                        && !mSelectionModeVisible
++                        && !mSearchActive
++                        && !mImeVisible;
++        mVisibilitySupplier.set(visible);
++        HubBottomToolbarState.setBottomBarCurrentlyVisible(visible);
++    }
++
++    private void applySideButtonTintForBackground(int backgroundColor) {
++        int iconColor =
++                ColorUtils.calculateLuminance(backgroundColor) < 0.5
++                        ? Color.WHITE
++                        : LIGHT_THEME_ICON_COLOR;
++        ColorStateList tint = ColorStateList.valueOf(iconColor);
++        if (mTabGroupsButton != null) {
++            ImageViewCompat.setImageTintList(mTabGroupsButton, tint);
++        }
++        if (mSettingsButton != null) {
++            ImageViewCompat.setImageTintList(mSettingsButton, tint);
++        }
++    }
++
++    private static CharSequence resolveTabGroupsContentDescription(
++            Context context, PaneManager paneManager) {
++        Pane tabGroupsPane = paneManager.getPaneForId(PaneId.TAB_GROUPS);
++        if (tabGroupsPane != null) {
++            DisplayButtonData buttonData = tabGroupsPane.getReferenceButtonDataSupplier().get();
++            if (buttonData != null) {
++                return buttonData.resolveContentDescription(context);
++            }
++        }
++        return "Tab groups";
++    }
++}
+diff --git a/chrome/browser/hub/internal/android/res/drawable/ic_layers_24dp.xml b/chrome/browser/hub/internal/android/res/drawable/ic_layers_24dp.xml
+new file mode 100644
+index 0000000000..7d77d10af0
+--- /dev/null
++++ b/chrome/browser/hub/internal/android/res/drawable/ic_layers_24dp.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++Copyright 2026 The Chromium Authors
++Use of this source code is governed by a BSD-style license that can be
++found in the LICENSE file.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@android:color/white"
++        android:pathData="M11.99,18.54l-7.37,-5.73L3,14.07l9,7 9,-7 -1.63,-1.27 -7.38,5.74zM12,16l7.36,-5.73L21,9l-9,-7 -9,7 1.63,1.27L12,16z" />
++</vector>
+diff --git a/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml b/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml
+index 52dfca8708..fd921b430d 100644
+--- a/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml
++++ b/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml
+@@ -6,9 +6,73 @@ found in the LICENSE file.
+ -->
+ <org.chromium.chrome.browser.hub.HubBottomToolbarView
+     xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:app="http://schemas.android.com/apk/res-auto"
+     xmlns:tools="http://schemas.android.com/tools"
+     android:id="@+id/hub_bottom_toolbar"
+     android:layout_width="match_parent"
+     android:layout_height="wrap_content"
+     android:orientation="vertical">
++
++    <FrameLayout
++        android:id="@+id/hub_bottom_toolbar_row"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:minHeight="72dp"
++        android:paddingHorizontal="16dp"
++        android:paddingVertical="4dp"
++        android:clipChildren="false"
++        android:visibility="gone">
++
++        <LinearLayout
++            android:layout_width="wrap_content"
++            android:layout_height="wrap_content"
++            android:layout_gravity="center"
++            android:gravity="center_vertical"
++            android:baselineAligned="false"
++            android:orientation="horizontal"
++            android:clipChildren="false">
++
++            <org.chromium.ui.widget.ChromeImageButton
++                android:id="@+id/hub_bottom_tab_groups_button"
++                style="@style/ToolbarMenuButton"
++                android:layout_width="@dimen/min_touch_target_size"
++                android:layout_height="@dimen/min_touch_target_size"
++                android:layout_gravity="center_vertical"
++                android:layout_marginEnd="60dp"
++                android:padding="0dp"
++                android:scaleType="center"
++                android:src="@drawable/ic_layers_24dp"
++                app:tint="@color/default_icon_color_tint_list" />
++
++            <Button
++                android:id="@+id/hub_bottom_action_button"
++                style="?attr/newTabButtonStyle"
++                app:materialThemeOverlay="@style/SizeOverlay.Material3Expressive.Button.IconButton.Small.Square"
++                android:layout_width="80dp"
++                android:layout_height="64dp"
++                android:layout_gravity="center_vertical"
++                android:minWidth="80dp"
++                android:minHeight="64dp"
++                android:paddingStart="0dp"
++                android:paddingEnd="0dp"
++                android:insetTop="0dp"
++                android:insetBottom="0dp"
++                app:cornerRadius="100dp"
++                android:visibility="gone" />
++
++            <org.chromium.ui.widget.ChromeImageButton
++                android:id="@+id/hub_bottom_settings_button"
++                style="@style/ToolbarMenuButton"
++                android:layout_width="@dimen/min_touch_target_size"
++                android:layout_height="@dimen/min_touch_target_size"
++                android:layout_gravity="center_vertical"
++                android:layout_marginStart="60dp"
++                android:padding="0dp"
++                android:scaleType="center"
++                android:contentDescription="@string/menu_settings"
++                android:tooltipText="@string/menu_settings"
++                android:src="@drawable/ic_settings_24dp"
++                app:tint="@color/default_icon_color_tint_list" />
++        </LinearLayout>
++    </FrameLayout>
+ </org.chromium.chrome.browser.hub.HubBottomToolbarView>
+diff --git a/chrome/browser/share/BUILD.gn b/chrome/browser/share/BUILD.gn
+index 45e6cf4d9f..4250a58220 100644
+--- a/chrome/browser/share/BUILD.gn
++++ b/chrome/browser/share/BUILD.gn
+@@ -44,6 +44,7 @@ source_set("impl") {
+     "//components/leveldb_proto",
+     "//components/qr_code_generator:bitmap_generator",
+     "//components/shared_highlighting/core/common",
++    "//components/viz/common",
+     "//content/public/browser",
+     "//skia",
+     "//ui/base",
+@@ -57,6 +58,7 @@ source_set("impl") {
+       "default_ranking.cc",
+       "default_ranking_android.cc",
+       "editor_screenshot_task.cc",
++      "verve_surface_probe.cc",
+       "link_to_text_bridge.cc",
+       "qr_code_generator_android.cc",
+       "share_history.cc",
+diff --git a/chrome/browser/share/verve_surface_probe.cc b/chrome/browser/share/verve_surface_probe.cc
+new file mode 100644
+index 0000000000..e1aedf76b7
+--- /dev/null
++++ b/chrome/browser/share/verve_surface_probe.cc
+@@ -0,0 +1,92 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++#include <algorithm>
++#include <cstdint>
++#include <utility>
++
++#include "base/android/jni_android.h"
++#include "base/android/scoped_java_ref.h"
++#include "base/functional/bind.h"
++#include "base/time/time.h"
++#include "chrome/android/chrome_jni_headers/VerveSurfaceProbe_jni.h"
++#include "components/viz/common/frame_sinks/copy_output_result.h"
++#include "content/public/browser/render_widget_host_view.h"
++#include "content/public/browser/web_contents.h"
++#include "third_party/skia/include/core/SkBitmap.h"
++#include "ui/gfx/android/java_bitmap.h"
++#include "ui/gfx/geometry/rect.h"
++#include "ui/gfx/geometry/size.h"
++
++using base::android::JavaRef;
++using base::android::ScopedJavaGlobalRef;
++using base::android::ScopedJavaLocalRef;
++
++namespace {
++
++void OnSurfaceCopyCompleted(
++    ScopedJavaGlobalRef<jobject> j_callback,
++    const content::CopyFromSurfaceResult& result) {
++  JNIEnv* env = base::android::AttachCurrentThread();
++  ScopedJavaLocalRef<jobject> j_bitmap;
++  if (result.has_value() && !result->bitmap.drawsNothing() &&
++      result->bitmap.width() > 0 && result->bitmap.height() > 0) {
++    j_bitmap = gfx::ConvertToJavaBitmap(result->bitmap);
++  }
++  Java_VerveSurfaceProbe_onSurfaceCaptured(env, j_callback, j_bitmap);
++}
++
++}  // namespace
++
++static void JNI_VerveSurfaceProbe_CaptureWebContents(
++    JNIEnv* env,
++    const JavaRef<jobject>& j_web_contents,
++    jint max_width,
++    jint max_height,
++    const JavaRef<jobject>& j_callback) {
++  ScopedJavaGlobalRef<jobject> callback_ref;
++  callback_ref.Reset(env, j_callback);
++
++  content::WebContents* web_contents =
++      content::WebContents::FromJavaWebContents(j_web_contents);
++  if (!web_contents) {
++    Java_VerveSurfaceProbe_onSurfaceCaptured(
++        env, callback_ref, ScopedJavaLocalRef<jobject>());
++    return;
++  }
++
++  content::RenderWidgetHostView* rwhv =
++      web_contents->GetRenderWidgetHostView();
++  if (!rwhv || !rwhv->IsSurfaceAvailableForCopy()) {
++    Java_VerveSurfaceProbe_onSurfaceCaptured(
++        env, callback_ref, ScopedJavaLocalRef<jobject>());
++    return;
++  }
++
++  gfx::Size view_size = rwhv->GetViewBounds().size();
++  if (view_size.IsEmpty()) {
++    Java_VerveSurfaceProbe_onSurfaceCaptured(
++        env, callback_ref, ScopedJavaLocalRef<jobject>());
++    return;
++  }
++
++  int out_w = view_size.width();
++  int out_h = view_size.height();
++  if (max_width > 0 && out_w > max_width) {
++    out_h = std::max(
++        1, static_cast<int>(static_cast<int64_t>(out_h) * max_width / out_w));
++    out_w = max_width;
++  }
++  if (max_height > 0 && out_h > max_height) {
++    out_w = std::max(
++        1, static_cast<int>(static_cast<int64_t>(out_w) * max_height / out_h));
++    out_h = max_height;
++  }
++
++  rwhv->CopyFromSurface(
++      gfx::Rect(), gfx::Size(out_w, out_h), base::Milliseconds(1500),
++      base::BindOnce(&OnSurfaceCopyCompleted, std::move(callback_ref)));
++}
++
++DEFINE_JNI(VerveSurfaceProbe)
 diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
 index aa9ee62e53..5171b2ee5f 100644
 --- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
@@ -1052,6 +2256,188 @@ index aa9ee62e53..5171b2ee5f 100644
          boolean defaultValue = ChromeFeatureList.sAndroidBottomBarDefaultUserEnabled.getValue();
          if (ChromeFeatureList.sAndroidBottomBarUsePinnedDefaultUserEnabled.getValue()) {
              defaultValue =
+diff --git a/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeBottomChinMediator.java b/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeBottomChinMediator.java
+index e674fc7d53..09f27b8fed 100644
+--- a/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeBottomChinMediator.java
++++ b/chrome/browser/ui/android/edge_to_edge/internal/java/src/org/chromium/chrome/browser/ui/edge_to_edge/EdgeToEdgeBottomChinMediator.java
+@@ -330,6 +330,7 @@ class EdgeToEdgeBottomChinMediator
+ 
+     @Override
+     public @LayerVisibility int getLayerVisibility() {
++        if (mBottomControlsStacker.isVerveOverlayActive()) return LayerVisibility.HIDDEN;
+         if (mIsKeyboardVisible && mKeyboardInset > 0) return LayerVisibility.HIDDEN;
+         if (mIsPagedOptedIntoEdgeToEdge || !mDefaultVisibility) {
+             return LayerVisibility.VISIBLE_IF_OTHERS_VISIBLE;
+diff --git a/chrome/browser/ui/android/night_mode/BUILD.gn b/chrome/browser/ui/android/night_mode/BUILD.gn
+index c7a8601fdf..7849e8b627 100644
+--- a/chrome/browser/ui/android/night_mode/BUILD.gn
++++ b/chrome/browser/ui/android/night_mode/BUILD.gn
+@@ -50,6 +50,7 @@ android_library("java") {
+     "//third_party/androidx:androidx_appcompat_appcompat_resources_java",
+     "//third_party/androidx:androidx_fragment_fragment_java",
+     "//third_party/androidx:androidx_preference_preference_java",
++    "//third_party/androidx:androidx_recyclerview_recyclerview_java",
+     "//third_party/jni_zero:jni_zero_java",
+     "//ui/android:ui_no_recycler_view_java",
+     "//url:gurl_java",
+diff --git a/chrome/browser/ui/android/night_mode/java/src/org/chromium/chrome/browser/night_mode/settings/ThemeSettingsFragment.java b/chrome/browser/ui/android/night_mode/java/src/org/chromium/chrome/browser/night_mode/settings/ThemeSettingsFragment.java
+index bce64b4d19..a17f75ddf1 100644
+--- a/chrome/browser/ui/android/night_mode/java/src/org/chromium/chrome/browser/night_mode/settings/ThemeSettingsFragment.java
++++ b/chrome/browser/ui/android/night_mode/java/src/org/chromium/chrome/browser/night_mode/settings/ThemeSettingsFragment.java
+@@ -6,7 +6,11 @@ package org.chromium.chrome.browser.night_mode.settings;
+ 
+ import android.content.Context;
+ import android.os.Bundle;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.view.ViewGroup;
+ 
++import org.chromium.base.Log;
+ import org.chromium.base.supplier.MonotonicObservableSupplier;
+ import org.chromium.base.supplier.ObservableSuppliers;
+ import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
+@@ -32,6 +36,28 @@ public class ThemeSettingsFragment extends ChromeBaseSettingsFragment
+     private static final String PREF_UI_THEME_PREF_LIGHT = "ui_theme_pref_light";
+     private static final String PREF_UI_THEME_PREF_DARK = "ui_theme_pref_dark";
+ 
++    private static final String TAG = "ThemeSettingsFragment";
++
++    /** Delegate supplying Darken websites visibility, state, and change handling. */
++    public interface DarkenWebsitesDelegate {
++        boolean isVisible(@ThemeType int theme);
++
++        boolean isChecked();
++
++        void onChanged(boolean enabled);
++    }
++
++    /** Optional factory for rendering a custom theme screen over the preference list. */
++    public interface ThemeScreenFactory {
++        View create(Context context, DarkenWebsitesDelegate delegate);
++    }
++
++    private static @Nullable ThemeScreenFactory sThemeScreenFactory;
++
++    public static void setThemeScreenFactory(@Nullable ThemeScreenFactory factory) {
++        sThemeScreenFactory = factory;
++    }
++
+     private boolean mWebContentsDarkModeEnabled;
+ 
+     private final SettableMonotonicObservableSupplier<String> mPageTitle =
+@@ -42,28 +68,31 @@ public class ThemeSettingsFragment extends ChromeBaseSettingsFragment
+         SettingsUtils.addPreferencesFromResource(this, R.xml.theme_preferences);
+         mPageTitle.set(getString(R.string.theme_settings));
+ 
+-        RadioButtonGroupThemePreference radioButtonGroupThemePreference =
+-                (RadioButtonGroupThemePreference) findPreference(PREF_UI_THEME_PREF);
+         mWebContentsDarkModeEnabled =
+                 WebContentsDarkModeController.isGlobalUserSettingsEnabled(getProfile());
+-        radioButtonGroupThemePreference.initialize(
+-                NightModeUtils.getThemeSetting(), mWebContentsDarkModeEnabled);
+-
+-        radioButtonGroupThemePreference.setOnPreferenceChangeListener(
+-                (preference, newValue) -> {
+-                    if (ChromeFeatureList.isEnabled(
+-                            ChromeFeatureList.DARKEN_WEBSITES_CHECKBOX_IN_THEMES_SETTING)) {
+-                        if (radioButtonGroupThemePreference.isDarkenWebsitesEnabled()
+-                                != mWebContentsDarkModeEnabled) {
+-                            mWebContentsDarkModeEnabled =
+-                                    radioButtonGroupThemePreference.isDarkenWebsitesEnabled();
+-                            WebContentsDarkModeController.setGlobalUserSettings(
+-                                    getProfile(), mWebContentsDarkModeEnabled);
++
++        if (sThemeScreenFactory == null) {
++            RadioButtonGroupThemePreference radioButtonGroupThemePreference =
++                    (RadioButtonGroupThemePreference) findPreference(PREF_UI_THEME_PREF);
++            radioButtonGroupThemePreference.initialize(
++                    NightModeUtils.getThemeSetting(), mWebContentsDarkModeEnabled);
++
++            radioButtonGroupThemePreference.setOnPreferenceChangeListener(
++                    (preference, newValue) -> {
++                        if (ChromeFeatureList.isEnabled(
++                                ChromeFeatureList.DARKEN_WEBSITES_CHECKBOX_IN_THEMES_SETTING)) {
++                            if (radioButtonGroupThemePreference.isDarkenWebsitesEnabled()
++                                    != mWebContentsDarkModeEnabled) {
++                                mWebContentsDarkModeEnabled =
++                                        radioButtonGroupThemePreference.isDarkenWebsitesEnabled();
++                                WebContentsDarkModeController.setGlobalUserSettings(
++                                        getProfile(), mWebContentsDarkModeEnabled);
++                            }
+                         }
+-                    }
+-                    NightModeUtils.setThemeSetting((int) newValue);
+-                    return true;
+-                });
++                        NightModeUtils.setThemeSetting((int) newValue);
++                        return true;
++                    });
++        }
+ 
+         if (ChromeFeatureList.isEnabled(
+                 ChromeFeatureList.DARKEN_WEBSITES_CHECKBOX_IN_THEMES_SETTING)) {
+@@ -71,6 +100,61 @@ public class ThemeSettingsFragment extends ChromeBaseSettingsFragment
+         }
+     }
+ 
++    @Override
++    public View onCreateView(
++            LayoutInflater inflater,
++            @Nullable ViewGroup container,
++            @Nullable Bundle savedInstanceState) {
++        View root = super.onCreateView(inflater, container, savedInstanceState);
++        ThemeScreenFactory factory = sThemeScreenFactory;
++        if (factory == null) {
++            Log.w(TAG, "ThemeScreenFactory not set; using default preference UI.");
++            return root;
++        }
++
++        View listView = getListView();
++        if (listView != null) {
++            listView.setVisibility(View.GONE);
++            if (listView.getParent() instanceof ViewGroup listContainer && listContainer != root) {
++                listContainer.setVisibility(View.GONE);
++            }
++        }
++
++        DarkenWebsitesDelegate delegate =
++                new DarkenWebsitesDelegate() {
++                    @Override
++                    public boolean isVisible(@ThemeType int theme) {
++                        return ChromeFeatureList.isEnabled(
++                                        ChromeFeatureList
++                                                .DARKEN_WEBSITES_CHECKBOX_IN_THEMES_SETTING)
++                                && (theme == ThemeType.SYSTEM_DEFAULT || theme == ThemeType.DARK);
++                    }
++
++                    @Override
++                    public boolean isChecked() {
++                        return mWebContentsDarkModeEnabled;
++                    }
++
++                    @Override
++                    public void onChanged(boolean enabled) {
++                        mWebContentsDarkModeEnabled = enabled;
++                        WebContentsDarkModeController.setGlobalUserSettings(
++                                getProfile(), enabled);
++                    }
++                };
++
++        View customView = factory.create(getContext(), delegate);
++        if (root instanceof ViewGroup rootGroup) {
++            rootGroup.addView(
++                    customView,
++                    new ViewGroup.LayoutParams(
++                            ViewGroup.LayoutParams.MATCH_PARENT,
++                            ViewGroup.LayoutParams.MATCH_PARENT));
++            return root;
++        }
++        return customView;
++    }
++
+     @Override
+     public MonotonicObservableSupplier<String> getPageTitle() {
+         return mPageTitle;
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
 index 8971de9a9d..27a0fead8b 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
@@ -1613,7 +2999,7 @@ index e3c6cf833f..b3a41dd58e 100644
  }
  
 diff --git a/third_party/blink/renderer/core/page/page.cc b/third_party/blink/renderer/core/page/page.cc
-index b2f1ea8cbc..12eb3d9da8 100644
+index b2f1ea8cbc..de030384f6 100644
 --- a/third_party/blink/renderer/core/page/page.cc
 +++ b/third_party/blink/renderer/core/page/page.cc
 @@ -21,6 +21,8 @@
@@ -1635,7 +3021,7 @@ index b2f1ea8cbc..12eb3d9da8 100644
  #include "third_party/blink/renderer/core/inspector/console_message.h"
  #include "third_party/blink/renderer/core/inspector/console_message_storage.h"
  #include "third_party/blink/renderer/core/inspector/inspector_issue_storage.h"
-@@ -1011,6 +1016,24 @@ void Page::SetMaxSafeAreaInsets(LocalFrame* setter, gfx::Insets max_safe_area) {
+@@ -1011,6 +1016,39 @@ void Page::SetMaxSafeAreaInsets(LocalFrame* setter, gfx::Insets max_safe_area) {
    SetSafeAreaMaxEnvVariables(setter, scaled_max_safe_area_insets_);
  }
  
@@ -1645,6 +3031,7 @@ index b2f1ea8cbc..12eb3d9da8 100644
 +    return;
 +  }
 +  root_scroller_bottom_inset_px_ = clamped;
++  PaintLayerScrollableArea* updated_area = nullptr;
 +  if (Node* root_node =
 +          GlobalRootScrollerController().GlobalRootScroller()) {
 +    if (auto* layout_box =
@@ -1652,7 +3039,21 @@ index b2f1ea8cbc..12eb3d9da8 100644
 +      if (PaintLayerScrollableArea* scrollable_area =
 +              layout_box->GetScrollableArea()) {
 +        scrollable_area->UpdateScrollDimensions();
++        updated_area = scrollable_area;
 +      }
++    }
++  }
++  if (auto* main_local_frame = DynamicTo<LocalFrame>(MainFrame())) {
++    if (LayoutView* layout_view = main_local_frame->ContentLayoutObject()) {
++      if (PaintLayerScrollableArea* layout_area =
++              layout_view->GetScrollableArea()) {
++        if (layout_area != updated_area) {
++          layout_area->UpdateScrollDimensions();
++        }
++      }
++    }
++    if (LocalFrameView* view = main_local_frame->View()) {
++      view->ScheduleAnimation();
 +    }
 +  }
 +}
@@ -1686,7 +3087,7 @@ index 3a3800fca0..552dd5d43f 100644
  
  extern template class CORE_EXTERN_TEMPLATE_EXPORT Supplement<Page>;
 diff --git a/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc b/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc
-index a06bccd254..abc32ee36e 100644
+index a06bccd254..9400d26e42 100644
 --- a/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc
 +++ b/third_party/blink/renderer/core/paint/paint_layer_scrollable_area.cc
 @@ -44,6 +44,10 @@
@@ -1766,12 +3167,15 @@ index a06bccd254..abc32ee36e 100644
  
    bool resized = overflow_rect_.size != new_overflow_rect.size;
    overflow_rect_ = new_overflow_rect;
-@@ -1287,6 +1340,9 @@ void PaintLayerScrollableArea::DidChangeGlobalRootScroller() {
+@@ -1287,6 +1340,12 @@ void PaintLayerScrollableArea::DidChangeGlobalRootScroller() {
    Layer()->SetNeedsCompositingInputsUpdate();
    GetLayoutBox()->SetNeedsPaintPropertyUpdate();
  
 +  // Update scroll dimensions in case global root scroller status changed.
 +  UpdateScrollDimensions();
++  if (LocalFrameView* frame_view = GetLayoutBox()->GetFrameView()) {
++    frame_view->ScheduleAnimation();
++  }
 +
    // On Android, where the VisualViewport supplies scrollbars, we need to
    // remove the PLSA's scrollbars if we become the global root scroller.
@@ -1796,3 +3200,77 @@ index 0be971b066..b8119d4162 100644
    void UpdateScrollbarEnabledState(bool is_horizontal_scrollbar_frozen = false,
                                     bool is_vertical_scrollbar_frozen = false);
  
+diff --git a/third_party/verve_materialkolor/BUILD.gn b/third_party/verve_materialkolor/BUILD.gn
+new file mode 100644
+index 0000000000..80bda1cabf
+--- /dev/null
++++ b/third_party/verve_materialkolor/BUILD.gn
+@@ -0,0 +1,40 @@
++# Copyright 2026 The Verve Browser Authors. All rights reserved.
++import("//build/config/android/rules.gni")
++
++java_prebuilt("material_color_utilities_android_java") {
++  jar_path = "material-color-utilities-android.jar"
++  output_name = "verve_material_color_utilities_android_java"
++  supports_android = true
++  enable_bytecode_checks = false
++}
++
++java_prebuilt("material_kolor_core_android_java") {
++  jar_path = "material-kolor-core-android.jar"
++  output_name = "verve_material_kolor_core_android_java"
++  supports_android = true
++  enable_bytecode_checks = false
++}
++
++java_prebuilt("material_kolor_material3_android_java") {
++  jar_path = "material-kolor-material3-android.jar"
++  output_name = "verve_material_kolor_material3_android_java"
++  supports_android = true
++  enable_bytecode_checks = false
++}
++
++java_prebuilt("colormath_android_java") {
++  jar_path = "colormath-android.jar"
++  output_name = "verve_colormath_android_java"
++  supports_android = true
++  enable_bytecode_checks = false
++}
++
++java_group("verve_materialkolor_java") {
++  visibility = [ "//chrome/android:*" ]
++  public_deps = [
++    ":material_color_utilities_android_java",
++    ":material_kolor_core_android_java",
++    ":material_kolor_material3_android_java",
++    ":colormath_android_java",
++  ]
++}
+diff --git a/third_party/verve_materialkolor/colormath-android.jar b/third_party/verve_materialkolor/colormath-android.jar
+new file mode 100644
+index 0000000000..dae7d2f680
+Binary files /dev/null and b/third_party/verve_materialkolor/colormath-android.jar differ
+diff --git a/third_party/verve_materialkolor/material-color-utilities-android.jar b/third_party/verve_materialkolor/material-color-utilities-android.jar
+new file mode 100644
+index 0000000000..9bcab2a768
+Binary files /dev/null and b/third_party/verve_materialkolor/material-color-utilities-android.jar differ
+diff --git a/third_party/verve_materialkolor/material-color-utilities.jar b/third_party/verve_materialkolor/material-color-utilities.jar
+new file mode 100644
+index 0000000000..9bcab2a768
+Binary files /dev/null and b/third_party/verve_materialkolor/material-color-utilities.jar differ
+diff --git a/third_party/verve_materialkolor/material-kolor-core-android.jar b/third_party/verve_materialkolor/material-kolor-core-android.jar
+new file mode 100644
+index 0000000000..96b9735d0d
+Binary files /dev/null and b/third_party/verve_materialkolor/material-kolor-core-android.jar differ
+diff --git a/third_party/verve_materialkolor/material-kolor-core.jar b/third_party/verve_materialkolor/material-kolor-core.jar
+new file mode 100644
+index 0000000000..96b9735d0d
+Binary files /dev/null and b/third_party/verve_materialkolor/material-kolor-core.jar differ
+diff --git a/third_party/verve_materialkolor/material-kolor-material3-android.jar b/third_party/verve_materialkolor/material-kolor-material3-android.jar
+new file mode 100644
+index 0000000000..59a8c4383b
+Binary files /dev/null and b/third_party/verve_materialkolor/material-kolor-material3-android.jar differ
+diff --git a/third_party/verve_materialkolor/material-kolor-material3.jar b/third_party/verve_materialkolor/material-kolor-material3.jar
+new file mode 100644
+index 0000000000..59a8c4383b
+Binary files /dev/null and b/third_party/verve_materialkolor/material-kolor-material3.jar differ
