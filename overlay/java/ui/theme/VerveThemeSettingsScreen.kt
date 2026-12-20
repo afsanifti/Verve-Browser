@@ -434,32 +434,14 @@ private fun PreviewCardMockup(
     Column(
         modifier = modifier
             .background(scheme.surfaceContainerLow)
-            .padding(12.dp),
+            .padding(horizontal = 8.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        // Two small squares = tertiary
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(scheme.tertiary),
-            )
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .clip(RoundedCornerShape(6.dp))
-                    .background(scheme.tertiary),
-            )
-        }
-
         // Subtle content placeholders
         Column(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(
@@ -471,21 +453,39 @@ private fun PreviewCardMockup(
             )
             Box(
                 modifier = Modifier
-                    .fillMaxWidth(0.55f)
+                    .fillMaxWidth(0.52f)
                     .height(6.dp)
                     .clip(CircleShape)
                     .background(scheme.onSurfaceVariant.copy(alpha = 0.16f)),
             )
         }
 
-        // Bottom search pill = primaryContainer
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(18.dp)
-                .clip(CircleShape)
-                .background(scheme.primaryContainer),
-        )
+        // Bottom toolbar row: small tertiary square, wide primaryContainer pill, small tertiary square
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(16.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(scheme.tertiary),
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(16.dp)
+                    .clip(CircleShape)
+                    .background(scheme.primaryContainer),
+            )
+            Box(
+                modifier = Modifier
+                    .size(16.dp)
+                    .clip(RoundedCornerShape(5.dp))
+                    .background(scheme.tertiary),
+            )
+        }
     }
 }
 

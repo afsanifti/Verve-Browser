@@ -11,7 +11,7 @@ index 0cd06342d6..8746103059 100644
            "//third_party/jni_zero/test/*",
          ]
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
-index 48831152df..4e168f5443 100644
+index 48831152df..51204029a5 100644
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
 @@ -273,6 +273,7 @@ if (_is_default_toolchain) {
@@ -22,7 +22,7 @@ index 48831152df..4e168f5443 100644
        "//url:url_java",
      ]
    }
-@@ -289,8 +290,67 @@ if (_is_default_toolchain) {
+@@ -289,8 +290,72 @@ if (_is_default_toolchain) {
      ]
    }
  
@@ -34,6 +34,9 @@ index 48831152df..4e168f5443 100644
 +      "java/res_verve/drawable/ic_tabstack.xml",
 +    ]
 +    custom_package = "org.chromium.chrome.browser.verve.ui"
++    deps = [
++      "//third_party/android_deps:material_design_java",
++    ]
 +  }
 +
 +  android_library("verve_ui_java") {
@@ -53,9 +56,11 @@ index 48831152df..4e168f5443 100644
 +      "java/src/org/chromium/chrome/browser/verve/ui/searchpill/SearchPillSymbols.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/theme/VerveColorScheme.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/theme/VerveThemePreferences.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/theme/VerveNativeThemeOverlay.kt",
 +      "java/src/org/chromium/chrome/browser/verve/ui/theme/VerveThemeSettingsScreen.kt",
 +    ]
 +    deps = [
++      "//third_party/android_deps:material_design_java",
 +      "//components/browser_ui/styles/android:java",
 +      "//content/public/android:content_full_java",
 +      "//chrome/browser/browser_controls/android:java",
@@ -90,7 +95,7 @@ index 48831152df..4e168f5443 100644
        ":base_module_java",
        ":chrome_app_java_resources",
        ":chrome_public_apk_template_resources",
-@@ -2779,6 +2839,7 @@ if (_is_default_toolchain) {
+@@ -2779,6 +2844,7 @@ if (_is_default_toolchain) {
  
    generate_jni("chrome_jni_headers") {
      sources = [
@@ -99,7 +104,7 @@ index 48831152df..4e168f5443 100644
        "../browser/share/android/java/src/org/chromium/chrome/browser/share/link_to_text/LinkToTextBridge.java",
        "../browser/share/android/java/src/org/chromium/chrome/browser/share/qrcode/QRCodeGenerator.java",
 diff --git a/chrome/android/chrome_java_sources.gni b/chrome/android/chrome_java_sources.gni
-index 848f0d7244..b5ea24762c 100644
+index 848f0d7244..0694035c2a 100644
 --- a/chrome/android/chrome_java_sources.gni
 +++ b/chrome/android/chrome_java_sources.gni
 @@ -5,6 +5,7 @@
@@ -110,6 +115,77 @@ index 848f0d7244..b5ea24762c 100644
    "java/src/com/google/android/apps/chrome/appwidget/bookmarks/BookmarkThumbnailWidgetProvider.java",
    "java/src/org/chromium/chrome/browser/ActivityTabProvider.java",
    "java/src/org/chromium/chrome/browser/ActivityUtils.java",
+@@ -98,6 +99,7 @@ chrome_java_sources = [
+   "java/src/org/chromium/chrome/browser/app/download/home/DownloadHelpPageLauncherImpl.java",
+   "java/src/org/chromium/chrome/browser/app/download/home/DownloadManagerCoordinatorFactoryHelper.java",
+   "java/src/org/chromium/chrome/browser/app/download/home/DownloadPage.java",
++  "java/src/org/chromium/chrome/browser/app/download/home/DownloadsPane.java",
+   "java/src/org/chromium/chrome/browser/app/download/home/FaviconProviderImpl.java",
+   "java/src/org/chromium/chrome/browser/app/download/home/PrefetchEnabledSupplier.java",
+   "java/src/org/chromium/chrome/browser/app/feed/FeedActionDelegateImpl.java",
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java
+index c7e21527cc..7b094e4608 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridContextMenuCoordinator.java
+@@ -214,8 +214,16 @@ public class TabGridContextMenuCoordinator extends TabOverflowMenuCoordinator<@T
+                 showTabListEditor.show(tab.getId());
+                 recordUserActionWithPrefix("SelectTabs");
+             } else if (menuId == R.id.pin_tab) {
+-                tabModel.pinTab(tab.getId(), /* showUngroupDialog= */ true);
+-                recordUserActionWithPrefix("PinTab");
++                if (tabModel.getPinnedTabsCount() >= 5) {
++                    android.widget.Toast.makeText(
++                                    tab.getContext(),
++                                    "You can pin up to 5 tabs",
++                                    android.widget.Toast.LENGTH_SHORT)
++                            .show();
++                } else {
++                    tabModel.pinTab(tab.getId(), /* showUngroupDialog= */ true);
++                    recordUserActionWithPrefix("PinTab");
++                }
+             } else if (menuId == R.id.unpin_tab) {
+                 tabModel.unpinTab(tab.getId());
+                 recordUserActionWithPrefix("UnpinTab");
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGroupListView.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGroupListView.java
+index 7648568a4d..07e2bf9cb3 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGroupListView.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGroupListView.java
+@@ -123,12 +123,7 @@ public class TabGroupListView extends FrameLayout {
+     }
+ 
+     void maybeMakeSpaceForSearchBar(boolean isTabletOrLandscape) {
+-        if (isTabletOrLandscape) {
+-            setPadding(getPaddingLeft(), 0, getPaddingRight(), getPaddingBottom());
+-        } else {
+-            int searchBoxGap = getResources().getDimensionPixelSize(R.dimen.hub_search_box_gap);
+-            setPadding(getPaddingLeft(), searchBoxGap, getPaddingRight(), getPaddingBottom());
+-        }
++        setPadding(getPaddingLeft(), 0, getPaddingRight(), getPaddingBottom());
+     }
+ 
+     private void onDisplayStyleChanged(UiConfig.DisplayStyle newDisplayStyle) {
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java
+index 53be1f0845..d03e2eb56c 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListContainerViewBinder.java
+@@ -259,16 +259,9 @@ class TabListContainerViewBinder {
+             viewHolder.mInFlightTargetTranslationY = targetTranslationY;
+             viewHolder.mSupplementaryContainerAnimationHandler.startAnimation(animator);
+         } else if (IS_TABLET_OR_LANDSCAPE == propertyKey) {
+-            boolean isTabletOrLandscape = model.get(IS_TABLET_OR_LANDSCAPE);
+-            int paddingTop =
+-                    isTabletOrLandscape
+-                            ? 0
+-                            : recyclerView
+-                                    .getResources()
+-                                    .getDimensionPixelSize(R.dimen.hub_search_box_gap);
+             recyclerView.setPadding(
+                     recyclerView.getPaddingLeft(),
+-                    paddingTop,
++                    0,
+                     recyclerView.getPaddingRight(),
+                     recyclerView.getPaddingBottom());
+         } else if (IS_NON_ZERO_Y_OFFSET == propertyKey) {
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorMediator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorMediator.java
 index 79e19e27a8..56e5d1c8de 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorMediator.java
@@ -130,20 +206,64 @@ index 79e19e27a8..56e5d1c8de 100644
              mResetHandler.postHiding();
          }
          if (mLifecycleObserver != null) mLifecycleObserver.didHide();
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorPinAction.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorPinAction.java
+index f686f96a44..1a21b6640d 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorPinAction.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListEditorPinAction.java
+@@ -111,11 +111,23 @@ public class TabListEditorPinAction extends TabListEditorAction {
+         sortedTabs.sort((a, b) -> Integer.compare(tabModel.indexOf(a), tabModel.indexOf(b)));
+ 
+         if (shouldPin) {
++            boolean hitPinLimit = false;
+             for (Tab tab : sortedTabs) {
++                if (tabModel.getPinnedTabsCount() >= 5) {
++                    hitPinLimit = true;
++                    break;
++                }
+                 tabModel.pinTab(tab.getId(), /* showUngroupDialog= */ false);
+                 TabUiMetricsHelper.recordSelectionEditorActionMetrics(
+                         TabUiMetricsHelper.TabListEditorActionMetricGroups.PIN_TABS);
+             }
++            if (hitPinLimit && !sortedTabs.isEmpty()) {
++                android.widget.Toast.makeText(
++                                sortedTabs.get(0).getContext(),
++                                "You can pin up to 5 tabs",
++                                android.widget.Toast.LENGTH_SHORT)
++                        .show();
++            }
+         } else {
+             // Unpinning moves the tab to the beginning of unpinned tabs.
+             // Iterating in reverse order (from largest TabModel index to smallest) preserves the
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java
+index 457a436d1c..913b3b2140 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabListMediator.java
+@@ -2356,6 +2356,9 @@ public class TabListMediator implements TabListNotificationHandler {
+                 return "";
+             }
+             String url = tab.getUrl().getSpec();
++            if ("about:blank".equals(url)) {
++                return mActivity.getResources().getString(R.string.new_tab_title);
++            }
+             return TextUtils.isEmpty(url) ? "" : url;
+         }
+         return title;
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
-index 06e7a3d3f1..739d532c7d 100644
+index 06e7a3d3f1..38800099eb 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneCoordinator.java
-@@ -267,6 +267,8 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+@@ -267,6 +267,10 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
      private @Nullable DragObserver mDragObserver;
      private @Nullable TabSwitcherGroupSuggestionService mTabSwitcherGroupSuggestionService;
      private int mEdgeToEdgeBottomInsets;
 +    private final Callback<Boolean> mHubBottomBarVisibilityObserver =
 +            (ignored) -> updateBottomPadding();
++    private org.chromium.chrome.browser.tasks.tab_management.pinned_tabs
++            .@Nullable HubPinnedTabsNavBarController mPinnedTabsNavBarController;
  
      /**
       * @param activity The {@link Activity} that hosts the pane.
-@@ -349,6 +351,9 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+@@ -349,6 +353,9 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
              mShareDelegateSupplier = shareDelegateSupplier;
              mTabBookmarkerSupplier = tabBookmarkerSupplier;
              mHubSearchBoxVisibilitySupplier = hubSearchBoxVisibilitySupplier;
@@ -153,7 +273,34 @@ index 06e7a3d3f1..739d532c7d 100644
  
              assert mode != TabListMode.BOTTOM_STRIP : "TabListMode.BOTTOM_STRIP not supported.";
  
-@@ -615,7 +620,10 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+@@ -542,6 +549,15 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+ 
+             FrameLayout pinnedTabsContainer = layout.findViewById(R.id.pinned_tabs_container);
+             pinnedTabsContainer.addView(pinnedTabStripRecyclerView);
++            mPinnedTabsNavBarController =
++                    new org.chromium.chrome.browser.tasks.tab_management.pinned_tabs
++                            .HubPinnedTabsNavBarController(
++                            mActivity,
++                            pinnedTabsContainer,
++                            tabListCoordinator.getTabListModel(),
++                            mTabModelSupplier,
++                            mIsVisibleSupplier,
++                            tabId -> mMediator.onTabSelecting(tabId));
+ 
+             maybeMakeSpaceForSearchBar();
+             mActivity.registerComponentCallbacks(mComponentsCallbacks);
+@@ -581,7 +597,9 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+                             super.onScrollStateChanged(recyclerView, newState);
+ 
+                             if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+-                                if (isAnyTabPinned()) {
++                                if (!org.chromium.chrome.browser.hub.HubBottomToolbarState
++                                                .isPinnedTabsNavBarEnabled()
++                                        && isAnyTabPinned()) {
+                                     mPinnedTabsCoordinator.onScrolled();
+                                 }
+                             }
+@@ -615,7 +633,10 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
                          public void overrideTopInset(@Px int inset) {}
  
                          @Override
@@ -165,17 +312,593 @@ index 06e7a3d3f1..739d532c7d 100644
                      };
              mEdgeToEdgeSupplier.addSyncObserverAndPostIfNonNull(
                      mOnEdgeToEdgeControllerChangedCallback);
-@@ -1199,8 +1207,8 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+@@ -751,6 +772,10 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+             mObservedTabModel = null;
+         }
+ 
++        if (mPinnedTabsNavBarController != null) {
++            mPinnedTabsNavBarController.destroy();
++            mPinnedTabsNavBarController = null;
++        }
+         mPinnedTabsCoordinator.destroy();
+         mActivity.unregisterComponentCallbacks(mComponentsCallbacks);
+     }
+@@ -1198,9 +1223,15 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+     }
  
      private void updateBottomPadding() {
++        int bottomPadding =
++                org.chromium.chrome.browser.hub.HubBottomToolbarState
++                                .isBottomBarCurrentlyVisible()
++                        ? org.chromium.chrome.browser.hub.HubBottomToolbarState
++                                .getFloatingSwitcherBottomClearancePx()
++                        : mEdgeToEdgeBottomInsets;
          mContainerViewModel.set(
 -                TabListContainerProperties.IS_CLIP_TO_PADDING, mEdgeToEdgeBottomInsets == 0);
 -        mContainerViewModel.set(TabListContainerProperties.BOTTOM_PADDING, mEdgeToEdgeBottomInsets);
-+                TabListContainerProperties.IS_CLIP_TO_PADDING, (org.chromium.chrome.browser.hub.HubBottomToolbarState.isBottomBarCurrentlyVisible() ? 0 : mEdgeToEdgeBottomInsets) == 0);
-+        mContainerViewModel.set(TabListContainerProperties.BOTTOM_PADDING, (org.chromium.chrome.browser.hub.HubBottomToolbarState.isBottomBarCurrentlyVisible() ? 0 : mEdgeToEdgeBottomInsets));
++                TabListContainerProperties.IS_CLIP_TO_PADDING, bottomPadding == 0);
++        mContainerViewModel.set(TabListContainerProperties.BOTTOM_PADDING, bottomPadding);
      }
  
      private void onTabModelChange(TabModel tabModel) {
+@@ -1276,6 +1307,9 @@ public class TabSwitcherPaneCoordinator implements BackPressHandler {
+     }
+ 
+     private void updatePinnedTabsStripOnScroll(boolean shouldShowSearchBox, boolean forced) {
++        if (org.chromium.chrome.browser.hub.HubBottomToolbarState.isPinnedTabsNavBarEnabled()) {
++            return;
++        }
+         mPinnedTabsCoordinator.onScrolled();
+         if (shouldShowSearchBox || mPinnedTabsCoordinator.isPinnedTabsBarVisible()) {
+             mMediator.maybeTranslatePinnedStrip(shouldShowSearchBox, forced);
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneMediator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneMediator.java
+index 14c2689b0f..2430047f98 100644
+--- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneMediator.java
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabSwitcherPaneMediator.java
+@@ -155,7 +155,6 @@ public class TabSwitcherPaneMediator
+         int getIndexFromTabGroupId(Token tabGroupId);
+     }
+ 
+-    private final Context mContext;
+     private final TabSwitcherResetHandler mResetHandler;
+     private final MonotonicObservableSupplier<TabModel> mTabModelSupplier;
+     private final LazyOneshotSupplier<DialogController> mTabGridDialogControllerSupplier;
+@@ -212,7 +211,6 @@ public class TabSwitcherPaneMediator
+             BottomSheetController bottomSheetController,
+             Runnable addOnLayoutChangedAfterInitialScrollListener,
+             SettableNonNullObservableSupplier<Boolean> hubSearchBoxVisibilitySupplier) {
+-        mContext = context;
+         mResetHandler = resetHandler;
+         mTabIndexLookup = tabIndexLookup;
+         mOnTabClickCallback = onTabClickCallback;
+@@ -434,13 +432,9 @@ public class TabSwitcherPaneMediator
+ 
+     /** Translates the pinned strip to make space for the search box. */
+     void maybeTranslatePinnedStrip(boolean shouldShowSearchBox, boolean forced) {
+-        Configuration config = mContext.getResources().getConfiguration();
+-        boolean isTabletOrLandscape = HubUtils.isScreenWidthTablet(config.screenWidthDp);
+-        boolean shouldShow = shouldShowSearchBox && !isTabletOrLandscape;
+-
+         mContainerViewModel.set(
+                 ANIMATE_SUPPLEMENTARY_CONTAINER,
+-                new SupplementaryContainerAnimationMetadata(shouldShow, forced));
++                new SupplementaryContainerAnimationMetadata(false, forced));
+     }
+ 
+     /**
+diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/HubPinnedTabsNavBarController.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/HubPinnedTabsNavBarController.java
+new file mode 100644
+index 0000000000..a1c202079c
+--- /dev/null
++++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/HubPinnedTabsNavBarController.java
+@@ -0,0 +1,495 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++package org.chromium.chrome.browser.tasks.tab_management.pinned_tabs;
++
++import android.content.Context;
++import android.content.res.ColorStateList;
++import android.graphics.Color;
++import android.graphics.Typeface;
++import android.graphics.drawable.Drawable;
++import android.graphics.drawable.GradientDrawable;
++import android.graphics.drawable.RippleDrawable;
++import android.text.TextUtils;
++import android.util.TypedValue;
++import android.view.Gravity;
++import android.view.HapticFeedbackConstants;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.ImageView;
++import android.widget.LinearLayout;
++import android.widget.TextView;
++
++import org.chromium.base.Callback;
++import org.chromium.base.ThreadUtils;
++import org.chromium.base.ValueChangedCallback;
++import org.chromium.base.supplier.MonotonicObservableSupplier;
++import org.chromium.base.supplier.NonNullObservableSupplier;
++import org.chromium.build.annotations.NullMarked;
++import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.browser.hub.HubBottomToolbarState;
++import org.chromium.chrome.browser.tab.Tab;
++import org.chromium.chrome.browser.tab_ui.TabListFaviconProvider.TabFavicon;
++import org.chromium.chrome.browser.tab_ui.TabListFaviconProvider.TabFaviconFetcher;
++import org.chromium.chrome.browser.tabmodel.TabModel;
++import org.chromium.chrome.browser.tabmodel.TabModelObserver;
++import org.chromium.chrome.browser.tasks.tab_management.TabListModel;
++import org.chromium.chrome.browser.tasks.tab_management.TabProperties;
++import org.chromium.ui.modelutil.ListObservable;
++import org.chromium.ui.modelutil.ListObservable.ListObserver;
++import org.chromium.ui.modelutil.MVCListAdapter.ListItem;
++import org.chromium.ui.modelutil.PropertyModel;
++
++import java.util.ArrayList;
++import java.util.List;
++import java.util.Objects;
++
++/** Populates the Hub bottom navigation bar pinned tabs row for the active tab switcher pane. */
++@NullMarked
++public class HubPinnedTabsNavBarController {
++    private static final int MAX_PINNED_TABS = 5;
++    private static final int PILL_HEIGHT_DP = 40;
++    private static final int PILL_RADIUS_DP = 16;
++    private static final int PILL_MARGIN_H_DP = 3;
++    private static final int PILL_PAD_H_DP = 10;
++    private static final int FAVICON_SIZE_DP = 18;
++    private static final int FAVICON_END_GAP_DP = 6;
++
++    private final Context mContext;
++    private final View mTopPinnedTabsContainer;
++    private final TabListModel mTabListModel;
++    private final MonotonicObservableSupplier<TabModel> mTabModelSupplier;
++    private final NonNullObservableSupplier<Boolean> mIsPaneVisibleSupplier;
++    private final Callback<Integer> mOnTabSelected;
++
++    private final Callback<TabModel> mOnTabModelChanged =
++            new ValueChangedCallback<>(this::onTabModelChanged);
++    private final Callback<@Nullable ViewGroup> mRowObserver = this::onRowChanged;
++    private final Callback<Boolean> mPaneVisibleObserver = this::onPaneVisibilityChanged;
++    private final Callback<Boolean> mRowAllowedObserver = this::onRowAllowedChanged;
++    private final Callback<int[]> mColorsObserver = this::onColorsChanged;
++    private final ListObserver<Void> mTabListObserver;
++    private final TabModelObserver mTabModelObserver;
++    private final View.OnLayoutChangeListener mRowLayoutListener;
++
++    private @Nullable TabModel mTabModel;
++    private @Nullable ViewGroup mPinnedTabsRow;
++    private int mLastRowWidthPx;
++    private boolean mIsPaneVisible;
++    private boolean mRowAllowed = true;
++    private int mPillBgColor = 0xFFE8EAED;
++    private int mSelectedPillBgColor = 0xFFFFFFFF;
++    private int mTextColor = 0xFF1F1F1F;
++    private int mSelectedStrokeColor = 0x331F1F1F;
++    private @Nullable String mLastSignature;
++
++    public HubPinnedTabsNavBarController(
++            Context context,
++            View topPinnedTabsContainer,
++            TabListModel tabListModel,
++            MonotonicObservableSupplier<TabModel> tabModelSupplier,
++            NonNullObservableSupplier<Boolean> isPaneVisibleSupplier,
++            Callback<Integer> onTabSelected) {
++        mContext = context;
++        mTopPinnedTabsContainer = topPinnedTabsContainer;
++        mTabListModel = tabListModel;
++        mTabModelSupplier = tabModelSupplier;
++        mIsPaneVisibleSupplier = isPaneVisibleSupplier;
++        mOnTabSelected = onTabSelected;
++
++        mTabListObserver =
++                new ListObserver<>() {
++                    @Override
++                    public void onItemRangeInserted(ListObservable source, int index, int count) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void onItemRangeRemoved(ListObservable source, int index, int count) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void onItemRangeChanged(
++                            ListObservable source, int index, int count, @Nullable Void payload) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void onItemMoved(ListObservable source, int curIndex, int newIndex) {
++                        refresh();
++                    }
++                };
++
++        mTabModelObserver =
++                new TabModelObserver() {
++                    @Override
++                    public void didChangePinState(Tab tab) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void didMoveTab(Tab tab, int newIndex, int curIndex) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void didSelectTab(Tab tab, int type, int lastId) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void onTabClosePending(
++                            List<Tab> tabs, boolean isAllTabs, int closingSource) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void tabClosureUndone(Tab tab) {
++                        ThreadUtils.postOnUiThread(HubPinnedTabsNavBarController.this::refresh);
++                    }
++
++                    @Override
++                    public void tabClosureCommitted(Tab tab) {
++                        refresh();
++                    }
++
++                    @Override
++                    public void tabRemoved(Tab tab) {
++                        refresh();
++                    }
++                };
++
++        mRowLayoutListener =
++                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
++                    int newWidth = right - left;
++                    if (newWidth != mLastRowWidthPx) {
++                        mLastRowWidthPx = newWidth;
++                        mLastSignature = null;
++                        refresh();
++                    }
++                };
++
++        mTabListModel.addObserver(mTabListObserver);
++        mTabModelSupplier.addSyncObserverAndCallIfNonNull(mOnTabModelChanged);
++        HubBottomToolbarState.getPinnedTabColorsSupplier()
++                .addSyncObserverAndPostIfNonNull(mColorsObserver);
++        HubBottomToolbarState.getPinnedTabsPaneAllowedSupplier()
++                .addSyncObserverAndPostIfNonNull(mRowAllowedObserver);
++        HubBottomToolbarState.getPinnedTabsRowSupplier()
++                .addSyncObserverAndPostIfNonNull(mRowObserver);
++        mIsPaneVisibleSupplier.addSyncObserverAndPostIfNonNull(mPaneVisibleObserver);
++    }
++
++    public void destroy() {
++        mIsPaneVisibleSupplier.removeObserver(mPaneVisibleObserver);
++        HubBottomToolbarState.getPinnedTabsRowSupplier().removeObserver(mRowObserver);
++        HubBottomToolbarState.getPinnedTabsPaneAllowedSupplier()
++                .removeObserver(mRowAllowedObserver);
++        HubBottomToolbarState.getPinnedTabColorsSupplier().removeObserver(mColorsObserver);
++        mTabListModel.removeObserver(mTabListObserver);
++        mTabModelSupplier.removeObserver(mOnTabModelChanged);
++        if (mTabModel != null) {
++            mTabModel.removeObserver(mTabModelObserver);
++            mTabModel = null;
++        }
++        if (mPinnedTabsRow != null) {
++            mPinnedTabsRow.removeOnLayoutChangeListener(mRowLayoutListener);
++            mPinnedTabsRow = null;
++        }
++    }
++
++    private void onTabModelChanged(TabModel newTabModel, @Nullable TabModel oldTabModel) {
++        if (oldTabModel != null) {
++            oldTabModel.removeObserver(mTabModelObserver);
++        }
++        mTabModel = newTabModel;
++        if (mTabModel != null) {
++            mTabModel.addObserver(mTabModelObserver);
++        }
++        mLastSignature = null;
++        refresh();
++    }
++
++    private void onRowChanged(@Nullable ViewGroup row) {
++        if (mPinnedTabsRow != null) {
++            mPinnedTabsRow.removeOnLayoutChangeListener(mRowLayoutListener);
++        }
++        mPinnedTabsRow = row;
++        mLastRowWidthPx = row != null ? row.getWidth() : 0;
++        if (mPinnedTabsRow != null) {
++            mPinnedTabsRow.addOnLayoutChangeListener(mRowLayoutListener);
++            mTopPinnedTabsContainer.setVisibility(View.GONE);
++        } else {
++            mTopPinnedTabsContainer.setVisibility(View.VISIBLE);
++        }
++        mLastSignature = null;
++        refresh();
++    }
++
++    private void onPaneVisibilityChanged(Boolean visible) {
++        mIsPaneVisible = Boolean.TRUE.equals(visible);
++        if (mIsPaneVisible) {
++            mLastSignature = null;
++            refresh();
++        }
++    }
++
++    private void onRowAllowedChanged(Boolean allowed) {
++        mRowAllowed = Boolean.TRUE.equals(allowed);
++        if (mRowAllowed) {
++            mLastSignature = null;
++            refresh();
++        }
++    }
++
++    private void onColorsChanged(int[] colors) {
++        if (colors.length < 4) return;
++        mPillBgColor = colors[0];
++        mSelectedPillBgColor = colors[1];
++        mTextColor = colors[2];
++        mSelectedStrokeColor = colors[3];
++        mLastSignature = null;
++        refresh();
++    }
++
++    private void refresh() {
++        ViewGroup row = mPinnedTabsRow;
++        if (row == null) {
++            if (HubBottomToolbarState.isPinnedTabsNavBarEnabled()) {
++                mTopPinnedTabsContainer.setVisibility(View.GONE);
++            }
++            return;
++        }
++        mTopPinnedTabsContainer.setVisibility(View.GONE);
++        if (!mIsPaneVisible || !mRowAllowed) return;
++
++        TabModel tabModel = mTabModel;
++        if (tabModel == null) {
++            row.removeAllViews();
++            row.setVisibility(View.GONE);
++            mLastSignature = "";
++            return;
++        }
++
++        List<Tab> pinnedTabs = new ArrayList<>();
++        int count = tabModel.getCount();
++        for (int i = 0; i < count && pinnedTabs.size() < MAX_PINNED_TABS; i++) {
++            Tab tab = tabModel.getTabAt(i);
++            if (tab != null && tab.getIsPinned() && !tab.isClosing()) {
++                pinnedTabs.add(tab);
++            }
++        }
++
++        if (pinnedTabs.isEmpty()) {
++            if (row.getChildCount() > 0 || row.getVisibility() != View.GONE) {
++                row.removeAllViews();
++                row.setVisibility(View.GONE);
++            }
++            mLastSignature = "";
++            return;
++        }
++
++        int activeIdx = tabModel.index();
++        Tab activeTab = activeIdx != TabModel.INVALID_TAB_INDEX ? tabModel.getTabAt(activeIdx) : null;
++        int activeTabId = activeTab != null ? activeTab.getId() : Tab.INVALID_TAB_ID;
++
++        float density = mContext.getResources().getDisplayMetrics().density;
++        int rowWidthPx = row.getWidth();
++        if (rowWidthPx <= 0) {
++            rowWidthPx = mContext.getResources().getDisplayMetrics().widthPixels;
++        }
++        int innerWidthPx =
++                Math.max(0, rowWidthPx - row.getPaddingStart() - row.getPaddingEnd());
++        int perTabWidthPx =
++                Math.max(0, (innerWidthPx / pinnedTabs.size()) - (dp(PILL_MARGIN_H_DP, density) * 2));
++        boolean showLabel = pinnedTabs.size() < 3;
++
++        List<@Nullable TabFaviconFetcher> fetchers = new ArrayList<>(pinnedTabs.size());
++        StringBuilder sig = new StringBuilder();
++        sig.append(activeTabId)
++                .append("|")
++                .append(showLabel)
++                .append("|")
++                .append(mPillBgColor)
++                .append("|")
++                .append(mSelectedPillBgColor)
++                .append("|")
++                .append(mTextColor)
++                .append("|")
++                .append(mSelectedStrokeColor);
++
++        for (Tab tab : pinnedTabs) {
++            int tabId = tab.getId();
++            TabFaviconFetcher fetcher = findFaviconFetcher(tabId);
++            fetchers.add(fetcher);
++            String title = tab.getTitle();
++            sig.append("|")
++                    .append(tabId)
++                    .append(":")
++                    .append(title == null ? "" : title)
++                    .append(":")
++                    .append(System.identityHashCode(fetcher));
++        }
++
++        String signature = sig.toString();
++        if (Objects.equals(mLastSignature, signature)) {
++            row.setVisibility(View.VISIBLE);
++            return;
++        }
++        mLastSignature = signature;
++
++        row.removeAllViews();
++        int tabCount = pinnedTabs.size();
++        for (int i = 0; i < tabCount; i++) {
++            Tab tab = pinnedTabs.get(i);
++            int tabId = tab.getId();
++            boolean isSelected = tabId == activeTabId;
++            View pill =
++                    buildPillView(
++                            tab,
++                            fetchers.get(i),
++                            isSelected,
++                            showLabel,
++                            perTabWidthPx,
++                            tabModel,
++                            density);
++            row.addView(pill);
++        }
++        row.setVisibility(View.VISIBLE);
++    }
++
++    private View buildPillView(
++            Tab tab,
++            @Nullable TabFaviconFetcher fetcher,
++            boolean isSelected,
++            boolean showLabel,
++            int perTabWidthPx,
++            TabModel tabModel,
++            float density) {
++        int tabId = tab.getId();
++        String rawTitle = tab.getTitle();
++        String title = TextUtils.isEmpty(rawTitle) ? "Tab" : rawTitle;
++
++        LinearLayout pill = new LinearLayout(mContext);
++        pill.setOrientation(LinearLayout.HORIZONTAL);
++        pill.setGravity(Gravity.CENTER);
++        pill.setClickable(true);
++        pill.setFocusable(true);
++        pill.setContentDescription(title);
++        pill.setTooltipText(title);
++
++        int padH = dp(showLabel ? PILL_PAD_H_DP : 4, density);
++        pill.setPadding(padH, 0, padH, 0);
++
++        float radiusPx = dp(PILL_RADIUS_DP, density);
++        GradientDrawable shape = new GradientDrawable();
++        shape.setShape(GradientDrawable.RECTANGLE);
++        shape.setCornerRadius(radiusPx);
++        shape.setColor(isSelected ? mSelectedPillBgColor : mPillBgColor);
++        if (isSelected) {
++            shape.setStroke(Math.max(1, dp(1, density)), mSelectedStrokeColor);
++        }
++        GradientDrawable mask = new GradientDrawable();
++        mask.setShape(GradientDrawable.RECTANGLE);
++        mask.setCornerRadius(radiusPx);
++        mask.setColor(Color.WHITE);
++        int rippleColor =
++                Color.argb(
++                        38,
++                        Color.red(mTextColor),
++                        Color.green(mTextColor),
++                        Color.blue(mTextColor));
++        pill.setBackground(new RippleDrawable(ColorStateList.valueOf(rippleColor), shape, mask));
++
++        int marginH = dp(PILL_MARGIN_H_DP, density);
++        int heightPx = dp(PILL_HEIGHT_DP, density);
++        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, heightPx, 1f);
++        lp.setMargins(marginH, 0, marginH, 0);
++        pill.setLayoutParams(lp);
++
++        if (fetcher != null) {
++            ImageView iconView = new ImageView(mContext);
++            int iconSize = dp(FAVICON_SIZE_DP, density);
++            LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(iconSize, iconSize);
++            if (showLabel) {
++                iconLp.setMarginEnd(dp(FAVICON_END_GAP_DP, density));
++            }
++            iconView.setLayoutParams(iconLp);
++            iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
++            iconView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
++            iconView.setTag(tabId);
++            pill.addView(iconView);
++
++            fetcher.fetch(
++                    (@Nullable TabFavicon tabFavicon) -> {
++                        if (!Integer.valueOf(tabId).equals(iconView.getTag())) return;
++                        if (tabFavicon == null) {
++                            iconView.setImageDrawable(null);
++                            return;
++                        }
++                        Drawable drawable =
++                                isSelected
++                                        ? tabFavicon.getSelectedDrawable()
++                                        : tabFavicon.getDefaultDrawable();
++                        iconView.setImageDrawable(drawable);
++                    });
++        }
++
++        if (showLabel || fetcher == null) {
++            TextView label = new TextView(mContext);
++            LinearLayout.LayoutParams labelLp =
++                    new LinearLayout.LayoutParams(
++                            ViewGroup.LayoutParams.WRAP_CONTENT,
++                            ViewGroup.LayoutParams.WRAP_CONTENT);
++            int maxLabelWidthPx =
++                    Math.max(
++                            0,
++                            perTabWidthPx
++                                    - (padH * 2)
++                                    - (fetcher != null
++                                            ? dp(FAVICON_SIZE_DP, density)
++                                                    + dp(FAVICON_END_GAP_DP, density)
++                                            : 0));
++            label.setMaxWidth(maxLabelWidthPx);
++            label.setLayoutParams(labelLp);
++            label.setText(title);
++            label.setTextColor(mTextColor);
++            label.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
++            label.setTypeface(isSelected ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
++            label.setSingleLine(true);
++            label.setEllipsize(TextUtils.TruncateAt.END);
++            label.setGravity(Gravity.CENTER_VERTICAL);
++            label.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
++            pill.addView(label);
++        }
++
++        pill.setOnClickListener(v -> mOnTabSelected.onResult(tabId));
++        pill.setOnLongClickListener(
++                v -> {
++                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
++                    tabModel.unpinTab(tabId);
++                    return true;
++                });
++
++        return pill;
++    }
++
++    private @Nullable TabFaviconFetcher findFaviconFetcher(int tabId) {
++        int idx = mTabListModel.indexFromTabId(tabId);
++        if (idx == TabModel.INVALID_TAB_INDEX) return null;
++        ListItem item = mTabListModel.get(idx);
++        if (item == null) return null;
++        PropertyModel model = item.model;
++        if (model.get(TabListModel.CardProperties.CARD_TYPE)
++                != TabListModel.CardProperties.ModelType.TAB) {
++            return null;
++        }
++        return model.get(TabProperties.FAVICON_FETCHER);
++    }
++
++    private static int dp(int value, float density) {
++        return Math.round(value * density);
++    }
++}
+diff --git a/chrome/android/features/tab_ui/tab_management_java_sources.gni b/chrome/android/features/tab_ui/tab_management_java_sources.gni
+index fad76418bc..5e9e53a886 100644
+--- a/chrome/android/features/tab_ui/tab_management_java_sources.gni
++++ b/chrome/android/features/tab_ui/tab_management_java_sources.gni
+@@ -215,6 +215,7 @@ internal_tab_management_java_sources = [
+   "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/labels/TabListHighlighter.java",
+   "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabGridMediator.java",
+   "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripAnimationManager.java",
++  "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/HubPinnedTabsNavBarController.java",
+   "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripCoordinator.java",
+   "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripItemContextMenuCoordinator.java",
+   "//chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/pinned_tabs/PinnedTabStripItemTouchHelperCallback.java",
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java
 index 813c06d88c..9bd90fe83c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java
@@ -199,8 +922,84 @@ index 813c06d88c..9bd90fe83c 100644
          // Popup creation can be requested before the first ChromeActivity starts.
          PopupCreatorFactory.setInstance(new PopupCreatorImpl());
  
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java
+index 7e79a94672..10b3d6f0d9 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeBaseAppCompatActivity.java
+@@ -62,6 +62,7 @@ import org.chromium.chrome.browser.night_mode.NightModeUtils;
+ import org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils;
+ import org.chromium.chrome.browser.ntp_customization.theme.NtpThemeStateProvider;
+ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeController;
++import org.chromium.chrome.browser.verve.ui.theme.VerveNativeThemeOverlay;
+ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeControllerCreator;
+ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeFieldTrialImpl;
+ import org.chromium.chrome.browser.ui.edge_to_edge.EdgeToEdgeUtils;
+@@ -147,6 +148,7 @@ public class ChromeBaseAppCompatActivity extends AppCompatActivity
+     private @Nullable EdgeToEdgeLayoutCoordinator mEdgeToEdgeLayoutCoordinator;
+     private @Nullable EdgeToEdgeControllerCreator mEdgeToEdgeControllerCreator;
+     private NtpThemeStateProvider.@Nullable Observer mNtpThemeStateObserver;
++    private VerveNativeThemeOverlay.@Nullable ThemeChangeListener mVerveThemeListener;
+     private boolean mInMultiWindowMode;
+ 
+     private static boolean sIsTabletDeterminationMismatchRecord;
+@@ -277,6 +279,22 @@ public class ChromeBaseAppCompatActivity extends AppCompatActivity
+             mNtpThemeStateObserver = this::recreateActivity;
+             NtpThemeStateProvider.getInstance().addObserver(mNtpThemeStateObserver);
+         }
++
++        if (shouldApplyDynamicColors()) {
++            if (VerveNativeThemeOverlay.hasAppliedStateChanged(this)) {
++                recreateActivity();
++                return;
++            }
++            if (mVerveThemeListener == null) {
++                mVerveThemeListener =
++                        () -> {
++                            if (VerveNativeThemeOverlay.hasAppliedStateChanged(this)) {
++                                recreateActivity();
++                            }
++                        };
++                VerveNativeThemeOverlay.registerListener(this, mVerveThemeListener);
++            }
++        }
+     }
+ 
+     @Override
+@@ -287,6 +305,11 @@ public class ChromeBaseAppCompatActivity extends AppCompatActivity
+             NtpThemeStateProvider.getInstance().removeObserver(mNtpThemeStateObserver);
+             mNtpThemeStateObserver = null;
+         }
++
++        if (mVerveThemeListener != null) {
++            VerveNativeThemeOverlay.unregisterListener(mVerveThemeListener);
++            mVerveThemeListener = null;
++        }
+     }
+ 
+     /** Returns whether the edge-to-edge system bar helper may update the status bar color. */
+@@ -419,6 +442,9 @@ public class ChromeBaseAppCompatActivity extends AppCompatActivity
+         // newConfig will have the default system locale so reapply the app locale override if
+         // needed: https://crbug.com/40197440
+         GlobalAppLocaleController.getInstance().maybeOverrideContextConfig(this);
++        if (shouldApplyDynamicColors() && VerveNativeThemeOverlay.hasAppliedStateChanged(this)) {
++            recreateActivity();
++        }
+     }
+ 
+     // Implementation of ModalDialogManagerHolder
+@@ -859,6 +885,10 @@ public class ChromeBaseAppCompatActivity extends AppCompatActivity
+             }
+         }
+ 
++        if (VerveNativeThemeOverlay.applyIfNeeded(this)) {
++            return;
++        }
++
+         DynamicColors.applyToActivityIfAvailable(this);
+     }
+ }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 911a9ad0f8..58aeae5d08 100644
+index 911a9ad0f8..15a8a6c6ae 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 @@ -4,6 +4,10 @@
@@ -214,7 +1013,41 @@ index 911a9ad0f8..58aeae5d08 100644
  import static org.chromium.build.NullUtil.assertNonNull;
  import static org.chromium.build.NullUtil.assumeNonNull;
  import static org.chromium.chrome.browser.incognito.reauth.IncognitoReauthControllerImpl.KEY_IS_INCOGNITO_REAUTH_PENDING;
-@@ -1731,6 +1735,580 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -165,6 +169,7 @@ import org.chromium.chrome.browser.history.CriticalActionLinkoutLauncherImpl;
+ import org.chromium.chrome.browser.history.HistoryFeatures;
+ import org.chromium.chrome.browser.history.HistoryManagerUtils;
+ import org.chromium.chrome.browser.history.HistoryPane;
++import org.chromium.chrome.browser.app.download.home.DownloadsPane;
+ import org.chromium.chrome.browser.history.HistoryTabHelper;
+ import org.chromium.chrome.browser.history.HistoryUrlOpenerImpl;
+ import org.chromium.chrome.browser.homepage.HomepageManager;
+@@ -1375,6 +1380,8 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+                         PaneId.CROSS_DEVICE,
+                         LazyOneshotSupplier.fromSupplier(this::createCrossDevicePane));
+             }
++            builder.registerPane(
++                    PaneId.DOWNLOADS, LazyOneshotSupplier.fromSupplier(this::createDownloadsPane));
+             if (ChromeFeatureList.sHistoryPaneAndroid.isEnabled()) {
+                 builder.registerPane(
+                         PaneId.HISTORY, LazyOneshotSupplier.fromSupplier(this::createHistoryPane));
+@@ -1461,6 +1468,16 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+                 dataSharingTabManager);
+     }
+ 
++    @VisibleForTesting
++    Pane createDownloadsPane() {
++        return new DownloadsPane(
++                getProfileProviderSupplier(),
++                adaptOnOverviewColorAlphaChange(),
++                this,
++                getSnackbarManager(),
++                getModalDialogManagerSupplier().asNonNull());
++    }
++
+     @VisibleForTesting
+     Pane createHistoryPane() {
+         var windowAndroid = assertNonNull(getWindowAndroid());
+@@ -1731,6 +1748,580 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
          }
      }
  
@@ -795,7 +1628,7 @@ index 911a9ad0f8..58aeae5d08 100644
      @Override
      public void finishNativeInitialization() {
          try (TraceEvent te = TraceEvent.scoped("ChromeTabbedActivity.finishNativeInitialization")) {
-@@ -1749,6 +2327,93 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -1749,6 +2340,93 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
              super.finishNativeInitialization();
  
@@ -889,7 +1722,7 @@ index 911a9ad0f8..58aeae5d08 100644
              TabbedStartupCoordinator.onNativeInitialized(originalProfile);
  
              // Observe BOTTOM_BAR_ENABLED when the Settings toggle or the education flow (where
-@@ -3722,6 +4387,97 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -3722,6 +4400,97 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
          mContentContainer = findViewById(android.R.id.content);
          mControlContainer = findViewById(R.id.control_container);
@@ -987,7 +1820,7 @@ index 911a9ad0f8..58aeae5d08 100644
          if (mControlContainer != null) {
              mControlContainer.setXrSpaceModeObservableSupplierMaybe(
                      getXrSpaceModeObservableSupplier());
-@@ -5723,6 +6479,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -5723,6 +6492,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
      @Override
      @SuppressWarnings("NullAway")
      public void onDestroyInternal() {
@@ -995,6 +1828,185 @@ index 911a9ad0f8..58aeae5d08 100644
  
          if (mPrefChangeRegistrar != null) {
              mPrefChangeRegistrar.destroy();
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/download/home/DownloadsPane.java b/chrome/android/java/src/org/chromium/chrome/browser/app/download/home/DownloadsPane.java
+new file mode 100644
+index 0000000000..9a10cf70ce
+--- /dev/null
++++ b/chrome/android/java/src/org/chromium/chrome/browser/app/download/home/DownloadsPane.java
+@@ -0,0 +1,173 @@
++// Copyright 2026 The Chromium Authors
++// Use of this source code is governed by a BSD-style license that can be
++// found in the LICENSE file.
++
++package org.chromium.chrome.browser.app.download.home;
++
++import android.app.Activity;
++import android.view.ViewGroup;
++import android.widget.FrameLayout;
++
++import org.chromium.base.Callback;
++import org.chromium.base.supplier.ObservableSuppliers;
++import org.chromium.base.supplier.SettableNonNullObservableSupplier;
++import org.chromium.build.annotations.NullMarked;
++import org.chromium.build.annotations.Nullable;
++import org.chromium.chrome.R;
++import org.chromium.chrome.browser.download.home.DownloadManagerCoordinator;
++import org.chromium.chrome.browser.download.home.DownloadManagerUiConfig;
++import org.chromium.chrome.browser.download.home.DownloadManagerUiConfigHelper;
++import org.chromium.chrome.browser.hub.LoadHint;
++import org.chromium.chrome.browser.hub.PaneBase;
++import org.chromium.chrome.browser.hub.PaneId;
++import org.chromium.components.browser_ui.widget.gesture.BackPressHandler;
++import java.util.function.Supplier;
++import org.chromium.base.supplier.NonNullObservableSupplier;
++import org.chromium.base.supplier.OneshotSupplier;
++import org.chromium.chrome.browser.profiles.ProfileProvider;
++import org.chromium.chrome.browser.ui.actions.button.ResourceButtonData;
++import org.chromium.chrome.browser.ui.messages.snackbar.SnackbarManager;
++import org.chromium.ui.modaldialog.ModalDialogManager;
++
++import java.util.function.DoubleConsumer;
++
++/** A {@link Pane} representing the downloads home UI inside the Hub. */
++@NullMarked
++public class DownloadsPane extends PaneBase {
++    private static final String DOWNLOADS_URL = "chrome-native://downloads/";
++
++    private final OneshotSupplier<ProfileProvider> mProfileProviderSupplier;
++    private final Activity mActivity;
++    private final SnackbarManager mSnackbarManager;
++    private final Supplier<ModalDialogManager> mModalDialogManagerSupplier;
++    private final SettableNonNullObservableSupplier<Boolean> mBackPressStateSupplier =
++            ObservableSuppliers.createNonNull(false);
++    private final Callback<Boolean> mChildBackPressObserver = ignored -> updateBackPressState();
++
++    private @Nullable DownloadManagerCoordinator mDownloadCoordinator;
++    private boolean mIsHot;
++    private boolean mDestroyed;
++
++    public DownloadsPane(
++            OneshotSupplier<ProfileProvider> profileProviderSupplier,
++            DoubleConsumer onToolbarAlphaChange,
++            Activity activity,
++            SnackbarManager snackbarManager,
++            Supplier<ModalDialogManager> modalDialogManagerSupplier) {
++        super(PaneId.DOWNLOADS, activity, onToolbarAlphaChange);
++        mProfileProviderSupplier = profileProviderSupplier;
++        mActivity = activity;
++        mSnackbarManager = snackbarManager;
++        mModalDialogManagerSupplier = modalDialogManagerSupplier;
++        mReferenceButtonDataSupplier.set(
++                new ResourceButtonData(
++                        R.string.menu_downloads,
++                        R.string.menu_downloads,
++                        R.drawable.ic_download_done_24dp));
++    }
++
++    @Override
++    public void notifyLoadHint(@LoadHint int loadHint) {
++        if (loadHint == LoadHint.HOT) {
++            mIsHot = true;
++            if (mDownloadCoordinator == null && !mDestroyed) {
++                ProfileProvider profileProvider = mProfileProviderSupplier.get();
++                if (profileProvider != null) {
++                    createCoordinator(profileProvider);
++                } else {
++                    mProfileProviderSupplier.onAvailable(
++                            provider -> {
++                                if (!mDestroyed && mIsHot && mDownloadCoordinator == null) {
++                                    createCoordinator(provider);
++                                }
++                            });
++                }
++            }
++        } else if (loadHint == LoadHint.COLD) {
++            mIsHot = false;
++            destroyCoordinator();
++        }
++    }
++
++    private void createCoordinator(ProfileProvider profileProvider) {
++        DownloadManagerUiConfig config =
++                DownloadManagerUiConfigHelper.fromFlags(mActivity)
++                        .setIsSeparateActivity(false)
++                        .setSupportFullWidthImages(false)
++                        .setUseGenericViewTypes(true)
++                        .setHideStorageHeader(true)
++                        .setHideSettingsMenu(true)
++                        .build();
++        mDownloadCoordinator =
++                DownloadManagerCoordinatorFactoryHelper.create(
++                        mActivity,
++                        profileProvider.getOriginalProfile(),
++                        config,
++                        mSnackbarManager,
++                        mModalDialogManagerSupplier.get());
++        mDownloadCoordinator.updateForUrl(DOWNLOADS_URL);
++        for (BackPressHandler handler : mDownloadCoordinator.getBackPressHandlers()) {
++            handler.getHandleBackPressChangedSupplier()
++                    .addSyncObserverAndPostIfNonNull(mChildBackPressObserver);
++        }
++        updateBackPressState();
++        mRootView.addView(
++                mDownloadCoordinator.getView(),
++                new ViewGroup.LayoutParams(
++                        ViewGroup.LayoutParams.MATCH_PARENT,
++                        ViewGroup.LayoutParams.MATCH_PARENT));
++    }
++
++    private void destroyCoordinator() {
++        if (mDownloadCoordinator != null) {
++            for (BackPressHandler handler : mDownloadCoordinator.getBackPressHandlers()) {
++                handler.getHandleBackPressChangedSupplier()
++                        .removeObserver(mChildBackPressObserver);
++            }
++            mRootView.removeAllViews();
++            mDownloadCoordinator.destroy();
++            mDownloadCoordinator = null;
++        }
++        mBackPressStateSupplier.set(false);
++    }
++
++    private void updateBackPressState() {
++        if (mDownloadCoordinator == null) {
++            mBackPressStateSupplier.set(false);
++            return;
++        }
++        boolean canHandle = false;
++        for (BackPressHandler handler : mDownloadCoordinator.getBackPressHandlers()) {
++            if (Boolean.TRUE.equals(handler.getHandleBackPressChangedSupplier().get())) {
++                canHandle = true;
++                break;
++            }
++        }
++        mBackPressStateSupplier.set(canHandle);
++    }
++
++    @Override
++    public @BackPressHandler.BackPressResult int handleBackPress() {
++        if (mDownloadCoordinator != null) {
++            for (BackPressHandler handler : mDownloadCoordinator.getBackPressHandlers()) {
++                if (Boolean.TRUE.equals(handler.getHandleBackPressChangedSupplier().get())
++                        && handler.handleBackPress() == BackPressHandler.BackPressResult.SUCCESS) {
++                    return BackPressHandler.BackPressResult.SUCCESS;
++                }
++            }
++        }
++        return BackPressHandler.BackPressResult.FAILURE;
++    }
++
++    @Override
++    public NonNullObservableSupplier<Boolean> getHandleBackPressChangedSupplier() {
++        return mBackPressStateSupplier;
++    }
++
++    @Override
++    public void destroy() {
++        mDestroyed = true;
++        mIsHot = false;
++        destroyCoordinator();
++    }
++}
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
 index 3e21681f31..dd107c18c3 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
@@ -1048,6 +2060,32 @@ index 3e21681f31..dd107c18c3 100644
                  }
              };
  }
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java
+index 736cf1d862..cefc68dcf2 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/compositor/overlays/strip/TabContextMenuCoordinator.java
+@@ -455,9 +455,21 @@ public class TabContextMenuCoordinator extends TabStripReorderingHelper<AnchorIn
+     }
+ 
+     private static void pinTabItemCallback(TabModel tabModel, List<Tab> tabs) {
++        boolean hitPinLimit = false;
+         for (Tab tab : tabs) {
++            if (!tab.getIsPinned() && tabModel.getPinnedTabsCount() >= 5) {
++                hitPinLimit = true;
++                break;
++            }
+             tabModel.pinTab(tab.getId(), /* showUngroupDialog= */ tabs.size() == 1);
+         }
++        if (hitPinLimit && !tabs.isEmpty()) {
++            android.widget.Toast.makeText(
++                            tabs.get(0).getContext(),
++                            "You can pin up to 5 tabs",
++                            android.widget.Toast.LENGTH_SHORT)
++                    .show();
++        }
+     }
+ 
+     private static void unpinTabItemCallback(TabModel tabModel, List<Tab> tabs) {
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java b/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
 index a4ff98b72f..9dcf2d4715 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/fullscreen/BrowserControlsManager.java
@@ -1245,6 +2283,26 @@ index e96ddeef1d..c857080e83 100644
      }
  
      private Profile getProfile() {
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabCollectionTabModelImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabCollectionTabModelImpl.java
+index 9450e08628..8e69db2662 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabCollectionTabModelImpl.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/TabCollectionTabModelImpl.java
+@@ -815,6 +815,7 @@ public class TabCollectionTabModelImpl extends TabModelJniBridge {
+         Tab tab = getTabById(tabId);
+         if (tab == null) return;
+         if (tab.getIsPinned()) return;
++        if (getPinnedTabsCount() >= 5) return;
+ 
+         TabPinnerActionListener listener =
+                 new TabPinnerActionListener(() -> updatePinnedState(tabId, /* isPinned= */ true));
+@@ -2585,6 +2586,7 @@ public class TabCollectionTabModelImpl extends TabModelJniBridge {
+     private void updatePinnedState(int tabId, boolean isPinned) {
+         Tab tab = getTabById(tabId);
+         if (tab == null || isPinned == tab.getIsPinned()) return;
++        if (isPinned && getPinnedTabsCount() >= 5) return;
+ 
+         int currentIndex = indexOf(tab);
+         if (currentIndex == TabList.INVALID_TAB_INDEX) return;
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
 index 043a7da9fb..8273b2d069 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ui/RootUiCoordinator.java
@@ -1439,6 +2497,98 @@ index 761c9ade12..1fbcf927df 100644
 +        assertLayerYOffset(verveToolbar, 160);
 +    }
  }
+diff --git a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerUiConfig.java b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerUiConfig.java
+index 642cb77b85..ab27dfef81 100644
+--- a/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerUiConfig.java
++++ b/chrome/browser/download/android/java/src/org/chromium/chrome/browser/download/home/DownloadManagerUiConfig.java
+@@ -63,6 +63,8 @@ public class DownloadManagerUiConfig {
+      * with warning text/icon in the list.
+      */
+     public final boolean showBlockedSensitiveItems;
++    public final boolean hideStorageHeader;
++    public final boolean hideSettingsMenu;
+ 
+     /**
+      * A generator for the {@link EdgeToEdgePadAdjuster} to be used to adjust the padding for the
+@@ -91,6 +93,8 @@ public class DownloadManagerUiConfig {
+         autoFocusSearchBox = builder.mAutoFocusSearchBox;
+         edgeToEdgePadAdjusterGenerator = builder.mEdgeToEdgePadAdjusterGenerator;
+         showBlockedSensitiveItems = builder.mShowBlockedSensitiveItems;
++        hideStorageHeader = builder.mHideStorageHeader;
++        hideSettingsMenu = builder.mHideSettingsMenu;
+     }
+ 
+     /** Helper class for building a {@link DownloadManagerUiConfig}. */
+@@ -109,6 +113,8 @@ public class DownloadManagerUiConfig {
+         private boolean mShowPaginationHeaders;
+         private boolean mStartWithPrefetchedContent;
+         private boolean mShowBlockedSensitiveItems;
++        private boolean mHideStorageHeader;
++        private boolean mHideSettingsMenu;
+         private @Nullable Function<View, EdgeToEdgePadAdjuster> mEdgeToEdgePadAdjusterGenerator;
+         private boolean mInlineSearchBar;
+         private boolean mAutoFocusSearchBox;
+@@ -172,6 +178,16 @@ public class DownloadManagerUiConfig {
+             return this;
+         }
+ 
++        public Builder setHideStorageHeader(boolean hideStorageHeader) {
++            mHideStorageHeader = hideStorageHeader;
++            return this;
++        }
++
++        public Builder setHideSettingsMenu(boolean hideSettingsMenu) {
++            mHideSettingsMenu = hideSettingsMenu;
++            return this;
++        }
++
+         public Builder setEdgeToEdgePadAdjusterGenerator(
+                 Function<View, EdgeToEdgePadAdjuster> edgeToEdgePadAdjusterGenerator) {
+             mEdgeToEdgePadAdjusterGenerator = edgeToEdgePadAdjusterGenerator;
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
+index 790707f131..b0ee41666e 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/list/DateOrderedListCoordinator.java
+@@ -218,16 +218,18 @@ public class DateOrderedListCoordinator implements ToolbarCoordinator.ToolbarLis
+             mSearchBackPressHandler = null;
+         }
+ 
+-        decoratedModel.addHeader(
+-                new ViewListItem(StableIds.STORAGE_HEADER, mStorageCoordinator.getView()));
++        if (!config.hideStorageHeader) {
++            decoratedModel.addHeader(
++                    new ViewListItem(StableIds.STORAGE_HEADER, mStorageCoordinator.getView()));
++        }
+         decoratedModel.addHeader(
+                 new ViewListItem(StableIds.FILTERS_HEADER, mFilterCoordinator.getView()));
+         mWindowHeight = getWindowHeight();
+ 
+         mDownloadStorageSummaryHeightPx =
+-                (int)
++                config.hideStorageHeader ? 0 : ((int)
+                         mContext.getResources()
+-                                .getDimensionPixelSize(R.dimen.download_storage_summary_height);
++                                .getDimensionPixelSize(R.dimen.download_storage_summary_height));
+         mSelectableListToolbarHeightPx =
+                 mContext.getResources()
+                         .getDimensionPixelSize(R.dimen.selectable_list_toolbar_height);
+diff --git a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
+index 7d4778f76c..4775f24b8d 100644
+--- a/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
++++ b/chrome/browser/download/internal/android/java/src/org/chromium/chrome/browser/download/home/toolbar/ToolbarCoordinator.java
+@@ -125,7 +125,11 @@ public class ToolbarCoordinator implements SelectionObserver<ListItem>, BackPres
+         mToolbar.initializeSearchView(
+                 mSearchDelegate, R.string.download_manager_search, R.id.search_menu_id);
+ 
+-        ToolbarUtils.setupTrackerForDownloadSettingsIph(tracker, mToolbar);
++        if (config.hideSettingsMenu) {
++            mToolbar.removeMenuItem(R.id.settings_menu_id);
++        } else {
++            ToolbarUtils.setupTrackerForDownloadSettingsIph(tracker, mToolbar);
++        }
+ 
+         mShadow.init(context.getColor(R.color.toolbar_shadow_color), FadingShadow.POSITION_TOP);
+ 
 diff --git a/chrome/browser/hub/BUILD.gn b/chrome/browser/hub/BUILD.gn
 index 9488fe2924..bdaf6672f1 100644
 --- a/chrome/browser/hub/BUILD.gn
@@ -1451,17 +2601,34 @@ index 9488fe2924..bdaf6672f1 100644
      "android/java/src/org/chromium/chrome/browser/hub/PaneListBuilder.java",
      "android/java/src/org/chromium/chrome/browser/hub/PaneLookup.java",
      "android/java/src/org/chromium/chrome/browser/hub/PaneManager.java",
+diff --git a/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/DefaultPaneOrderController.java b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/DefaultPaneOrderController.java
+index fc2a5a93de..f2a73dee9c 100644
+--- a/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/DefaultPaneOrderController.java
++++ b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/DefaultPaneOrderController.java
+@@ -18,6 +18,7 @@ public class DefaultPaneOrderController implements PaneOrderController {
+                 PaneId.INCOGNITO_TAB_SWITCHER,
+                 PaneId.TAB_GROUPS,
+                 PaneId.CROSS_DEVICE,
++                PaneId.DOWNLOADS,
+                 PaneId.HISTORY,
+                 PaneId.BOOKMARKS);
+     }
 diff --git a/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarState.java b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarState.java
 new file mode 100644
-index 0000000000..254b013ea1
+index 0000000000..081820a672
 --- /dev/null
 +++ b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/HubBottomToolbarState.java
-@@ -0,0 +1,51 @@
+@@ -0,0 +1,117 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
 +
 +package org.chromium.chrome.browser.hub;
++
++import android.view.ViewGroup;
++import org.chromium.base.supplier.NullableObservableSupplier;
++import org.chromium.base.supplier.SettableNullableObservableSupplier;
++import org.chromium.build.annotations.Nullable;
 +
 +import org.chromium.base.supplier.NonNullObservableSupplier;
 +import org.chromium.base.supplier.ObservableSuppliers;
@@ -1477,6 +2644,8 @@ index 0000000000..254b013ea1
 +            ObservableSuppliers.createNonNull(false);
 +    private static final SettableNonNullObservableSupplier<Boolean>
 +            sBottomBarCurrentlyVisibleSupplier = ObservableSuppliers.createNonNull(false);
++    private static boolean sBottomSearchBoxEnabled;
++    private static int sFloatingSwitcherBottomClearancePx;
 +
 +    private HubBottomToolbarState() {}
 +
@@ -1507,9 +2676,91 @@ index 0000000000..254b013ea1
 +    public static NonNullObservableSupplier<Boolean> getBottomBarCurrentlyVisibleSupplier() {
 +        return sBottomBarCurrentlyVisibleSupplier;
 +    }
++
++    public static void setBottomSearchBoxEnabled(boolean enabled) {
++        sBottomSearchBoxEnabled = enabled;
++    }
++
++    public static boolean isBottomSearchBoxEnabled() {
++        return sBottomSearchBoxEnabled;
++    }
++
++    public static void setFloatingSwitcherBottomClearancePx(int clearancePx) {
++        sFloatingSwitcherBottomClearancePx = clearancePx;
++    }
++
++    public static int getFloatingSwitcherBottomClearancePx() {
++        return sFloatingSwitcherBottomClearancePx;
++    }
++
++    private static boolean sPinnedTabsNavBarEnabled;
++    private static final SettableNullableObservableSupplier<ViewGroup> sPinnedTabsRowSupplier =
++            ObservableSuppliers.createNullable();
++    private static final SettableNonNullObservableSupplier<Boolean> sPinnedTabsPaneAllowedSupplier =
++            ObservableSuppliers.createNonNull(true);
++    private static final SettableNonNullObservableSupplier<int[]> sPinnedTabColorsSupplier =
++            ObservableSuppliers.createNonNull(
++                    new int[] {0xFFE8EAED, 0xFFFFFFFF, 0xFF1F1F1F, 0x331F1F1F});
++
++    public static void setPinnedTabsNavBarEnabled(boolean enabled) {
++        sPinnedTabsNavBarEnabled = enabled;
++    }
++
++    public static boolean isPinnedTabsNavBarEnabled() {
++        return sPinnedTabsNavBarEnabled;
++    }
++
++    public static void setPinnedTabsRow(@Nullable ViewGroup row) {
++        sPinnedTabsRowSupplier.set(row);
++    }
++
++    public static NullableObservableSupplier<ViewGroup> getPinnedTabsRowSupplier() {
++        return sPinnedTabsRowSupplier;
++    }
++
++    public static void setPinnedTabsPaneAllowed(boolean allowed) {
++        sPinnedTabsPaneAllowedSupplier.set(allowed);
++    }
++
++    public static NonNullObservableSupplier<Boolean> getPinnedTabsPaneAllowedSupplier() {
++        return sPinnedTabsPaneAllowedSupplier;
++    }
++
++    public static void setPinnedTabColors(
++            int pillBgColor, int selectedPillBgColor, int textColor, int selectedStrokeColor) {
++        sPinnedTabColorsSupplier.set(
++                new int[] {pillBgColor, selectedPillBgColor, textColor, selectedStrokeColor});
++    }
++
++    public static NonNullObservableSupplier<int[]> getPinnedTabColorsSupplier() {
++        return sPinnedTabColorsSupplier;
++    }
 +}
+diff --git a/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/PaneId.java b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/PaneId.java
+index 358ee1cda7..3428a7997c 100644
+--- a/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/PaneId.java
++++ b/chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/PaneId.java
+@@ -28,6 +28,7 @@ import java.lang.annotation.RetentionPolicy;
+     PaneId.TAB_GROUPS,
+     PaneId.CROSS_DEVICE,
+     PaneId.HISTORY,
++    PaneId.DOWNLOADS,
+     PaneId.COUNT
+ })
+ @Retention(RetentionPolicy.SOURCE)
+@@ -38,8 +39,9 @@ public @interface PaneId {
+     int TAB_GROUPS = 3;
+     int CROSS_DEVICE = 4;
+     int HISTORY = 5;
++    int DOWNLOADS = 6;
+ 
+     /** Must be last. */
+-    int COUNT = 6;
++    int COUNT = 7;
+ }
+ // LINT.ThenChange(/tools/metrics/histograms/metadata/android/enums.xml:HubPaneId)
 diff --git a/chrome/browser/hub/internal/BUILD.gn b/chrome/browser/hub/internal/BUILD.gn
-index acf9ecc698..2035b810c1 100644
+index acf9ecc698..c3508f8d9f 100644
 --- a/chrome/browser/hub/internal/BUILD.gn
 +++ b/chrome/browser/hub/internal/BUILD.gn
 @@ -36,6 +36,7 @@ android_library("java") {
@@ -1530,14 +2781,22 @@ index acf9ecc698..2035b810c1 100644
      "//chrome/browser/ui/android/edge_to_edge:factory_java",
      "//chrome/browser/ui/android/edge_to_edge:java",
      "//chrome/browser/ui/android/layouts:java",
-@@ -117,6 +121,7 @@ android_library("java") {
+@@ -117,12 +121,15 @@ android_library("java") {
  
  android_resources("java_resources") {
    sources = [
++    "android/res/drawable/ic_apps_24dp.xml",
 +    "android/res/drawable/ic_layers_24dp.xml",
      "android/res/color-night/hub_search_box_bg_color.xml",
      "android/res/color/hub_action_button_disabled_background_color.xml",
      "android/res/color/hub_action_button_disabled_icon_color.xml",
+     "android/res/color/hub_search_box_bg_color.xml",
+     "android/res/drawable/hub_action_button_focus_ring.xml",
+     "android/res/drawable/hub_pane_switcher_background.xml",
++    "android/res/drawable/hub_pane_switcher_circle_background.xml",
+     "android/res/drawable/hub_pane_switcher_item_selector.xml",
+     "android/res/drawable/hub_search_box_background.xml",
+     "android/res/layout/hub_bottom_toolbar_layout.xml",
 diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubActionButtonHelper.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubActionButtonHelper.java
 index d18c476ac9..70654e9940 100644
 --- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubActionButtonHelper.java
@@ -1689,10 +2948,215 @@ index b1895fe90c..fb91bca620 100644
      }
  
      /**
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubColors.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubColors.java
+index 76e6c3fa0f..67e21ef995 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubColors.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubColors.java
+@@ -144,7 +144,7 @@ public final class HubColors {
+     public static @ColorInt int geTabItemSelectorColor(
+             Context context, @HubColorScheme int colorScheme) {
+         return switch (colorScheme) {
+-            case HubColorScheme.DEFAULT -> SemanticColorUtils.getColorSurfaceBright(context);
++            case HubColorScheme.DEFAULT -> SemanticColorUtils.getColorSurfaceContainerLow(context);
+             case HubColorScheme.INCOGNITO ->
+                     ContextCompat.getColor(context, R.color.pane_switcher_selected_tab_incognito);
+             default -> assertFalseAndReturn(Color.TRANSPARENT);
+@@ -207,7 +207,7 @@ public final class HubColors {
+     public static @ColorInt int getPaneSwitcherBackgroundColor(
+             Context context, @HubColorScheme int colorScheme) {
+         return switch (colorScheme) {
+-            case HubColorScheme.DEFAULT -> SemanticColorUtils.getColorSurfaceContainer(context);
++            case HubColorScheme.DEFAULT -> SemanticColorUtils.getColorSurfaceContainerHigh(context);
+             case HubColorScheme.INCOGNITO ->
+                     ContextCompat.getColor(context, R.color.pane_switcher_background_incognito);
+             default -> assertFalseAndReturn(Color.TRANSPARENT);
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubCoordinator.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubCoordinator.java
+index 4b5c1ad3c8..613572a3ac 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubCoordinator.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubCoordinator.java
+@@ -10,6 +10,7 @@ import static org.chromium.chrome.browser.hub.HubToolbarMediator.INVALID_PANE_SW
+ import android.app.Activity;
+ import android.content.Context;
+ import android.os.Handler;
++import android.view.Gravity;
+ import android.view.LayoutInflater;
+ import android.view.View;
+ import android.view.ViewGroup;
+@@ -83,6 +84,13 @@ public class HubCoordinator implements PaneHubController, BackPressHandler, Pane
+     private @Nullable EdgeToEdgePadAdjuster mEdgeToEdgePadAdjuster;
+     // The pane a swipe is previewing. It goes back to WARM when the swipe ends, unless focused.
+     private @Nullable @PaneId Integer mPreviewPaneId;
++    private @Nullable FrameLayout mFloatingPaneSwitcherHost;
++    private @Nullable View mBottomToolbarView;
++    private View.@Nullable OnLayoutChangeListener mBottomToolbarLayoutChangeListener;
++    private @Nullable NonNullObservableSupplier<Boolean> mBottomToolbarVisibilitySupplier;
++    private @Nullable Callback<Boolean> mFloatingSwitcherVisibilityObserver;
++    private int mFloatingBottomGapPx;
++    private int mFloatingShadowPadPx;
+ 
+     /**
+      * Creates the {@link HubCoordinator}.
+@@ -183,6 +191,15 @@ public class HubCoordinator implements PaneHubController, BackPressHandler, Pane
+                             edgeToEdgeSupplier,
+                             currentTabSupplier,
+                             hubLayoutController.getIsHidingSupplier());
++            if (bottomToolbarDelegate instanceof VerveHubBottomToolbarDelegate) {
++                View bottomSearchBox =
++                        ((VerveHubBottomToolbarDelegate) bottomToolbarDelegate).getSearchBoxView();
++                if (bottomSearchBox != null) {
++                    mHubToolbarCoordinator.attachExternalSearchBox(bottomSearchBox);
++                }
++            }
++            reparentPaneSwitcherToFloatingHost(
++                    context, hubToolbarView, bottomToolbarVisibilitySupplier);
+         } else {
+             mHubBottomToolbarCoordinator = null;
+         }
+@@ -256,6 +273,20 @@ public class HubCoordinator implements PaneHubController, BackPressHandler, Pane
+         mHubPaneHostCoordinator.destroy();
+         mOverlayViewManager.destroy();
+ 
++        if (mBottomToolbarView != null && mBottomToolbarLayoutChangeListener != null) {
++            mBottomToolbarView.removeOnLayoutChangeListener(mBottomToolbarLayoutChangeListener);
++        }
++        if (mBottomToolbarVisibilitySupplier != null
++                && mFloatingSwitcherVisibilityObserver != null) {
++            mBottomToolbarVisibilitySupplier.removeObserver(mFloatingSwitcherVisibilityObserver);
++        }
++        HubBottomToolbarState.setFloatingSwitcherBottomClearancePx(0);
++        mFloatingPaneSwitcherHost = null;
++        mBottomToolbarView = null;
++        mBottomToolbarLayoutChangeListener = null;
++        mBottomToolbarVisibilitySupplier = null;
++        mFloatingSwitcherVisibilityObserver = null;
++
+         if (mEdgeToEdgePadAdjuster != null) {
+             mEdgeToEdgePadAdjuster.destroy();
+             mEdgeToEdgePadAdjuster = null;
+@@ -525,6 +556,110 @@ public class HubCoordinator implements PaneHubController, BackPressHandler, Pane
+         mPaneManager.notifyLoadHint(paneId, LoadHint.WARM);
+     }
+ 
++    private void reparentPaneSwitcherToFloatingHost(
++            Context context,
++            HubToolbarView hubToolbarView,
++            NonNullObservableSupplier<Boolean> bottomToolbarVisibilitySupplier) {
++        if (DeviceInfo.isXr()) return;
++        FrameLayout mainHubContainer = mContainerView.findViewById(R.id.hub_main_container);
++        View paneSwitcherContainer = hubToolbarView.findViewById(R.id.pane_switcher_container);
++        View bottomToolbarView = mContainerView.findViewById(R.id.hub_bottom_toolbar);
++        if (mainHubContainer == null || paneSwitcherContainer == null || bottomToolbarView == null) {
++            return;
++        }
++
++        if (paneSwitcherContainer.getParent() instanceof ViewGroup oldParent) {
++            oldParent.removeView(paneSwitcherContainer);
++        }
++
++        float elevationPx =
++                context.getResources()
++                        .getDimension(R.dimen.hub_pane_switcher_floating_elevation);
++        View paneSwitcherCard = paneSwitcherContainer.findViewById(R.id.pane_switcher_card);
++        if (paneSwitcherCard != null) {
++            paneSwitcherCard.setElevation(elevationPx);
++        }
++        View tabGroupsButton = paneSwitcherContainer.findViewById(R.id.tab_groups_pane_button);
++        if (tabGroupsButton != null) {
++            tabGroupsButton.setElevation(elevationPx);
++        }
++
++        int shadowPadPx =
++                context.getResources()
++                        .getDimensionPixelSize(R.dimen.hub_pane_switcher_floating_shadow_padding);
++        int bottomGapPx =
++                context.getResources()
++                        .getDimensionPixelSize(R.dimen.hub_pane_switcher_floating_bottom_gap);
++        int cardHeightPx =
++                context.getResources()
++                        .getDimensionPixelSize(R.dimen.hub_pane_switcher_card_height);
++
++        FrameLayout floatingHost = new FrameLayout(context);
++        floatingHost.setClipChildren(false);
++        floatingHost.setClipToPadding(false);
++        floatingHost.setPadding(shadowPadPx, shadowPadPx, shadowPadPx, shadowPadPx);
++        floatingHost.addView(
++                paneSwitcherContainer,
++                new FrameLayout.LayoutParams(
++                        ViewGroup.LayoutParams.WRAP_CONTENT,
++                        ViewGroup.LayoutParams.WRAP_CONTENT,
++                        Gravity.CENTER));
++
++        FrameLayout.LayoutParams hostParams =
++                new FrameLayout.LayoutParams(
++                        ViewGroup.LayoutParams.WRAP_CONTENT,
++                        ViewGroup.LayoutParams.WRAP_CONTENT,
++                        Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
++        hostParams.bottomMargin = Math.max(0, bottomGapPx - shadowPadPx);
++        floatingHost.setVisibility(View.INVISIBLE);
++        mainHubContainer.addView(floatingHost, hostParams);
++
++        mFloatingPaneSwitcherHost = floatingHost;
++        mBottomToolbarView = bottomToolbarView;
++        mBottomToolbarVisibilitySupplier = bottomToolbarVisibilitySupplier;
++        mFloatingBottomGapPx = bottomGapPx;
++        mFloatingShadowPadPx = shadowPadPx;
++
++        HubBottomToolbarState.setFloatingSwitcherBottomClearancePx(
++                cardHeightPx + bottomGapPx + bottomGapPx);
++
++        View.OnLayoutChangeListener layoutListener =
++                (v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
++                    if ((bottom - top) != (oldBottom - oldTop)) {
++                        v.post(this::updateFloatingPaneSwitcherPosition);
++                    }
++                };
++        mBottomToolbarLayoutChangeListener = layoutListener;
++        bottomToolbarView.addOnLayoutChangeListener(layoutListener);
++
++        Callback<Boolean> visibilityObserver = (ignored) -> updateFloatingPaneSwitcherPosition();
++        mFloatingSwitcherVisibilityObserver = visibilityObserver;
++        bottomToolbarVisibilitySupplier.addSyncObserverAndPostIfNonNull(visibilityObserver);
++    }
++
++    private void updateFloatingPaneSwitcherPosition() {
++        if (mFloatingPaneSwitcherHost == null
++                || mBottomToolbarView == null
++                || mBottomToolbarVisibilitySupplier == null) {
++            return;
++        }
++        boolean barVisible = Boolean.TRUE.equals(mBottomToolbarVisibilitySupplier.get());
++        int bottomToolbarHeight = mBottomToolbarView.getHeight();
++        if (!barVisible || bottomToolbarHeight <= 0) {
++            mFloatingPaneSwitcherHost.setVisibility(barVisible ? View.INVISIBLE : View.GONE);
++            return;
++        }
++        if (mFloatingPaneSwitcherHost.getLayoutParams() instanceof FrameLayout.LayoutParams lp) {
++            int targetBottomMargin =
++                    Math.max(0, bottomToolbarHeight + mFloatingBottomGapPx - mFloatingShadowPadPx);
++            if (lp.bottomMargin != targetBottomMargin) {
++                lp.bottomMargin = targetBottomMargin;
++                mFloatingPaneSwitcherHost.setLayoutParams(lp);
++            }
++        }
++        mFloatingPaneSwitcherHost.setVisibility(View.VISIBLE);
++    }
++
+     private @Nullable Pane getFocusedPane() {
+         return mPaneManager.getFocusedPaneSupplier().get();
+     }
 diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java
-index 39c3fc6d35..77f3f8682f 100644
+index 39c3fc6d35..7a116de295 100644
 --- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java
 +++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarCoordinator.java
+@@ -34,7 +34,7 @@ public class HubToolbarCoordinator {
+     private final Callback<Boolean> mBottomToolbarVisibilityObserver =
+             this::onBottomToolbarVisibilityChange;
+     private final HubToolbarMediator mMediator;
+-    private final View mSearchBoxView;
++    private final @Nullable View mSearchBoxView;
+     private final MenuButtonCoordinator mMenuButtonCoordinator;
+     private final MenuButton mMenuButton;
+     private final UserEducationHelper mUserEducationHelper;
 @@ -139,7 +139,9 @@ public class HubToolbarCoordinator {
      }
  
@@ -1704,11 +3168,72 @@ index 39c3fc6d35..77f3f8682f 100644
      }
  
      /** Returns the button view for a given pane if present. */
+@@ -161,9 +163,15 @@ public class HubToolbarCoordinator {
+         mHubToolbarView.setBlockTabSelectionCallback(block);
+     }
+ 
+-    /** Returns whether the search box view is currently visible. */
++    void attachExternalSearchBox(View searchBoxView) {
++        mHubToolbarView.attachExternalSearchBox(searchBoxView);
++    }
++
++    /** Returns whether the top search box view is currently visible. */
+     public boolean isSearchBoxVisible() {
+-        return mSearchBoxView.getVisibility() == View.VISIBLE;
++        return !mHubToolbarView.isUsingBottomSearchBox()
++                && mSearchBoxView != null
++                && mSearchBoxView.getVisibility() == View.VISIBLE;
+     }
+ 
+     /**
 diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java
-index 701363cc9d..b4ab23eb19 100644
+index 701363cc9d..4a2e60ae0c 100644
 --- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java
 +++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarMediator.java
-@@ -257,6 +257,7 @@ public class HubToolbarMediator {
+@@ -117,7 +117,7 @@ public class HubToolbarMediator {
+                         mPropertyModel.set(SEARCH_LOUPE_VISIBLE, false);
+                     } else {
+                         mPropertyModel.set(APPLY_DELAY_FOR_SEARCH_BOX_ANIMATION, false);
+-                        mPropertyModel.set(SEARCH_BOX_VISIBLE, !isTablet);
++                        mPropertyModel.set(SEARCH_BOX_VISIBLE, false);
+                         mPropertyModel.set(SEARCH_LOUPE_VISIBLE, isTablet);
+                     }
+                 }
+@@ -189,6 +189,33 @@ public class HubToolbarMediator {
+         mPaneTransitionProgressSupplier = paneTransitionProgressSupplier;
+ 
+         for (@PaneId int paneId : paneManager.getPaneOrderController().getPaneOrder()) {
++            if (paneId == PaneId.TAB_GROUPS) {
++                Pane tabGroupsPane = paneManager.getPaneForId(paneId);
++                if (tabGroupsPane != null) {
++                    NullableObservableSupplier<DisplayButtonData> tgSupplier =
++                            tabGroupsPane.getReferenceButtonDataSupplier();
++                    Callback<@Nullable DisplayButtonData> tgObserver =
++                            (data) -> onReferenceButtonChange(PaneId.TAB_GROUPS, data);
++                    @Nullable DisplayButtonData currentTgButtonData =
++                            tgSupplier.addSyncObserverAndPostIfNonNull(tgObserver);
++                    mPropertyModel.set(
++                            HubToolbarProperties.TAB_GROUPS_BUTTON_DATA,
++                            currentTgButtonData == null
++                                    ? null
++                                    : wrapButtonData(PaneId.TAB_GROUPS, currentTgButtonData));
++                    @Nullable Pane initialFocusedPane = paneManager.getFocusedPaneSupplier().get();
++                    mPropertyModel.set(
++                            HubToolbarProperties.TAB_GROUPS_BUTTON_SELECTED,
++                            initialFocusedPane != null
++                                    && initialFocusedPane.getPaneId() == PaneId.TAB_GROUPS);
++                    mRemoveReferenceButtonObservers.add(
++                            () -> tgSupplier.removeObserver(tgObserver));
++                    tabGroupsPane
++                            .getHubSearchEnabledStateSupplier()
++                            .addSyncObserver(mOnHubSearchEnabledStateChange);
++                }
++                continue;
++            }
+             Pane pane = paneManager.getPaneForId(paneId);
+             if (pane == null) continue;
+ 
+@@ -257,6 +284,7 @@ public class HubToolbarMediator {
  
      /** Cleans up observers. */
      public void destroy() {
@@ -1716,7 +3241,52 @@ index 701363cc9d..b4ab23eb19 100644
          mRemoveReferenceButtonObservers.forEach(Runnable::run);
          mRemoveReferenceButtonObservers.clear();
          mPaneManager.getFocusedPaneSupplier().removeObserver(mOnFocusedPaneChange);
-@@ -438,6 +439,7 @@ public class HubToolbarMediator {
+@@ -277,6 +305,9 @@ public class HubToolbarMediator {
+     /** Returns the button view for a given pane if present. */
+     public @Nullable View getButton(@PaneId int paneId) {
+         if (mPaneButtonLookup == null) return null;
++        if (paneId == PaneId.TAB_GROUPS) {
++            return mPaneButtonLookup.get(HubToolbarProperties.TAB_GROUPS_BUTTON_INDEX);
++        }
+ 
+         int size = mCachedPaneSwitcherButtonData.size();
+         int index = 0;
+@@ -304,12 +335,16 @@ public class HubToolbarMediator {
+     }
+ 
+     private void onSearchBoxVisibilityChange(Boolean shouldShow) {
+-        shouldShow = !isScreenWidthTablet() && shouldShow;
+-
+-        mPropertyModel.set(SEARCH_BOX_VISIBLE, shouldShow);
++        mPropertyModel.set(SEARCH_BOX_VISIBLE, false);
+     }
+ 
+     private void onReferenceButtonChange(@PaneId int paneId, @Nullable DisplayButtonData current) {
++        if (paneId == PaneId.TAB_GROUPS) {
++            mPropertyModel.set(
++                    HubToolbarProperties.TAB_GROUPS_BUTTON_DATA,
++                    current == null ? null : wrapButtonData(PaneId.TAB_GROUPS, current));
++            return;
++        }
+         int index = findCachedPaneSwitcherIndex(paneId);
+         if (index == INVALID_PANE_SWITCHER_INDEX) return;
+         @Nullable DisplayButtonData previous = mCachedPaneSwitcherButtonData.get(index).second;
+@@ -392,6 +427,14 @@ public class HubToolbarMediator {
+         boolean isIncognito = isIncognitoPane(focusedPaneId);
+         mPropertyModel.set(IS_INCOGNITO, isIncognito);
+ 
++        boolean isTabGroupsFocused = focusedPaneId == PaneId.TAB_GROUPS;
++        mPropertyModel.set(
++                HubToolbarProperties.TAB_GROUPS_BUTTON_SELECTED, isTabGroupsFocused);
++        if (isTabGroupsFocused) {
++            mPropertyModel.set(PANE_SWITCHER_INDEX, -1);
++            return;
++        }
++
+         int index = 0;
+         for (Pair<Integer, DisplayButtonData> pair : mCachedPaneSwitcherButtonData) {
+             if (pair.second == null) {
+@@ -438,6 +481,7 @@ public class HubToolbarMediator {
      }
  
      boolean openSearch(boolean fromKeyboardShortcut) {
@@ -1724,12 +3294,671 @@ index 701363cc9d..b4ab23eb19 100644
          if (mIgnoreSearchBoxClicks) return false;
  
          Pane focusedPane = mPaneManager.getFocusedPaneSupplier().get();
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarProperties.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarProperties.java
+index 5c3d83ff16..59c4ef826f 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarProperties.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarProperties.java
+@@ -88,6 +88,14 @@ class HubToolbarProperties {
+     public static final WritableObjectPropertyKey<@Nullable Boolean>
+             SEARCH_BOX_TRANSITION_IS_INCOGNITO = new WritableObjectPropertyKey<>();
+ 
++    public static final int TAB_GROUPS_BUTTON_INDEX = -2;
++
++    public static final WritableObjectPropertyKey<@Nullable FullButtonData>
++            TAB_GROUPS_BUTTON_DATA = new WritableObjectPropertyKey<>();
++
++    public static final WritableBooleanPropertyKey TAB_GROUPS_BUTTON_SELECTED =
++            new WritableBooleanPropertyKey();
++
+     @FunctionalInterface
+     public interface PaneButtonLookup {
+         @Nullable View get(int index);
+@@ -114,5 +122,7 @@ class HubToolbarProperties {
+         SEARCH_BOX_VISIBILITY_FRACTION,
+         SEARCH_BOX_TRANSITION_OFFSET,
+         SEARCH_BOX_TRANSITION_IS_INCOGNITO,
++        TAB_GROUPS_BUTTON_DATA,
++        TAB_GROUPS_BUTTON_SELECTED,
+     };
+ }
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarView.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarView.java
+index 59ef2a1977..466d81e899 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarView.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarView.java
+@@ -65,6 +65,8 @@ import java.util.List;
+ public class HubToolbarView extends LinearLayout {
+     private final HubColorMixerRegistrationHelper mColorMixerHelper =
+             new HubColorMixerRegistrationHelper();
++    private final HubColorMixerRegistrationHelper mSearchBoxColorMixerHelper =
++            new HubColorMixerRegistrationHelper();
+     private final HubToolbarBackgroundDrawable mBackgroundDrawable =
+             new HubToolbarBackgroundDrawable();
+     private final AnimationHandler mHubSearchAnimatorHandler;
+@@ -77,11 +79,20 @@ public class HubToolbarView extends LinearLayout {
+     private LinearLayout mMenuButtonContainer;
+     private ImageButton mMenuButton;
+     private MenuButton mMenuButtonWrapper;
+-    private View mSearchBoxLayout;
+-    private TextView mSearchBoxTextView;
++    private @Nullable View mSearchBoxLayout;
++    private @Nullable TextView mSearchBoxTextView;
+     private ImageView mSearchLoupeView;
+     private ImageView mHairline;
+     private FrameLayout mPaneSwitcherCard;
++    private @Nullable ImageButton mTabGroupsButton;
++    private @ColorInt int mLastPaneSwitcherBgColor;
++    private @ColorInt int mLastTabItemSelectorColor;
++    private @ColorInt int mLastIconColor;
++    private @ColorInt int mLastSelectedIconColor;
++    private boolean mHasPaneSwitcherBgColor;
++    private boolean mHasTabItemSelectorColor;
++    private boolean mHasTabIconColors;
++    private boolean mTabGroupsButtonSelected;
+     private ImageButton mCloseButton;
+     private Callback<Integer> mToolbarOverviewColorSetter;
+     private @Nullable OnTabSelectedListener mOnTabSelectedListener;
+@@ -95,6 +106,11 @@ public class HubToolbarView extends LinearLayout {
+     private float mSearchBoxVisibilityFraction;
+     private boolean mSearchBoxVisible;
+     private boolean mIsIncognito;
++    private boolean mSearchBoxEnabled = true;
++    private boolean mUsingBottomSearchBox;
++    private boolean mSearchBoxColorBlendsRegistered;
++    private @Nullable HubColorMixer mColorMixer;
++    private @Nullable Runnable mSearchBarListener;
+ 
+     /** Default {@link LinearLayout} constructor called by inflation. */
+     public HubToolbarView(Context context, AttributeSet attributeSet) {
+@@ -125,18 +141,14 @@ public class HubToolbarView extends LinearLayout {
+         mMenuButton = mMenuButtonContainer.findViewById(R.id.menu_button);
+         mMenuButtonWrapper = mMenuButtonContainer.findViewById(R.id.menu_button_wrapper);
+         mPaneSwitcherCard = findViewById(R.id.pane_switcher_card);
++        mTabGroupsButton = findViewById(R.id.tab_groups_pane_button);
+ 
+         // SearchBoxLayout is GONE by default, and enabled via the mediator.
++        // When the bottom toolbar hosts search_box, it is attached via attachExternalSearchBox().
+         mSearchBoxLayout = findViewById(R.id.search_box);
+-        mSearchBoxLayout.setAccessibilityDelegate(
+-                new View.AccessibilityDelegate() {
+-                    @Override
+-                    public void onInitializeAccessibilityNodeInfo(
+-                            View host, AccessibilityNodeInfo info) {
+-                        super.onInitializeAccessibilityNodeInfo(host, info);
+-                        info.setClassName(Button.class.getName());
+-                    }
+-                });
++        if (mSearchBoxLayout != null) {
++            setupSearchBoxAccessibility(mSearchBoxLayout);
++        }
+         mSearchBoxTextView = findViewById(R.id.search_box_text);
+         mSearchLoupeView = findViewById(R.id.search_loupe);
+         mHairline = findViewById(R.id.toolbar_bottom_hairline);
+@@ -236,6 +248,10 @@ public class HubToolbarView extends LinearLayout {
+ 
+         if (buttonDataList == null || buttonDataList.size() <= 1) {
+             mPaneSwitcher.setVisibility(View.GONE);
++            if (HubUtils.isGtsUpdateEnabled()) {
++                mPaneSwitcherCard.setVisibility(View.GONE);
++                updateTabGroupsButtonGap();
++            }
+         } else {
+             Context context = getContext();
+             Resources resources = getResources();
+@@ -264,10 +280,12 @@ public class HubToolbarView extends LinearLayout {
+                     LinearLayout.LayoutParams tabLayoutParams =
+                             (LinearLayout.LayoutParams) tab.view.getLayoutParams();
+ 
++                    tabLayoutParams.width = tabItemHeight;
+                     tabLayoutParams.height = tabItemHeight;
+                     tabLayoutParams.leftMargin = tabItemMargin;
+                     tabLayoutParams.rightMargin = tabItemMargin;
+                     tabLayoutParams.gravity = Gravity.CENTER;
++                    tab.view.setMinimumWidth(tabItemHeight);
+                     tab.view.setLayoutParams(tabLayoutParams);
+                     tab.view.setPadding(
+                             tabItemPadding, tabItemPadding, tabItemPadding, tabItemPadding);
+@@ -277,6 +295,7 @@ public class HubToolbarView extends LinearLayout {
+             mPaneSwitcher.setVisibility(View.VISIBLE);
+ 
+             if (HubUtils.isGtsUpdateEnabled()) {
++                mPaneSwitcherCard.setVisibility(View.VISIBLE);
+                 @Px
+                 int paneSwitcherHorizontalPadding =
+                         resources.getDimensionPixelSize(
+@@ -290,13 +309,14 @@ public class HubToolbarView extends LinearLayout {
+                         paneSwitcherHorizontalPadding,
+                         paneSwitcherVerticalPadding);
+ 
+-                // Pane switcher in new design needs to be center aligned in the toolbar.
+-                FrameLayout.LayoutParams params =
+-                        (FrameLayout.LayoutParams) mPaneSwitcherCard.getLayoutParams();
+-                params.gravity = Gravity.CENTER;
++                // Keep pill vertically centered inside pane_switcher_container.
++                LinearLayout.LayoutParams params =
++                        (LinearLayout.LayoutParams) mPaneSwitcherCard.getLayoutParams();
++                params.gravity = Gravity.CENTER_VERTICAL;
+                 params.height =
+                         resources.getDimensionPixelSize(R.dimen.hub_pane_switcher_card_height);
+                 mPaneSwitcherCard.setLayoutParams(params);
++                updateTabGroupsButtonGap();
+             }
+         }
+ 
+@@ -320,8 +340,20 @@ public class HubToolbarView extends LinearLayout {
+     }
+ 
+     void setPaneSwitcherIndex(int index) {
++        Drawable indicator = mPaneSwitcher.getTabSelectedIndicator();
++        if (index < 0) {
++            if (indicator != null) indicator.setAlpha(0);
++            mBlockTabSelectionCallback = true;
++            if (mPaneSwitcher.getSelectedTabPosition() >= 0) {
++                mPaneSwitcher.selectTab(null);
++            }
++            mBlockTabSelectionCallback = false;
++            mSlidingTabIndicator.invalidate();
++            return;
++        }
+         @Nullable Tab tab = mPaneSwitcher.getTabAt(index);
+         if (tab == null) return;
++        if (indicator != null) indicator.setAlpha(255);
+ 
+         // Setting the selected tab should never trigger the callback.
+         mBlockTabSelectionCallback = true;
+@@ -329,8 +361,113 @@ public class HubToolbarView extends LinearLayout {
+         mBlockTabSelectionCallback = false;
+     }
+ 
++    void setTabGroupsButtonData(@Nullable FullButtonData buttonData) {
++        if (mTabGroupsButton == null) return;
++        if (buttonData == null) {
++            mTabGroupsButton.setVisibility(View.GONE);
++            mTabGroupsButton.setOnClickListener(null);
++            mTabGroupsButton.setImageDrawable(null);
++            return;
++        }
++        Context context = getContext();
++        mTabGroupsButton.setImageDrawable(buttonData.resolveIcon(context));
++        CharSequence contentDesc = buttonData.resolveContentDescription(context);
++        mTabGroupsButton.setContentDescription(contentDesc);
++        mTabGroupsButton.setTooltipText(contentDesc);
++        mTabGroupsButton.setOnClickListener(buttonData::onPress);
++        mTabGroupsButton.setVisibility(View.VISIBLE);
++        updateTabGroupsButtonGap();
++        updateTabGroupsButtonColors();
++    }
++
++    void setTabGroupsButtonSelected(boolean selected) {
++        mTabGroupsButtonSelected = selected;
++        updateTabGroupsButtonColors();
++    }
++
++    private void updateTabGroupsButtonColors() {
++        if (mTabGroupsButton == null) return;
++        mTabGroupsButton.setSelected(mTabGroupsButtonSelected);
++        if (mHasTabIconColors) {
++            mTabGroupsButton.setImageTintList(
++                    HubColors.getSelectableIconList(mLastSelectedIconColor, mLastIconColor));
++        }
++        Drawable bg = mTabGroupsButton.getBackground();
++        boolean useSelected = mTabGroupsButtonSelected && mHasTabItemSelectorColor;
++        if (bg != null && (useSelected || mHasPaneSwitcherBgColor)) {
++            @ColorInt
++            int bgColor = useSelected ? mLastTabItemSelectorColor : mLastPaneSwitcherBgColor;
++            bg.mutate().setColorFilter(new PorterDuffColorFilter(bgColor, PorterDuff.Mode.SRC));
++        }
++    }
++
++    private void updateTabGroupsButtonGap() {
++        if (mTabGroupsButton == null) return;
++        LinearLayout.LayoutParams lp =
++                (LinearLayout.LayoutParams) mTabGroupsButton.getLayoutParams();
++        if (lp == null) return;
++        int targetMargin =
++                mPaneSwitcherCard.getVisibility() == View.VISIBLE
++                        ? getResources()
++                                .getDimensionPixelSize(
++                                        R.dimen.hub_pane_switcher_detached_button_gap)
++                        : 0;
++        if (lp.getMarginStart() != targetMargin) {
++            lp.setMarginStart(targetMargin);
++            mTabGroupsButton.setLayoutParams(lp);
++        }
++    }
++
+     void setColorMixer(HubColorMixer mixer) {
++        mColorMixer = mixer;
+         mColorMixerHelper.setColorMixer(mixer);
++        mSearchBoxColorMixerHelper.setColorMixer(mixer);
++    }
++
++    private static void setupSearchBoxAccessibility(View searchBoxLayout) {
++        searchBoxLayout.setAccessibilityDelegate(
++                new View.AccessibilityDelegate() {
++                    @Override
++                    public void onInitializeAccessibilityNodeInfo(
++                            View host, AccessibilityNodeInfo info) {
++                        super.onInitializeAccessibilityNodeInfo(host, info);
++                        info.setClassName(Button.class.getName());
++                    }
++                });
++    }
++
++    void attachExternalSearchBox(View searchBoxLayout) {
++        mSearchBoxLayout = searchBoxLayout;
++        mSearchBoxTextView = searchBoxLayout.findViewById(R.id.search_box_text);
++        mUsingBottomSearchBox = true;
++        setupSearchBoxAccessibility(searchBoxLayout);
++        registerExternalSearchBoxColorBlends();
++        if (mColorMixer != null) {
++            mSearchBoxColorMixerHelper.setColorMixer(mColorMixer);
++        }
++        if (mSearchBarListener != null) {
++            final Runnable listener = mSearchBarListener;
++            searchBoxLayout.setOnClickListener(v -> listener.run());
++        }
++        applySearchBoxEnabledState();
++        resetSearchBoxGeometry();
++        searchBoxLayout.setVisibility(mSearchBoxVisible ? View.VISIBLE : View.GONE);
++        updateSearchBoxHint();
++    }
++
++    boolean isUsingBottomSearchBox() {
++        return mUsingBottomSearchBox;
++    }
++
++    private void resetSearchBoxGeometry() {
++        if (mSearchBoxLayout == null) return;
++        mSearchBoxLayout.setScaleY(1.0f);
++        mSearchBoxLayout.setTranslationY(0f);
++        ViewGroup.LayoutParams params = mSearchBoxLayout.getLayoutParams();
++        if (params != null && params.height != mSearchBoxHeightPx) {
++            params.height = mSearchBoxHeightPx;
++            mSearchBoxLayout.setLayoutParams(params);
++        }
+     }
+ 
+     private void registerColorBlends() {
+@@ -454,9 +591,15 @@ public class HubToolbarView extends LinearLayout {
+                             colorScheme ->
+                                     HubColors.getPaneSwitcherBackgroundColor(context, colorScheme),
+                             color -> {
++                                mLastPaneSwitcherBgColor = color;
++                                mHasPaneSwitcherBgColor = true;
+                                 ColorFilter filter =
+                                         new PorterDuffColorFilter(color, PorterDuff.Mode.SRC);
+-                                mPaneSwitcherCard.getBackground().setColorFilter(filter);
++                                Drawable cardBg = mPaneSwitcherCard.getBackground();
++                                if (cardBg != null) {
++                                    cardBg.mutate().setColorFilter(filter);
++                                }
++                                updateTabGroupsButtonColors();
+                             }));
+ 
+             mColorMixerHelper.registerBlend(
+@@ -478,39 +621,61 @@ public class HubToolbarView extends LinearLayout {
+     }
+ 
+     private void updateSelectedTabIndicatorColor(@ColorInt int color) {
++        mLastTabItemSelectorColor = color;
++        mHasTabItemSelectorColor = true;
+         DrawableCompat.setTint(mPaneSwitcher.getTabSelectedIndicator(), color);
+         mSlidingTabIndicator.invalidate();
++        updateTabGroupsButtonColors();
+     }
+ 
+     private void registerSearchBoxColorBlends() {
+         Context context = getContext();
+-
+         mColorMixerHelper.registerBlend(
+                 new SingleHubViewColorBlend(
+                         PANE_COLOR_BLEND_ANIMATION_DURATION_MS,
+-                        colorScheme -> HubColors.getSearchBoxHintTextColor(context, colorScheme),
+-                        mSearchBoxTextView::setHintTextColor));
++                        colorScheme -> HubColors.getIconColor(context, colorScheme),
++                        this::updateSearchLoupeColor));
++        registerExternalSearchBoxColorBlends();
++    }
+ 
+-        GradientDrawable backgroundDrawable =
+-                (GradientDrawable) mSearchBoxLayout.getBackground().mutate();
+-        mColorMixerHelper.registerBlend(
+-                new SingleHubViewColorBlend(
+-                        PANE_COLOR_BLEND_ANIMATION_DURATION_MS,
+-                        colorScheme -> HubColors.getSearchBoxBgColor(context, colorScheme),
+-                        backgroundDrawable::setColor));
++    private void registerExternalSearchBoxColorBlends() {
++        if (mSearchBoxColorBlendsRegistered
++                || mSearchBoxLayout == null
++                || mSearchBoxTextView == null) {
++            return;
++        }
++        mSearchBoxColorBlendsRegistered = true;
++        Context context = getContext();
++        final TextView searchBoxTextView = mSearchBoxTextView;
+ 
+-        mColorMixerHelper.registerBlend(
++        mSearchBoxColorMixerHelper.registerBlend(
+                 new SingleHubViewColorBlend(
+                         PANE_COLOR_BLEND_ANIMATION_DURATION_MS,
+-                        colorScheme -> HubColors.getIconColor(context, colorScheme),
+-                        this::updateSearchLoupeColor));
++                        colorScheme -> HubColors.getSearchBoxHintTextColor(context, colorScheme),
++                        searchBoxTextView::setHintTextColor));
++
++        android.graphics.drawable.Drawable searchBoxBg = mSearchBoxLayout.getBackground();
++        if (searchBoxBg != null) {
++            GradientDrawable backgroundDrawable = (GradientDrawable) searchBoxBg.mutate();
++            mSearchBoxColorMixerHelper.registerBlend(
++                    new SingleHubViewColorBlend(
++                            PANE_COLOR_BLEND_ANIMATION_DURATION_MS,
++                            colorScheme -> HubColors.getSearchBoxBgColor(context, colorScheme),
++                            backgroundDrawable::setColor));
++        }
+     }
+ 
+     private void updateTabIconTintInternal(
+             @ColorInt int iconColor, @ColorInt int selectedIconColor) {
++        mLastIconColor = iconColor;
++        mLastSelectedIconColor = selectedIconColor;
++        mHasTabIconColors = true;
+         ColorStateList selectableIconList =
+                 HubColors.getSelectableIconList(selectedIconColor, iconColor);
+         mPaneSwitcher.setTabIconTint(selectableIconList);
++        if (mTabGroupsButton != null) {
++            mTabGroupsButton.setImageTintList(selectableIconList);
++        }
+     }
+ 
+     private void updateSearchLoupeColor(@ColorInt int color) {
+@@ -552,7 +717,15 @@ public class HubToolbarView extends LinearLayout {
+         mSearchBoxVisible = visible;
+         // While the search box moves with a pane, the final visibility is applied without
+         // animation once the transition finishes.
+-        if (mSearchBoxTransitionOffset != null) return;
++        if (mSearchBoxTransitionOffset != null || mSearchBoxLayout == null) return;
++
++        // When pinned inside the bottom toolbar, toggle visibility without the top-anchored squish.
++        if (mUsingBottomSearchBox) {
++            resetSearchBoxGeometry();
++            mSearchBoxLayout.setAlpha(getSearchEnabledStateAlpha());
++            mSearchBoxLayout.setVisibility(visible ? View.VISIBLE : View.GONE);
++            return;
++        }
+ 
+         // When manual search box animation is enabled, the visibility is controlled directly
+         // by the HubToolbarMediator and HubToolbarViewBinder via the
+@@ -562,20 +735,21 @@ public class HubToolbarView extends LinearLayout {
+             return;
+         }
+ 
++        final View searchBoxLayout = mSearchBoxLayout;
+         AnimatorSet hubSearchTransitionAnimation = getHubSearchBoxTransitionAnimation(visible);
+         AnimatorListenerAdapter animationListener =
+                 new AnimatorListenerAdapter() {
+                     @Override
+                     public void onAnimationStart(Animator animation) {
+                         if (visible) {
+-                            mSearchBoxLayout.setVisibility(View.VISIBLE);
++                            searchBoxLayout.setVisibility(View.VISIBLE);
+                         }
+                     }
+ 
+                     @Override
+                     public void onAnimationEnd(Animator animation) {
+                         if (!visible) {
+-                            mSearchBoxLayout.setVisibility(View.GONE);
++                            searchBoxLayout.setVisibility(View.GONE);
+                         }
+                     }
+                 };
+@@ -584,21 +758,29 @@ public class HubToolbarView extends LinearLayout {
+     }
+ 
+     void setHubSearchEnabledState(boolean enabled) {
+-        mSearchBoxLayout.setEnabled(enabled);
+-        mSearchBoxTextView.setEnabled(enabled);
++        mSearchBoxEnabled = enabled;
+         mSearchLoupeView.setEnabled(enabled);
++        applySearchBoxEnabledState();
++        mSearchLoupeView.setAlpha(getSearchEnabledStateAlpha());
++    }
+ 
++    private void applySearchBoxEnabledState() {
+         // Manually apply disabled alpha since the color is applied programmatically and not through
+         // a color state list.
+         float alpha = getSearchEnabledStateAlpha();
+-        mSearchBoxLayout.setAlpha(alpha);
+-        mSearchBoxTextView.setAlpha(alpha);
+-        mSearchLoupeView.setAlpha(alpha);
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setEnabled(mSearchBoxEnabled);
++            mSearchBoxLayout.setAlpha(alpha);
++        }
++        if (mSearchBoxTextView != null) {
++            mSearchBoxTextView.setEnabled(mSearchBoxEnabled);
++            mSearchBoxTextView.setAlpha(alpha);
++        }
+     }
+ 
+     /** Returns the search box alpha for whether Hub search is enabled. */
+     private float getSearchEnabledStateAlpha() {
+-        if (mSearchBoxLayout.isEnabled()) return 1.0f;
++        if (mSearchBoxEnabled) return 1.0f;
+ 
+         TypedValue disabledAlpha = new TypedValue();
+         getResources()
+@@ -624,13 +806,18 @@ public class HubToolbarView extends LinearLayout {
+ 
+     void setSearchBoxVisibilityFraction(float fraction) {
+         mSearchBoxVisibilityFraction = fraction;
+-        // The search box stays fully open while it moves with a pane.
+-        if (!mManualSearchBoxAnimation || mSearchBoxTransitionOffset != null) return;
++        // The search box stays fully open while pinned at the bottom or moving with a pane.
++        if (mUsingBottomSearchBox
++                || !mManualSearchBoxAnimation
++                || mSearchBoxTransitionOffset != null) {
++            return;
++        }
+ 
+         applySearchBoxCollapse(fraction);
+     }
+ 
+     private void applySearchBoxCollapse(float fraction) {
++        if (mUsingBottomSearchBox || mSearchBoxLayout == null) return;
+         mSearchBoxLayout.setAlpha(fraction * getSearchEnabledStateAlpha());
+         mSearchBoxLayout.setPivotY(0);
+         mSearchBoxLayout.setScaleY(fraction);
+@@ -652,7 +839,10 @@ public class HubToolbarView extends LinearLayout {
+     }
+ 
+     void setSearchListener(Runnable searchBarListener) {
+-        mSearchBoxLayout.setOnClickListener(v -> searchBarListener.run());
++        mSearchBarListener = searchBarListener;
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setOnClickListener(v -> searchBarListener.run());
++        }
+         mSearchLoupeView.setOnClickListener(v -> searchBarListener.run());
+     }
+ 
+@@ -665,6 +855,9 @@ public class HubToolbarView extends LinearLayout {
+     }
+ 
+     private @Nullable View getButtonView(int index) {
++        if (index == HubToolbarProperties.TAB_GROUPS_BUTTON_INDEX) {
++            return mTabGroupsButton;
++        }
+         Tab tab = mPaneSwitcher.getTabAt(index);
+         return tab == null ? null : tab.view;
+     }
+@@ -691,7 +884,7 @@ public class HubToolbarView extends LinearLayout {
+ 
+         // Delay the text from changing until the hub search animation is finished to prevent the
+         // incorrect text from showing too early on pane toggles.
+-        if (mApplyDelayForSearchBoxAnimation) {
++        if (mApplyDelayForSearchBoxAnimation && !mUsingBottomSearchBox) {
+             mHandler.postDelayed(this::updateSearchBoxHint, PANE_FADE_ANIMATION_DURATION_MS);
+         } else {
+             updateSearchBoxHint();
+@@ -708,8 +901,12 @@ public class HubToolbarView extends LinearLayout {
+                         ? R.string.hub_search_empty_hint_incognito
+                         : R.string.hub_search_empty_hint;
+         String hint = getContext().getString(emptyHintRes);
+-        mSearchBoxTextView.setHint(hint);
+-        mSearchBoxLayout.setContentDescription(hint);
++        if (mSearchBoxTextView != null) {
++            mSearchBoxTextView.setHint(hint);
++        }
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setContentDescription(hint);
++        }
+     }
+ 
+     void setSearchBoxTransitionIsIncognito(@Nullable Boolean isIncognito) {
+@@ -729,50 +926,69 @@ public class HubToolbarView extends LinearLayout {
+         // Keep the search box in lockstep with the pane it belongs to.
+         int width = getWidth();
+         float translationX = offset * width;
+-        mSearchBoxLayout.setTranslationX(translationX);
+-        // The hairline closes the search row, so it moves with the pane that owns that row.
+-        mHairline.setTranslationX(translationX);
+-        // The toolbar grows to fit the search box. Only paint that extra row behind the pane that
+-        // owns the search box, so the other pane's content stays visible underneath.
+-        mBackgroundDrawable.clipSearchRow(
+-                mActionContainer.getBottom(), translationX, translationX + width);
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setTranslationX(translationX);
++        }
++        if (!mUsingBottomSearchBox) {
++            // The hairline closes the search row, so it moves with the pane that owns that row.
++            mHairline.setTranslationX(translationX);
++            // Only paint the extra top search row behind the pane that owns the search box.
++            mBackgroundDrawable.clipSearchRow(
++                    mActionContainer.getBottom(), translationX, translationX + width);
++        }
+     }
+ 
+     private void startSearchBoxTransition() {
+         // Snap the search box fully open, replacing any vertical animation or partial collapse.
+         mHubSearchAnimatorHandler.forceFinishAnimation();
++        if (mUsingBottomSearchBox) {
++            resetSearchBoxGeometry();
++            if (mSearchBoxLayout != null) {
++                mSearchBoxLayout.setAlpha(getSearchEnabledStateAlpha());
++                mSearchBoxLayout.setVisibility(View.VISIBLE);
++            }
++            return;
++        }
+         applySearchBoxCollapse(1.0f);
+-        mSearchBoxLayout.setVisibility(View.VISIBLE);
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setVisibility(View.VISIBLE);
++        }
+     }
+ 
+     private void finishSearchBoxTransition() {
+-        mSearchBoxLayout.setTranslationX(0);
+-        mHairline.setTranslationX(0);
+-        mBackgroundDrawable.clearSearchRowClip();
+-        mSearchBoxLayout.setVisibility(mSearchBoxVisible ? View.VISIBLE : View.GONE);
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setTranslationX(0);
++        }
++        if (!mUsingBottomSearchBox) {
++            mHairline.setTranslationX(0);
++            mBackgroundDrawable.clearSearchRowClip();
++        }
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setVisibility(mSearchBoxVisible ? View.VISIBLE : View.GONE);
++        }
+         // A pinned tabs reveal shows a hidden search box before its first fraction arrives, so a
+         // hidden search box must drop the snap open as well.
+-        if (mManualSearchBoxAnimation || !mSearchBoxVisible) {
++        if (!mUsingBottomSearchBox && (mManualSearchBoxAnimation || !mSearchBoxVisible)) {
+             applySearchBoxCollapse(mSearchBoxVisibilityFraction);
+         }
+     }
+ 
+     AnimatorSet getHubSearchBoxTransitionAnimation(boolean visible) {
++        AnimatorSet transitionAnimator = new AnimatorSet();
++        if (mSearchBoxLayout == null) return transitionAnimator;
++        final View searchBoxLayout = mSearchBoxLayout;
+         // Reset the search box height to its default for regular transitions.
+         // This is necessary because manual animation might have adjusted its height.
+-        ViewGroup.LayoutParams layoutParams = mSearchBoxLayout.getLayoutParams();
++        ViewGroup.LayoutParams layoutParams = searchBoxLayout.getLayoutParams();
+         layoutParams.height = mSearchBoxHeightPx;
+-        mSearchBoxLayout.setLayoutParams(layoutParams);
+-
+-        AnimatorSet transitionAnimator = new AnimatorSet();
++        searchBoxLayout.setLayoutParams(layoutParams);
+ 
+         float fadeAlphaFrom = visible ? 0 : 1;
+         float fadeAlphaTo = visible ? 1 : 0;
+         Animator fade =
+-                ObjectAnimator.ofFloat(mSearchBoxLayout, View.ALPHA, fadeAlphaFrom, fadeAlphaTo);
++                ObjectAnimator.ofFloat(searchBoxLayout, View.ALPHA, fadeAlphaFrom, fadeAlphaTo);
+ 
+-        Animator primaryAnimator;
+-        primaryAnimator = createSquishAnimation(visible);
++        Animator primaryAnimator = createSquishAnimation(searchBoxLayout, visible);
+ 
+         transitionAnimator.play(primaryAnimator).with(fade);
+         transitionAnimator.setDuration(PANE_FADE_ANIMATION_DURATION_MS);
+@@ -780,11 +996,11 @@ public class HubToolbarView extends LinearLayout {
+         return transitionAnimator;
+     }
+ 
+-    private Animator createSquishAnimation(boolean visible) {
+-        mSearchBoxLayout.setPivotY(0);
++    private Animator createSquishAnimation(View searchBoxLayout, boolean visible) {
++        searchBoxLayout.setPivotY(0);
+         float scaleYFrom = visible ? 0f : 1f;
+         float scaleYTo = visible ? 1f : 0f;
+-        return ObjectAnimator.ofFloat(mSearchBoxLayout, View.SCALE_Y, scaleYFrom, scaleYTo);
++        return ObjectAnimator.ofFloat(searchBoxLayout, View.SCALE_Y, scaleYFrom, scaleYTo);
+     }
+ 
+     private GradientDrawable buildBackgroundDrawableForTab() {
+@@ -811,6 +1027,16 @@ public class HubToolbarView extends LinearLayout {
+     public void destroy() {
+         mHubSearchAnimatorHandler.forceFinishAnimation();
+         mColorMixerHelper.destroy();
++        mSearchBoxColorMixerHelper.destroy();
++        if (mTabGroupsButton != null) {
++            mTabGroupsButton.setOnClickListener(null);
++        }
++        if (mSearchBoxLayout != null) {
++            mSearchBoxLayout.setOnClickListener(null);
++            mSearchBoxLayout = null;
++        }
++        mSearchBoxTextView = null;
++        mSearchBarListener = null;
+         mHandler.removeCallbacksAndMessages(null);
+         if (mOnTabSelectedListener != null) {
+             mPaneSwitcher.removeOnTabSelectedListener(mOnTabSelectedListener);
+diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarViewBinder.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarViewBinder.java
+index 4fb0b09c26..107f47465d 100644
+--- a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarViewBinder.java
++++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/HubToolbarViewBinder.java
+@@ -67,6 +67,11 @@ public class HubToolbarViewBinder {
+             view.setSearchBoxTransitionOffset(model.get(SEARCH_BOX_TRANSITION_OFFSET));
+         } else if (key == SEARCH_BOX_TRANSITION_IS_INCOGNITO) {
+             view.setSearchBoxTransitionIsIncognito(model.get(SEARCH_BOX_TRANSITION_IS_INCOGNITO));
++        } else if (key == HubToolbarProperties.TAB_GROUPS_BUTTON_DATA) {
++            view.setTabGroupsButtonData(model.get(HubToolbarProperties.TAB_GROUPS_BUTTON_DATA));
++        } else if (key == HubToolbarProperties.TAB_GROUPS_BUTTON_SELECTED) {
++            view.setTabGroupsButtonSelected(
++                    model.get(HubToolbarProperties.TAB_GROUPS_BUTTON_SELECTED));
+         }
+     }
+ }
 diff --git a/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/VerveHubBottomToolbarDelegate.java b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/VerveHubBottomToolbarDelegate.java
 new file mode 100644
-index 0000000000..a89be8c93f
+index 0000000000..a1adfadb85
 --- /dev/null
 +++ b/chrome/browser/hub/internal/android/java/src/org/chromium/chrome/browser/hub/VerveHubBottomToolbarDelegate.java
-@@ -0,0 +1,289 @@
+@@ -0,0 +1,391 @@
 +// Copyright 2026 The Chromium Authors
 +// Use of this source code is governed by a BSD-style license that can be
 +// found in the LICENSE file.
@@ -1789,6 +4018,10 @@ index 0000000000..a89be8c93f
 +    private @Nullable NullableObservableSupplier<View> mOverlayViewSupplier;
 +    private @Nullable ChromeImageButton mTabGroupsButton;
 +    private @Nullable ChromeImageButton mSettingsButton;
++    private @Nullable ViewGroup mPinnedTabsRow;
++    private int mPinnedPillBgColor = 0xFFE8EAED;
++    private int mPinnedSelectedPillBgColor = 0xFFFFFFFF;
++    private @Nullable View mSearchBoxView;
 +
 +    private boolean mOverlayVisible;
 +    private boolean mSelectionModeVisible;
@@ -1800,6 +4033,8 @@ index 0000000000..a89be8c93f
 +        mVisibilitySupplier = ObservableSuppliers.createNonNull(mEnabled);
 +        HubBottomToolbarDelegateFactory.setBottomBarEnabledForSession(mEnabled);
 +        HubBottomToolbarState.setBottomBarCurrentlyVisible(mEnabled);
++        HubBottomToolbarState.setPinnedTabsNavBarEnabled(mEnabled);
++        HubBottomToolbarState.setBottomSearchBoxEnabled(mEnabled);
 +    }
 +
 +    @Override
@@ -1819,6 +4054,7 @@ index 0000000000..a89be8c93f
 +                                .inflate(R.layout.hub_bottom_toolbar_layout, container, false);
 +        container.addView(mBottomToolbarView);
 +
++        mSearchBoxView = mBottomToolbarView.findViewById(R.id.search_box);
 +        View row = mBottomToolbarView.findViewById(R.id.hub_bottom_toolbar_row);
 +        if (row != null) {
 +            row.setVisibility(View.VISIBLE);
@@ -1826,7 +4062,30 @@ index 0000000000..a89be8c93f
 +            final int baseEndPadding = row.getPaddingEnd();
 +            final int topPadding = row.getPaddingTop();
 +            final int bottomPadding = row.getPaddingBottom();
++            final int baseSearchStartMargin =
++                    (mSearchBoxView != null
++                                    && mSearchBoxView.getLayoutParams()
++                                            instanceof ViewGroup.MarginLayoutParams)
++                            ? ((ViewGroup.MarginLayoutParams) mSearchBoxView.getLayoutParams())
++                                    .getMarginStart()
++                            : 0;
++            final int baseSearchEndMargin =
++                    (mSearchBoxView != null
++                                    && mSearchBoxView.getLayoutParams()
++                                            instanceof ViewGroup.MarginLayoutParams)
++                            ? ((ViewGroup.MarginLayoutParams) mSearchBoxView.getLayoutParams())
++                                    .getMarginEnd()
++                            : 0;
 +
++            mPinnedTabsRow = mBottomToolbarView.findViewById(R.id.hub_pinned_tabs_row);
++            final int pinnedBaseStart =
++                    mPinnedTabsRow != null ? mPinnedTabsRow.getPaddingStart() : 0;
++            final int pinnedBaseEnd =
++                    mPinnedTabsRow != null ? mPinnedTabsRow.getPaddingEnd() : 0;
++            final int pinnedTop =
++                    mPinnedTabsRow != null ? mPinnedTabsRow.getPaddingTop() : 0;
++            final int pinnedBottom =
++                    mPinnedTabsRow != null ? mPinnedTabsRow.getPaddingBottom() : 0;
 +            ViewCompat.setOnApplyWindowInsetsListener(
 +                    mBottomToolbarView,
 +                    (v, insets) -> {
@@ -1839,11 +4098,32 @@ index 0000000000..a89be8c93f
 +                                topPadding,
 +                                baseEndPadding + sysBars.right,
 +                                bottomPadding);
++                        if (mSearchBoxView != null
++                                && mSearchBoxView.getLayoutParams()
++                                        instanceof ViewGroup.MarginLayoutParams) {
++                            ViewGroup.MarginLayoutParams mlp =
++                                    (ViewGroup.MarginLayoutParams) mSearchBoxView.getLayoutParams();
++                            int targetStart = baseSearchStartMargin + sysBars.left;
++                            int targetEnd = baseSearchEndMargin + sysBars.right;
++                            if (mlp.getMarginStart() != targetStart
++                                    || mlp.getMarginEnd() != targetEnd) {
++                                mlp.setMarginStart(targetStart);
++                                mlp.setMarginEnd(targetEnd);
++                                mSearchBoxView.setLayoutParams(mlp);
++                            }
++                        }
 +
 +                        boolean imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime());
 +                        if (mImeVisible != imeVisible) {
 +                            mImeVisible = imeVisible;
 +                            updateVisibility();
++                        }
++                        if (mPinnedTabsRow != null) {
++                            mPinnedTabsRow.setPaddingRelative(
++                                    pinnedBaseStart + sysBars.left,
++                                    pinnedTop,
++                                    pinnedBaseEnd + sysBars.right,
++                                    pinnedBottom);
 +                        }
 +                        return insets;
 +                    });
@@ -1899,7 +4179,30 @@ index 0000000000..a89be8c93f
 +                        colorScheme -> HubColors.getHubBottomToolbarColor(context, colorScheme),
 +                        this::applySideButtonTintForBackground);
 +        mColorMixerHelper.registerBlend(iconBlend);
++        HubViewColorBlend pinnedBgBlend =
++                new SingleHubViewColorBlend(
++                        PANE_COLOR_BLEND_ANIMATION_DURATION_MS,
++                        colorScheme ->
++                                HubColors.getPaneSwitcherBackgroundColor(context, colorScheme),
++                        color -> {
++                            mPinnedPillBgColor = color;
++                            pushPinnedTabColors();
++                        });
++        HubViewColorBlend pinnedSelectedBgBlend =
++                new SingleHubViewColorBlend(
++                        PANE_COLOR_BLEND_ANIMATION_DURATION_MS,
++                        colorScheme -> HubColors.geTabItemSelectorColor(context, colorScheme),
++                        color -> {
++                            mPinnedSelectedPillBgColor = color;
++                            pushPinnedTabColors();
++                        });
++        mColorMixerHelper.registerBlend(pinnedBgBlend);
++        mColorMixerHelper.registerBlend(pinnedSelectedBgBlend);
 +        mColorMixerHelper.setColorMixer(hubColorMixer);
++        if (mPinnedTabsRow == null) {
++            mPinnedTabsRow = mBottomToolbarView.findViewById(R.id.hub_pinned_tabs_row);
++        }
++        HubBottomToolbarState.setPinnedTabsRow(mPinnedTabsRow);
 +
 +        paneManager.getFocusedPaneSupplier().addSyncObserverAndPostIfNonNull(mFocusedPaneObserver);
 +
@@ -1931,10 +4234,18 @@ index 0000000000..a89be8c93f
 +    @Override
 +    public void attachBottomBarView(View view) {}
 +
++    @Nullable View getSearchBoxView() {
++        return mSearchBoxView;
++    }
++
 +    @Override
 +    public void destroy() {
 +        HubBottomToolbarDelegateFactory.setBottomBarEnabledForSession(false);
 +        HubBottomToolbarState.setBottomBarCurrentlyVisible(false);
++        HubBottomToolbarState.setPinnedTabsNavBarEnabled(false);
++        HubBottomToolbarState.setPinnedTabsRow(null);
++        HubBottomToolbarState.setPinnedTabsPaneAllowed(true);
++        HubBottomToolbarState.setBottomSearchBoxEnabled(false);
 +        HubBottomToolbarState.getSelectionModeVisibleSupplier()
 +                .removeObserver(mSelectionModeObserver);
 +        HubBottomToolbarState.getSearchActiveSupplier()
@@ -1956,9 +4267,19 @@ index 0000000000..a89be8c93f
 +        mBottomToolbarView = null;
 +        mTabGroupsButton = null;
 +        mSettingsButton = null;
++        mPinnedTabsRow = null;
++        mSearchBoxView = null;
 +    }
 +
 +    private void onFocusedPaneChanged(@Nullable Pane focusedPane) {
++        boolean isTabSwitcherPane =
++                focusedPane != null
++                        && (focusedPane.getPaneId() == PaneId.TAB_SWITCHER
++                                || focusedPane.getPaneId() == PaneId.INCOGNITO_TAB_SWITCHER);
++        HubBottomToolbarState.setPinnedTabsPaneAllowed(isTabSwitcherPane);
++        if (!isTabSwitcherPane && mPinnedTabsRow != null) {
++            mPinnedTabsRow.setVisibility(View.GONE);
++        }
 +        if (mTabGroupsButton != null) {
 +            boolean isTabGroups =
 +                    focusedPane != null && focusedPane.getPaneId() == PaneId.TAB_GROUPS;
@@ -1993,6 +4314,16 @@ index 0000000000..a89be8c93f
 +        HubBottomToolbarState.setBottomBarCurrentlyVisible(visible);
 +    }
 +
++    private void pushPinnedTabColors() {
++        int textColor =
++                ColorUtils.calculateLuminance(mPinnedSelectedPillBgColor) < 0.5
++                        ? Color.WHITE
++                        : LIGHT_THEME_ICON_COLOR;
++        int strokeColor = ColorUtils.setAlphaComponent(textColor, 64);
++        HubBottomToolbarState.setPinnedTabColors(
++                mPinnedPillBgColor, mPinnedSelectedPillBgColor, textColor, strokeColor);
++    }
++
 +    private void applySideButtonTintForBackground(int backgroundColor) {
 +        int iconColor =
 +                ColorUtils.calculateLuminance(backgroundColor) < 0.5
@@ -2019,6 +4350,55 @@ index 0000000000..a89be8c93f
 +        return "Tab groups";
 +    }
 +}
+diff --git a/chrome/browser/hub/internal/android/res/drawable/hub_pane_switcher_background.xml b/chrome/browser/hub/internal/android/res/drawable/hub_pane_switcher_background.xml
+index cd97092757..d6a8e50aec 100644
+--- a/chrome/browser/hub/internal/android/res/drawable/hub_pane_switcher_background.xml
++++ b/chrome/browser/hub/internal/android/res/drawable/hub_pane_switcher_background.xml
+@@ -6,5 +6,5 @@ found in the LICENSE file.
+ -->
+ <shape xmlns:android="http://schemas.android.com/apk/res/android"
+   android:shape="rectangle">
+-  <corners android:radius="16dp" />
++  <corners android:radius="12dp" />
+ </shape>
+\ No newline at end of file
+diff --git a/chrome/browser/hub/internal/android/res/drawable/hub_pane_switcher_circle_background.xml b/chrome/browser/hub/internal/android/res/drawable/hub_pane_switcher_circle_background.xml
+new file mode 100644
+index 0000000000..20e20ec906
+--- /dev/null
++++ b/chrome/browser/hub/internal/android/res/drawable/hub_pane_switcher_circle_background.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++Copyright 2026 The Chromium Authors
++Use of this source code is governed by a BSD-style license that can be
++found in the LICENSE file.
++-->
++<shape xmlns:android="http://schemas.android.com/apk/res/android"
++  android:shape="rectangle">
++  <corners android:radius="100dp" />
++</shape>
+diff --git a/chrome/browser/hub/internal/android/res/drawable/ic_apps_24dp.xml b/chrome/browser/hub/internal/android/res/drawable/ic_apps_24dp.xml
+new file mode 100644
+index 0000000000..b4a647aafd
+--- /dev/null
++++ b/chrome/browser/hub/internal/android/res/drawable/ic_apps_24dp.xml
+@@ -0,0 +1,15 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!--
++Copyright 2026 The Chromium Authors
++Use of this source code is governed by a BSD-style license that can be
++found in the LICENSE file.
++-->
++<vector xmlns:android="http://schemas.android.com/apk/res/android"
++    android:width="24dp"
++    android:height="24dp"
++    android:viewportWidth="24"
++    android:viewportHeight="24">
++    <path
++        android:fillColor="@android:color/white"
++        android:pathData="M6,4 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M12,4 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M18,4 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M6,10 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M12,10 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M18,10 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M6,16 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M12,16 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z M18,16 a2,2 0 1,0 0,4 a2,2 0 1,0 0,-4 z" />
++</vector>
 diff --git a/chrome/browser/hub/internal/android/res/drawable/ic_layers_24dp.xml b/chrome/browser/hub/internal/android/res/drawable/ic_layers_24dp.xml
 new file mode 100644
 index 0000000000..7d77d10af0
@@ -2041,10 +4421,10 @@ index 0000000000..7d77d10af0
 +        android:pathData="M11.99,18.54l-7.37,-5.73L3,14.07l9,7 9,-7 -1.63,-1.27 -7.38,5.74zM12,16l7.36,-5.73L21,9l-9,-7 -9,7 1.63,1.27L12,16z" />
 +</vector>
 diff --git a/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml b/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml
-index 52dfca8708..fd921b430d 100644
+index 52dfca8708..9beb493ddb 100644
 --- a/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml
 +++ b/chrome/browser/hub/internal/android/res/layout/hub_bottom_toolbar_layout.xml
-@@ -6,9 +6,73 @@ found in the LICENSE file.
+@@ -6,9 +6,107 @@ found in the LICENSE file.
  -->
  <org.chromium.chrome.browser.hub.HubBottomToolbarView
      xmlns:android="http://schemas.android.com/apk/res/android"
@@ -2054,6 +4434,40 @@ index 52dfca8708..fd921b430d 100644
      android:layout_width="match_parent"
      android:layout_height="wrap_content"
      android:orientation="vertical">
++
++    <LinearLayout
++        android:id="@+id/search_box"
++        android:visibility="gone"
++        android:layout_width="match_parent"
++        android:layout_height="@dimen/hub_search_box_height"
++        android:layout_marginHorizontal="16dp"
++        android:layout_marginVertical="@dimen/hub_search_box_vertical_margin"
++        android:paddingHorizontal="16dp"
++        android:orientation="horizontal"
++        android:gravity="center_vertical"
++        android:background="@drawable/hub_search_box_background">
++
++        <TextView
++            style="@style/TextAppearance.TextLarge.Primary"
++            android:id="@+id/search_box_text"
++            android:layout_width="match_parent"
++            android:layout_height="match_parent"
++            android:ellipsize="end"
++            android:gravity="center_vertical"
++            android:importantForAccessibility="no"
++            android:singleLine="true" />
++    </LinearLayout>
++
++    <LinearLayout
++        android:id="@+id/hub_pinned_tabs_row"
++        android:layout_width="match_parent"
++        android:layout_height="wrap_content"
++        android:minHeight="48dp"
++        android:paddingHorizontal="12dp"
++        android:paddingVertical="4dp"
++        android:orientation="horizontal"
++        android:gravity="center"
++        android:visibility="gone" />
 +
 +    <FrameLayout
 +        android:id="@+id/hub_bottom_toolbar_row"
@@ -2113,11 +4527,144 @@ index 52dfca8708..fd921b430d 100644
 +                android:scaleType="center"
 +                android:contentDescription="@string/menu_settings"
 +                android:tooltipText="@string/menu_settings"
-+                android:src="@drawable/ic_settings_24dp"
++                android:src="@drawable/ic_apps_24dp"
 +                app:tint="@color/default_icon_color_tint_list" />
 +        </LinearLayout>
 +    </FrameLayout>
  </org.chromium.chrome.browser.hub.HubBottomToolbarView>
+diff --git a/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml b/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml
+index 6c8b7858d9..ecc68fa0a3 100644
+--- a/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml
++++ b/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml
+@@ -68,28 +68,53 @@ found in the LICENSE file.
+           style="?attr/newTabButtonStyle"/>
+       </LinearLayout>
+ 
+-      <FrameLayout
+-        android:id="@+id/pane_switcher_card"
++      <LinearLayout
++        android:id="@+id/pane_switcher_container"
+         android:layout_width="wrap_content"
+-        android:layout_height="match_parent"
+-        android:layout_gravity="center_horizontal|bottom"
+-        android:background="@drawable/hub_pane_switcher_background"
++        android:layout_height="wrap_content"
++        android:layout_gravity="center"
++        android:gravity="center_vertical"
++        android:orientation="horizontal"
+         android:clipChildren="false"
+-        >
++        android:clipToPadding="false">
+ 
+-        <com.google.android.material.tabs.TabLayout
+-          android:id="@+id/pane_switcher"
+-          style="@style/ToolbarButton"
++        <FrameLayout
++          android:id="@+id/pane_switcher_card"
+           android:layout_width="wrap_content"
+-          android:layout_height="match_parent"
+-          android:layout_gravity="center_horizontal|bottom"
++          android:layout_height="@dimen/hub_pane_switcher_card_height"
++          android:layout_gravity="center_vertical"
++          android:background="@drawable/hub_pane_switcher_background"
++          android:clipChildren="false">
++
++          <com.google.android.material.tabs.TabLayout
++            android:id="@+id/pane_switcher"
++            style="@style/ToolbarButton"
++            android:layout_width="wrap_content"
++            android:layout_height="match_parent"
++            android:layout_gravity="center_horizontal|bottom"
++            android:visibility="gone"
++            android:clipChildren="false"
++            android:clipToPadding="false"
++            app:tabIndicator="@drawable/m3_tabs_line_indicator"
++            app:tabIndicatorFullWidth="true"
++            app:tabUnboundedRipple="true" />
++        </FrameLayout>
++
++        <org.chromium.ui.widget.ChromeImageButton
++          android:id="@+id/tab_groups_pane_button"
++          android:layout_width="@dimen/hub_pane_switcher_card_height"
++          android:layout_height="@dimen/hub_pane_switcher_card_height"
++          android:layout_marginStart="@dimen/hub_pane_switcher_detached_button_gap"
++          android:layout_gravity="center_vertical"
++          android:background="@drawable/hub_pane_switcher_circle_background"
++          android:foreground="?attr/selectableItemBackgroundBorderless"
++          android:minWidth="0dp"
++          android:minHeight="0dp"
++          android:padding="11dp"
++          android:scaleType="centerInside"
+           android:visibility="gone"
+-          android:clipChildren="false"
+-          android:clipToPadding="false"
+-          app:tabIndicator="@drawable/m3_tabs_line_indicator"
+-          app:tabIndicatorFullWidth="true"
+-          app:tabUnboundedRipple="true" />
+-      </FrameLayout>
++          tools:ignore="ContentDescription" />
++      </LinearLayout>
+ 
+       <LinearLayout
+         android:id="@+id/menu_button_container"
+@@ -125,30 +150,6 @@ found in the LICENSE file.
+ 
+     </FrameLayout>
+ 
+-    <!-- Hub search is selectively hidden based on the feature flag. -->
+-    <LinearLayout
+-      android:id="@+id/search_box"
+-      android:visibility="gone"
+-      android:layout_width="match_parent"
+-      android:layout_height="@dimen/hub_search_box_height"
+-      android:layout_marginHorizontal="16dp"
+-      android:layout_marginVertical="@dimen/hub_search_box_vertical_margin"
+-      android:paddingHorizontal="16dp"
+-      android:orientation="horizontal"
+-      android:gravity="center_vertical"
+-      android:background="@drawable/hub_search_box_background">
+-
+-      <TextView
+-        style="@style/TextAppearance.TextLarge.Primary"
+-        android:id="@+id/search_box_text"
+-        android:layout_width="match_parent"
+-        android:layout_height="match_parent"
+-        android:ellipsize="end"
+-        android:gravity="center_vertical"
+-        android:importantForAccessibility="no"
+-        android:singleLine="true" />
+-    </LinearLayout>
+-
+     <ImageView
+         android:id="@+id/toolbar_bottom_hairline"
+         android:layout_width="match_parent"
+diff --git a/chrome/browser/hub/internal/android/res/values/dimens.xml b/chrome/browser/hub/internal/android/res/values/dimens.xml
+index 0227662273..d27c63c65e 100644
+--- a/chrome/browser/hub/internal/android/res/values/dimens.xml
++++ b/chrome/browser/hub/internal/android/res/values/dimens.xml
+@@ -7,12 +7,16 @@ found in the LICENSE file.
+ <resources>
+     <!-- go/keep-sorted start -->
+     <dimen name="hub_edge_swipe_gutter_width">32dp</dimen>
+-    <dimen name="hub_pane_switcher_card_height">48dp</dimen>
+-    <dimen name="hub_pane_switcher_horizontal_padding">2dp</dimen>
+-    <dimen name="hub_pane_switcher_tab_item_horizontal_margin">2dp</dimen>
+-    <dimen name="hub_pane_switcher_tab_item_padding">8dp</dimen>
+-    <dimen name="hub_pane_switcher_tab_radius">12dp</dimen>
+-    <dimen name="hub_pane_switcher_tab_size">40dp</dimen>
++    <dimen name="hub_pane_switcher_card_height">46dp</dimen>
++    <dimen name="hub_pane_switcher_detached_button_gap">8dp</dimen>
++    <dimen name="hub_pane_switcher_floating_bottom_gap">12dp</dimen>
++    <dimen name="hub_pane_switcher_floating_elevation">6dp</dimen>
++    <dimen name="hub_pane_switcher_floating_shadow_padding">12dp</dimen>
++    <dimen name="hub_pane_switcher_horizontal_padding">1dp</dimen>
++    <dimen name="hub_pane_switcher_tab_item_horizontal_margin">3dp</dimen>
++    <dimen name="hub_pane_switcher_tab_item_padding">7dp</dimen>
++    <dimen name="hub_pane_switcher_tab_radius">8dp</dimen>
++    <dimen name="hub_pane_switcher_tab_size">38dp</dimen>
+     <dimen name="hub_pane_switcher_tab_stroke_width">2dp</dimen>
+     <dimen name="hub_pane_switcher_vertical_padding">4dp</dimen>
+     <dimen name="hub_search_box_background_radius">50dp</dimen>
 diff --git a/chrome/browser/share/BUILD.gn b/chrome/browser/share/BUILD.gn
 index 45e6cf4d9f..4250a58220 100644
 --- a/chrome/browser/share/BUILD.gn
@@ -2236,6 +4783,19 @@ index 0000000000..e1aedf76b7
 +}
 +
 +DEFINE_JNI(VerveSurfaceProbe)
+diff --git a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabContentManager.java b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabContentManager.java
+index 8b6b5d72f3..845f6ec2ef 100644
+--- a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabContentManager.java
++++ b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/TabContentManager.java
+@@ -656,7 +656,7 @@ public class TabContentManager {
+                     String.format(UMA_THUMBNAIL_CAPTURE_DURATION_FORMAT, "NativePage"), durationMs);
+             callback.onResult(resized);
+         } else {
+-            if (tab.getWebContents() == null) {
++            if (tab.getWebContents() == null || "about:blank".equals(tab.getUrl().getSpec())) {
+                 Callback.runNullSafe(callback, null);
+                 return;
+             }
 diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
 index aa9ee62e53..5171b2ee5f 100644
 --- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarConfigUtils.java
@@ -3274,3 +5834,15 @@ diff --git a/third_party/verve_materialkolor/material-kolor-material3.jar b/thir
 new file mode 100644
 index 0000000000..59a8c4383b
 Binary files /dev/null and b/third_party/verve_materialkolor/material-kolor-material3.jar differ
+diff --git a/tools/metrics/histograms/metadata/android/enums.xml b/tools/metrics/histograms/metadata/android/enums.xml
+index 40741d2261..999cf9b785 100644
+--- a/tools/metrics/histograms/metadata/android/enums.xml
++++ b/tools/metrics/histograms/metadata/android/enums.xml
+@@ -1852,6 +1852,7 @@ chromium-metrics-reviews@google.com.
+   <int value="3" label="Tab groups"/>
+   <int value="4" label="Cross device"/>
+   <int value="5" label="History"/>
++  <int value="6" label="Downloads"/>
+ </enum>
+ 
+ <!-- LINT.ThenChange(//chrome/browser/hub/android/java/src/org/chromium/chrome/browser/hub/PaneId.java:PaneId) -->

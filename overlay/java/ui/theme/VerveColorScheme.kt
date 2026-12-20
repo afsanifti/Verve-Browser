@@ -94,6 +94,7 @@ fun buildVerveColorScheme(
     dark: Boolean,
     tertiarySeed: Color? = null,
     isIncognito: Boolean = false,
+    specVersionOverride: ColorSpec.SpecVersion? = null,
 ): ColorScheme {
     if (isIncognito) {
         return darkColorScheme()
@@ -116,7 +117,7 @@ fun buildVerveColorScheme(
         AppThemeStyle.MONOCHROME -> PaletteStyle.Monochrome
     }
 
-    val specVersion = if (style == AppThemeStyle.CMF) {
+    val specVersion = specVersionOverride ?: if (style == AppThemeStyle.CMF) {
         ColorSpec.SpecVersion.SPEC_2026
     } else {
         ColorSpec.SpecVersion.SPEC_2025
@@ -138,9 +139,10 @@ fun rememberVerveColorScheme(
     dark: Boolean,
     tertiarySeed: Color? = null,
     isIncognito: Boolean = false,
+    specVersionOverride: ColorSpec.SpecVersion? = null,
 ): ColorScheme {
     val context = LocalContext.current
-    return remember(context, seed, style, dark, tertiarySeed, isIncognito) {
+    return remember(context, seed, style, dark, tertiarySeed, isIncognito, specVersionOverride) {
         buildVerveColorScheme(
             context = context,
             seed = seed,
@@ -148,6 +150,7 @@ fun rememberVerveColorScheme(
             dark = dark,
             tertiarySeed = tertiarySeed,
             isIncognito = isIncognito,
+            specVersionOverride = specVersionOverride,
         )
     }
 }

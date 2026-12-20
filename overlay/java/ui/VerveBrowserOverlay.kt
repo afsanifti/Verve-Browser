@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowInsetsControllerCompat
 import org.chromium.chrome.browser.verve.ui.searchpill.ExpressiveBottomToolbar
+import com.materialkolor.dynamiccolor.ColorSpec
 import org.chromium.chrome.browser.verve.ui.theme.AppThemeStyle
 import org.chromium.chrome.browser.verve.ui.theme.VerveThemePreferences
 import org.chromium.chrome.browser.verve.ui.theme.rememberAnimatedColorScheme
@@ -218,20 +219,30 @@ fun VerveBrowserOverlay(
                         val activePageSeedColor = if (
                             state.isWebMode &&
                             !isBlankPage &&
-                            !state.isIncognito &&
-                            themeStyle != AppThemeStyle.SYSTEM
+                            !state.isIncognito
                         ) {
                             state.activePageSeedColorInt?.let { Color(it) }
                         } else {
                             null
                         }
                         val targetToolbarColorScheme = if (activePageSeedColor != null) {
+                            val toolbarStyle = if (themeStyle == AppThemeStyle.SYSTEM) {
+                                AppThemeStyle.TONAL_SPOT
+                            } else {
+                                themeStyle
+                            }
+                            val toolbarSpec = if (themeStyle == AppThemeStyle.SYSTEM) {
+                                ColorSpec.SpecVersion.SPEC_2021
+                            } else {
+                                null
+                            }
                             rememberVerveColorScheme(
                                 seed = activePageSeedColor,
-                                style = themeStyle,
+                                style = toolbarStyle,
                                 dark = darkTheme,
                                 tertiarySeed = activePageSeedColor,
                                 isIncognito = false,
+                                specVersionOverride = toolbarSpec,
                             )
                         } else {
                             colorScheme
