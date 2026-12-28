@@ -11,5 +11,5 @@ v8_symbol_level = 0
 
 # Verve Browser identity & update compatibility
 chrome_public_manifest_package = "com.verve.browser"
-android_default_version_code = "2000001"
-android_default_version_name = "2.0.0-alpha.1"
+verve_version_code = "2000001"
+verve_version_name = "2.0.0-alpha.1"

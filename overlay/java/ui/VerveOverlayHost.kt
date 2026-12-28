@@ -1,5 +1,7 @@
 package org.chromium.chrome.browser.verve.ui
 
+import org.chromium.chrome.browser.verve.update.VerveUpdateJobService
+
 import android.app.Activity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -113,6 +115,7 @@ object VerveOverlayHost {
             val contentRoot = activity.findViewById<ViewGroup>(android.R.id.content)
             val decorRoot = (activity.window?.decorView as? ViewGroup) ?: contentRoot ?: return
             attachedActivityRef = java.lang.ref.WeakReference(activity)
+            VerveUpdateJobService.schedule(activity)
             firstCompositionLogged = false
             firstFrameLogged = false
             pendingTabState?.let { applyTabState(it) }
