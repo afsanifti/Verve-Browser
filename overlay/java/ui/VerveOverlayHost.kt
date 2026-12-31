@@ -49,6 +49,7 @@ class VerveUiState {
     var measuredToolbarHeightPx by mutableIntStateOf(0)
     var navBarBottomInsetPx by mutableIntStateOf(0)
     var imeBottomInsetPx by mutableIntStateOf(0)
+    var openUpdateSheetRequested by mutableStateOf(false)
     val tabPageSeedColors = mutableStateMapOf<Int, Int>()
 
     val activePageSeedColorInt: Int?
@@ -116,6 +117,26 @@ object VerveOverlayHost {
             val decorRoot = (activity.window?.decorView as? ViewGroup) ?: contentRoot ?: return
             attachedActivityRef = java.lang.ref.WeakReference(activity)
             VerveUpdateJobService.schedule(activity)
+            handleIntent(activity.intent)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    activity,
+                    android.Manifest.permission.POST_NOTIFICATIONS,
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) {
+                val prefs = activity.getSharedPreferences(
+                    "verve_update_prefs",
+                    android.content.Context.MODE_PRIVATE,
+                )
+                if (!prefs.getBoolean("asked_notification_permission", false)) {
+                    prefs.edit().putBoolean("asked_notification_permission", true).apply()
+                    androidx.core.app.ActivityCompat.requestPermissions(
+                        activity,
+                        arrayOf(android.Manifest.permission.POST_NOTIFICATIONS),
+                        40921,
+                    )
+                }
+            }
             firstCompositionLogged = false
             firstFrameLogged = false
             pendingTabState?.let { applyTabState(it) }
@@ -479,6 +500,21 @@ object VerveOverlayHost {
         uiState.tabCount = state.tabCount
         uiState.canSwipeLeft = state.canSwipeLeft
         uiState.canSwipeRight = state.canSwipeRight
+    }
+
+    @JvmStatic
+    fun handleIntent(intent: android.content.Intent?) {
+        val extra = org.chromium.chrome.browser.verve.update
+            .VerveUpdateNotificationHelper.EXTRA_OPEN_UPDATE_SHEET
+        if (intent?.getBooleanExtra(extra, false) == true) {
+            intent.removeExtra(extra)
+            uiState.openUpdateSheetRequested = true
+        }
+    }
+
+    @JvmStatic
+    fun openUpdateSheet() {
+        uiState.openUpdateSheetRequested = true
     }
 
     private fun suppressNativeBar(bar: View?) {

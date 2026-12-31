@@ -20,7 +20,14 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
+import org.chromium.chrome.browser.verve.update.VerveAppUpdateController
+import org.chromium.chrome.browser.verve.update.VerveAppUpdateSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -112,6 +119,34 @@ fun VerveBrowserOverlay(
     }
 
     MaterialTheme(colorScheme = colorScheme) {
+        val updateScope = rememberCoroutineScope()
+        val updateController = remember(context) {
+            VerveAppUpdateController(context, updateScope)
+        }
+        val lifecycleOwner = remember(view) {
+            view.context.findActivity() as? LifecycleOwner
+        }
+
+        DisposableEffect(lifecycleOwner, updateController) {
+            val owner = lifecycleOwner ?: return@DisposableEffect onDispose {}
+            val observer = LifecycleEventObserver { _, event ->
+                when (event) {
+                    Lifecycle.Event.ON_START -> updateController.checkForUpdatesOnAppOpen()
+                    Lifecycle.Event.ON_RESUME -> updateController.onAppResumed()
+                    else -> Unit
+                }
+            }
+            owner.lifecycle.addObserver(observer)
+            onDispose { owner.lifecycle.removeObserver(observer) }
+        }
+
+        LaunchedEffect(state.openUpdateSheetRequested) {
+            if (state.openUpdateSheetRequested) {
+                state.openUpdateSheetRequested = false
+                updateController.openModalSheet()
+            }
+        }
+
         val isBlankPage = !state.isWebMode || state.currentUrl.isEmpty()
         val rawTopColor = when {
             isBlankPage -> colorScheme.background
@@ -286,6 +321,20 @@ fun VerveBrowserOverlay(
                 }
             }
         }
+
+        VerveAppUpdateSheet(
+            state = updateController.uiState,
+            onDismiss = { updateController.dismissSheet() },
+            onCheckAgain = {
+                updateController.checkForUpdates(
+                    openSheetIfAvailable = true,
+                    openSheetAlways = true,
+                )
+            },
+            onDownloadClick = { updateController.startDownload() },
+            onCancelDownload = { updateController.cancelDownload() },
+            onInstallClick = { updateController.installOrRequestPermission() },
+        )
     }
 }
 

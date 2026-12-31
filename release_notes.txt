@@ -1,5 +1,5 @@
 ✨ **What's New**
 
-- **Stability and Improvements**
-- Last update before before replacing *Android Webview* with direct *Chromium patches*. 
-- Chromium patches will make adblock work better and include other Chrome features.
+- **First Chromium Update:**
+- A sneakpeek on the chromium version of Verve Browser
+- No Adblocker yet 

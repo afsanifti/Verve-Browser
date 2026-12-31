@@ -27,7 +27,7 @@ index 0cd06342d6..8746103059 100644
            "//third_party/jni_zero/test/*",
          ]
 diff --git a/chrome/android/BUILD.gn b/chrome/android/BUILD.gn
-index 48831152df..0e9d415259 100644
+index 48831152df..0ef58d4d83 100644
 --- a/chrome/android/BUILD.gn
 +++ b/chrome/android/BUILD.gn
 @@ -273,6 +273,7 @@ if (_is_default_toolchain) {
@@ -38,12 +38,13 @@ index 48831152df..0e9d415259 100644
        "//url:url_java",
      ]
    }
-@@ -289,8 +290,81 @@ if (_is_default_toolchain) {
+@@ -289,8 +290,89 @@ if (_is_default_toolchain) {
      ]
    }
  
 +  android_resources("verve_ui_resources") {
 +    sources = [
++      "java/res_verve/raw/release_notes.txt",
 +      "java/res_verve/xml/verve_update_file_paths.xml",
 +
 +      "java/res_verve/drawable/ic_eyes.xml",
@@ -61,6 +62,13 @@ index 48831152df..0e9d415259 100644
 +    chromium_code = false
 +    resources_package = "org.chromium.chrome.browser.verve.ui"
 +    sources = [
++      "java/src/org/chromium/chrome/browser/verve/ui/about/AboutVerveScreen.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/about/VerveAboutHost.kt",
++      "java/src/org/chromium/chrome/browser/verve/ui/about/VerveMarkdownText.kt",
++
++      "java/src/org/chromium/chrome/browser/verve/update/VerveAppUpdateController.kt",
++      "java/src/org/chromium/chrome/browser/verve/update/VerveAppUpdateSheet.kt",
++
 +      "java/src/org/chromium/chrome/browser/verve/update/AppUpdateManifest.kt",
 +      "java/src/org/chromium/chrome/browser/verve/update/VerveApkInstaller.kt",
 +      "java/src/org/chromium/chrome/browser/verve/update/VerveUpdateFileProvider.kt",
@@ -120,7 +128,7 @@ index 48831152df..0e9d415259 100644
        ":base_module_java",
        ":chrome_app_java_resources",
        ":chrome_public_apk_template_resources",
-@@ -2119,9 +2193,20 @@ if (_is_default_toolchain) {
+@@ -2119,9 +2201,20 @@ if (_is_default_toolchain) {
      }
    }
  
@@ -141,7 +149,7 @@ index 48831152df..0e9d415259 100644
      if (defined(android_app_secondary_abi)) {
        # Ensure 64-bit chrome does not depend on 32-bit things.
        assert_no_deps =
-@@ -2779,6 +2864,7 @@ if (_is_default_toolchain) {
+@@ -2779,6 +2872,7 @@ if (_is_default_toolchain) {
  
    generate_jni("chrome_jni_headers") {
      sources = [
@@ -3031,6 +3039,36 @@ index 2b4d1a67e0..eb90b18db2 100644
      </application>
      {% block extra_root_definitions %}
      {% endblock %}
+diff --git a/chrome/android/java/res/values/styles.xml b/chrome/android/java/res/values/styles.xml
+index 3070b399fb..272f5c197d 100644
+--- a/chrome/android/java/res/values/styles.xml
++++ b/chrome/android/java/res/values/styles.xml
+@@ -87,10 +87,11 @@ found in the LICENSE file.
+         <item name="preferenceTheme">@style/PreferenceTheme</item>
+         <item name="alertDialogTheme">@style/ThemeOverlay.BrowserUI.AlertDialog</item>
+         <item name="searchViewStyle">@style/Widget.AppCompat.SearchView.ActionBar</item>
+-        <item name="android:navigationBarColor">@macro/bottom_system_nav_color</item>
+-        <item name="android:navigationBarDividerColor">@macro/bottom_system_nav_divider_color</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarDividerColor">@android:color/transparent</item>
+         <item name="android:windowLightNavigationBar">@bool/window_light_navigation_bar</item>
+-        <item name="android:statusBarColor">@macro/default_bg_color</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">false</item>
+         <item name="android:windowLightStatusBar">@bool/window_light_status_bar</item>
+ 
+         <!-- Text style attributes used by the preference_material.xml layout. -->
+@@ -103,8 +104,8 @@ found in the LICENSE file.
+ 
+     <style
+         name="ThemeOverlay.Chromium.Settings.Containment" parent="">
+-        <item name="android:navigationBarColor">@macro/settings_bg_color</item>
+-        <item name="android:statusBarColor">@macro/settings_bg_color</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
+         <item name="android:colorAccent">@macro/preference_category_text_color_contained</item>
+     </style>
+ 
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java
 index 813c06d88c..9bd90fe83c 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeApplicationImpl.java
@@ -3131,7 +3169,7 @@ index 7e79a94672..10b3d6f0d9 100644
      }
  }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index 911a9ad0f8..15a8a6c6ae 100644
+index 911a9ad0f8..6e29bed53d 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 @@ -4,6 +4,10 @@
@@ -3854,7 +3892,15 @@ index 911a9ad0f8..15a8a6c6ae 100644
              TabbedStartupCoordinator.onNativeInitialized(originalProfile);
  
              // Observe BOTTOM_BAR_ENABLED when the Settings toggle or the education flow (where
-@@ -3722,6 +4400,97 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -2022,6 +2700,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+     public void onNewIntent(Intent newIntent, Intent oldIntent) {
+         try (TraceEvent e = TraceEvent.scoped("ChromeTabbedActivity.onNewIntent")) {
+             mIntentHandlingTimeMs = SystemClock.uptimeMillis();
++            VerveOverlayHost.handleIntent(newIntent);
+ 
+             // The intent to use in maybeDispatchExplicitMainViewIntent(). We're explicitly
+             // adding NEW_TASK flag to make sure backing from CCT brings up the caller activity,
+@@ -3722,6 +4401,97 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
  
          mContentContainer = findViewById(android.R.id.content);
          mControlContainer = findViewById(R.id.control_container);
@@ -3952,7 +3998,7 @@ index 911a9ad0f8..15a8a6c6ae 100644
          if (mControlContainer != null) {
              mControlContainer.setXrSpaceModeObservableSupplierMaybe(
                      getXrSpaceModeObservableSupplier());
-@@ -5723,6 +6492,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
+@@ -5723,6 +6493,7 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
      @Override
      @SuppressWarnings("NullAway")
      public void onDestroyInternal() {
@@ -3960,6 +4006,121 @@ index 911a9ad0f8..15a8a6c6ae 100644
  
          if (mPrefChangeRegistrar != null) {
              mPrefChangeRegistrar.destroy();
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
+index 70db74f9c1..22613c9a6f 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/about_settings/AboutChromeSettings.java
+@@ -10,6 +10,10 @@ import android.content.Context;
+ import android.content.pm.PackageInfo;
+ import android.content.pm.PackageManager.NameNotFoundException;
+ import android.os.Bundle;
++import android.view.LayoutInflater;
++import android.view.View;
++import android.view.ViewGroup;
++import android.widget.FrameLayout;
+ import android.text.format.DateUtils;
+ 
+ import androidx.preference.Preference;
+@@ -28,6 +32,7 @@ import org.chromium.components.browser_ui.settings.EmbeddableSettingsPage;
+ import org.chromium.components.browser_ui.settings.SettingsFragment;
+ import org.chromium.components.browser_ui.settings.SettingsUtils;
+ import org.chromium.components.browser_ui.util.date.CalendarFactory;
++import org.chromium.chrome.browser.verve.ui.about.VerveAboutHost;
+ import org.chromium.ui.widget.Toast;
+ 
+ import java.util.Calendar;
+@@ -62,6 +67,10 @@ public class AboutChromeSettings extends ChromeBaseSettingsFragment
+     private @Nullable Toast mToast;
+     private final SettableMonotonicObservableSupplier<String> mPageTitle =
+             ObservableSuppliers.createMonotonic();
++    private @Nullable FrameLayout mVerveAboutContainer;
++    private @Nullable String mChromiumVersion;
++    private @Nullable String mOsVersion;
++    private @Nullable String mLegalInfo;
+ 
+     @Override
+     public void onCreatePreferences(@Nullable Bundle bundle, @Nullable String s) {
+@@ -70,18 +79,76 @@ public class AboutChromeSettings extends ChromeBaseSettingsFragment
+ 
+         Preference p = findPreference(PREF_APPLICATION_VERSION);
+         assumeNonNull(p);
+-        p.setSummary(
+-                getApplicationVersion(getActivity(), AboutSettingsBridge.getApplicationVersion()));
++        String rawChromiumVersion = AboutSettingsBridge.getApplicationVersion();
++        mChromiumVersion = rawChromiumVersion.replaceFirst("^Chromium\\s+", "");
++        p.setSummary(getApplicationVersion(getActivity(), rawChromiumVersion));
+         p.setOnPreferenceClickListener(this);
+         p = findPreference(PREF_OS_VERSION);
+         assumeNonNull(p);
+-        p.setSummary(AboutSettingsBridge.getOSVersion());
++        mOsVersion = AboutSettingsBridge.getOSVersion();
++        p.setSummary(mOsVersion);
+         p = findPreference(PREF_LEGAL_INFORMATION);
+         assumeNonNull(p);
+         Calendar calendar = CalendarFactory.get();
+         calendar.setTimeInMillis(System.currentTimeMillis());
+         int currentYear = calendar.get(Calendar.YEAR);
+-        p.setSummary(getString(R.string.legal_information_summary, currentYear));
++        mLegalInfo = getString(R.string.legal_information_summary, currentYear);
++        p.setSummary(mLegalInfo);
++    }
++
++    @Override
++    public View onCreateView(
++            LayoutInflater inflater,
++            @Nullable ViewGroup container,
++            @Nullable Bundle savedInstanceState) {
++        View preferencesView = super.onCreateView(inflater, container, savedInstanceState);
++        preferencesView.setVisibility(View.GONE);
++        FrameLayout root = new FrameLayout(inflater.getContext());
++        root.setLayoutParams(
++                new ViewGroup.LayoutParams(
++                        ViewGroup.LayoutParams.MATCH_PARENT,
++                        ViewGroup.LayoutParams.MATCH_PARENT));
++        root.addView(
++                preferencesView,
++                new FrameLayout.LayoutParams(
++                        ViewGroup.LayoutParams.MATCH_PARENT,
++                        ViewGroup.LayoutParams.MATCH_PARENT));
++        mVerveAboutContainer = root;
++        return root;
++    }
++
++    @Override
++    public void onViewCreated(View view, @Nullable Bundle savedInstanceState) {
++        super.onViewCreated(view, savedInstanceState);
++        FrameLayout root = mVerveAboutContainer;
++        if (root == null) return;
++        Preference legalPref = findPreference(PREF_LEGAL_INFORMATION);
++        assumeNonNull(legalPref);
++        Runnable onLegalClick =
++                () -> {
++                    if (isAdded()) {
++                        onPreferenceTreeClick(legalPref);
++                    }
++                };
++        View composeView =
++                VerveAboutHost.createAboutView(
++                        requireContext(),
++                        getViewLifecycleOwner(),
++                        mChromiumVersion != null ? mChromiumVersion : "",
++                        mOsVersion != null ? mOsVersion : "",
++                        mLegalInfo != null ? mLegalInfo : "",
++                        onLegalClick);
++        root.addView(
++                composeView,
++                new FrameLayout.LayoutParams(
++                        ViewGroup.LayoutParams.MATCH_PARENT,
++                        ViewGroup.LayoutParams.MATCH_PARENT));
++    }
++
++    @Override
++    public void onDestroyView() {
++        mVerveAboutContainer = null;
++        super.onDestroyView();
+     }
+ 
+     @Override
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/download/home/DownloadsPane.java b/chrome/android/java/src/org/chromium/chrome/browser/app/download/home/DownloadsPane.java
 new file mode 100644
 index 0000000000..463a5d38f7
@@ -4473,6 +4634,215 @@ index 1277222724..09a6d69a73 100644
          // Similar to ToolbarPositionController#isToolbarPositionCustomizationEnabled(), except
          // - no CCT checks (settings are not accessible from CCTs),
          // - showing on Foldables in unfolded (open) state.
+diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
+index 5d0f35fc2e..4de0a9f51f 100644
+--- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
++++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
+@@ -4,6 +4,13 @@
+ 
+ package org.chromium.chrome.browser.settings;
+ 
++import org.chromium.ui.edge_to_edge.EdgeToEdgeSystemBarColorHelper;
++import androidx.core.graphics.ColorUtils;
++import androidx.core.graphics.Insets;
++import androidx.core.view.ViewCompat;
++import androidx.core.view.WindowCompat;
++import androidx.core.view.WindowInsetsCompat;
++import androidx.recyclerview.widget.RecyclerView;
+ import static org.chromium.build.NullUtil.assertNonNull;
+ import static org.chromium.build.NullUtil.assumeNonNull;
+ import static org.chromium.chrome.browser.settings.SettingsIntentUtil.EXTRA_SHOW_FRAGMENT;
+@@ -259,6 +266,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+                 new SettingsMetricsReporter(MAIN_FRAGMENT_TAG), /* recursive= */ true);
+ 
+         mContainmentHelper.registerCallbacks(fragmentManager);
++        registerVerveEdgeToEdgeListCallbacks(fragmentManager);
+ 
+         super.onCreate(savedInstanceState);
+ 
+@@ -328,6 +336,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+         AppBarLayout appBarLayout = findViewById(R.id.app_bar_layout);
+         appBarLayout.setElevation(0);
+         appBarLayout.setStateListAnimator(null);
++        applyVerveSettingsEdgeToEdge(backgroundColor);
+ 
+         mStartTime = 0;
+         if (savedInstanceState != null) {
+@@ -373,11 +382,173 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+                 .onBackgroundColorChanged(SemanticColorUtils.getSettingsBackgroundColor(this));
+     }
+ 
++    private int mVerveTopSystemBarInset;
++    private int mVerveCaptionBarHeight;
++    private final java.util.Set<View> mVerveInsetConfiguredLists =
++            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
++
++    @Override
++    protected boolean shouldDrawEdgeToEdgeOnCreate() {
++        return true;
++    }
++
++    @Override
++    protected boolean wrapContentWithEdgeToEdgeLayout() {
++        return false;
++    }
++
++    @Override
++    protected void initializeSystemBarColors(
++            EdgeToEdgeSystemBarColorHelper edgeToEdgeSystemBarColorHelper) {
++        edgeToEdgeSystemBarColorHelper.setStatusBarColor(Color.TRANSPARENT);
++        edgeToEdgeSystemBarColorHelper.setNavigationBarColor(Color.TRANSPARENT);
++    }
++
++    private void registerVerveEdgeToEdgeListCallbacks(FragmentManager fragmentManager) {
++        fragmentManager.registerFragmentLifecycleCallbacks(
++                new FragmentManager.FragmentLifecycleCallbacks() {
++                    @Override
++                    public void onFragmentViewCreated(
++                            FragmentManager fm,
++                            Fragment f,
++                            View v,
++                            @Nullable Bundle savedInstanceState) {
++                        if (!(f instanceof PreferenceFragmentCompat)) {
++                            return;
++                        }
++                        PreferenceFragmentCompat prefFragment = (PreferenceFragmentCompat) f;
++                        RecyclerView listView = prefFragment.getListView();
++                        if (listView == null || !mVerveInsetConfiguredLists.add(listView)) {
++                            return;
++                        }
++                        listView.setClipToPadding(false);
++                        final int baseBottom = listView.getPaddingBottom();
++                        ViewCompat.setOnApplyWindowInsetsListener(
++                                listView,
++                                (view, windowInsets) -> {
++                                    Insets bottomInsets =
++                                            windowInsets.getInsets(
++                                                    WindowInsetsCompat.Type.navigationBars()
++                                                            | WindowInsetsCompat.Type.ime());
++                                    view.setPadding(
++                                            view.getPaddingLeft(),
++                                            view.getPaddingTop(),
++                                            view.getPaddingRight(),
++                                            baseBottom + bottomInsets.bottom);
++                                    return windowInsets;
++                                });
++                        ViewCompat.requestApplyInsets(listView);
++                    }
++                },
++                /* recursive= */ true);
++    }
++
++    @SuppressWarnings("deprecation")
++    private void applyVerveSettingsEdgeToEdge(int backgroundColor) {
++        var window = getWindow();
++        WindowCompat.setDecorFitsSystemWindows(window, false);
++        window.setStatusBarColor(Color.TRANSPARENT);
++        window.setNavigationBarColor(Color.TRANSPARENT);
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
++            window.setNavigationBarDividerColor(Color.TRANSPARENT);
++        }
++        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
++            window.setStatusBarContrastEnforced(false);
++            window.setNavigationBarContrastEnforced(false);
++        }
++        boolean isLightBg = ColorUtils.calculateLuminance(backgroundColor) > 0.5;
++        var insetsController = WindowCompat.getInsetsController(window, window.getDecorView());
++        insetsController.setAppearanceLightStatusBars(isLightBg);
++        insetsController.setAppearanceLightNavigationBars(isLightBg);
++
++        View appBarLayout = findViewById(R.id.app_bar_layout);
++        View settingsContent = findViewById(R.id.settings_content);
++        if (settingsContent != null && settingsContent.getParent() instanceof View) {
++            ((View) settingsContent.getParent()).setBackgroundColor(backgroundColor);
++        }
++        if (appBarLayout != null) {
++            appBarLayout.setFitsSystemWindows(false);
++            final int baseAppBarBottom = appBarLayout.getPaddingBottom();
++            ViewCompat.setOnApplyWindowInsetsListener(
++                    appBarLayout,
++                    (v, windowInsets) -> {
++                        Insets topInsets =
++                                windowInsets.getInsets(
++                                        WindowInsetsCompat.Type.statusBars()
++                                                | WindowInsetsCompat.Type.displayCutout());
++                        Insets sideInsets =
++                                windowInsets.getInsets(
++                                        WindowInsetsCompat.Type.systemBars()
++                                                | WindowInsetsCompat.Type.displayCutout());
++                        mVerveTopSystemBarInset = topInsets.top;
++                        v.setPadding(
++                                sideInsets.left,
++                                Math.max(mVerveTopSystemBarInset, mVerveCaptionBarHeight),
++                                sideInsets.right,
++                                baseAppBarBottom);
++                        return windowInsets;
++                    });
++            ViewCompat.requestApplyInsets(appBarLayout);
++        }
++        if (settingsContent != null) {
++            final int baseContentLeft = settingsContent.getPaddingLeft();
++            final int baseContentTop = settingsContent.getPaddingTop();
++            final int baseContentRight = settingsContent.getPaddingRight();
++            ViewCompat.setOnApplyWindowInsetsListener(
++                    settingsContent,
++                    (v, windowInsets) -> {
++                        Insets sideInsets =
++                                windowInsets.getInsets(
++                                        WindowInsetsCompat.Type.systemBars()
++                                                | WindowInsetsCompat.Type.displayCutout());
++                        v.setPadding(
++                                baseContentLeft + sideInsets.left,
++                                baseContentTop,
++                                baseContentRight + sideInsets.right,
++                                0);
++                        return stripHorizontalInsets(windowInsets);
++                    });
++            ViewCompat.requestApplyInsets(settingsContent);
++        }
++    }
++
++    private static WindowInsetsCompat stripHorizontalInsets(WindowInsetsCompat windowInsets) {
++        Insets status = windowInsets.getInsets(WindowInsetsCompat.Type.statusBars());
++        Insets nav = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars());
++        Insets caption = windowInsets.getInsets(WindowInsetsCompat.Type.captionBar());
++        Insets cutout = windowInsets.getInsets(WindowInsetsCompat.Type.displayCutout());
++        Insets tappable = windowInsets.getInsets(WindowInsetsCompat.Type.tappableElement());
++        Insets mandatory =
++                windowInsets.getInsets(WindowInsetsCompat.Type.mandatorySystemGestures());
++        return new WindowInsetsCompat.Builder(windowInsets)
++                .setInsets(
++                        WindowInsetsCompat.Type.statusBars(),
++                        Insets.of(0, status.top, 0, status.bottom))
++                .setInsets(
++                        WindowInsetsCompat.Type.navigationBars(),
++                        Insets.of(0, nav.top, 0, nav.bottom))
++                .setInsets(
++                        WindowInsetsCompat.Type.captionBar(),
++                        Insets.of(0, caption.top, 0, caption.bottom))
++                .setInsets(
++                        WindowInsetsCompat.Type.displayCutout(),
++                        Insets.of(0, cutout.top, 0, cutout.bottom))
++                .setInsets(
++                        WindowInsetsCompat.Type.tappableElement(),
++                        Insets.of(0, tappable.top, 0, tappable.bottom))
++                .setInsets(
++                        WindowInsetsCompat.Type.mandatorySystemGestures(),
++                        Insets.of(0, mandatory.top, 0, mandatory.bottom))
++                .build();
++    }
++
+     private void setCaptionBarHeight(int height) {
++        mVerveCaptionBarHeight = height;
+         var appBar = (ViewGroup) findViewById(R.id.app_bar_layout);
++        if (appBar == null) return;
+         appBar.setPadding(
+                 appBar.getPaddingLeft(),
+-                height,
++                Math.max(mVerveTopSystemBarInset, mVerveCaptionBarHeight),
+                 appBar.getPaddingRight(),
+                 appBar.getPaddingBottom());
+     }
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java
 index e96ddeef1d..c857080e83 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabmodel/ChromeTabCreator.java
@@ -8135,6 +8505,28 @@ index bce64b4d19..a17f75ddf1 100644
      @Override
      public MonotonicObservableSupplier<String> getPageTitle() {
          return mPageTitle;
+diff --git a/chrome/browser/ui/android/strings/android_chrome_strings.grd b/chrome/browser/ui/android/strings/android_chrome_strings.grd
+index 738425138e..dc87f90f54 100644
+--- a/chrome/browser/ui/android/strings/android_chrome_strings.grd
++++ b/chrome/browser/ui/android/strings/android_chrome_strings.grd
+@@ -2281,7 +2281,7 @@ Your Google account may have other forms of browsing history like searches and a
+ 
+       <!-- About Chrome preferences -->
+       <message name="IDS_PREFS_ABOUT_CHROME" desc="Title for the About Chrome page. [CHAR_LIMIT=32]">
+-        About Chrome
++        About Verve
+       </message>
+       <message name="IDS_LEGAL_INFORMATION_SUMMARY" desc="Summary for legal information" meaning="Android">
+         Copyright <ph name="year">%1$d<ex>2014</ex></ph> Google LLC. All rights reserved.
+@@ -4788,7 +4788,7 @@ To change this setting, <ph name="BEGIN_LINK">BEGIN_LINK</ph>delete the Chrome d
+         Bookmark all tabs
+       </message>
+       <message name="IDS_MENU_ABOUT_CHROME" desc="Menu item for opening the 'About Chrome' page in the settings. [CHAR_LIMIT=27]">
+-        About Chrome
++        About Verve
+       </message>
+       <message name="IDS_MENU_HELP_CENTER" desc="Menu item for opening the help center. [CHAR_LIMIT=27]">
+         Help center
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
 index 8971de9a9d..27a0fead8b 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/ToolbarPositionController.java
